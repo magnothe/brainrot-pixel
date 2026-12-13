@@ -1,0 +1,121 @@
+// Canvas que toca uma animação de um personagem, apoiada no chão do quadro.
+import { useEffect, useRef } from 'react';
+import { loadGameData, loadSheet } from '../render/assets.js';
+import { animDuration, resolveAnim } from '../render/anim.js';
+import { drawCharacter, drawPlaceholder } from '../render/sprites.js';
+
+/**
+ * @param {object} p
+ * @param {string} p.id id do personagem
+ * @param {string} [p.anim] animação
+ * @param {number} [p.scale] escala fixa da célula; se ausente, ajusta à altura do canvas
+ * @param {boolean} [p.flip]
+ * @param {boolean} [p.flashEvery] pisca branco a cada 1 s (debug)
+ * @param {string} [p.tint]
+ * @param {number} [p.restartDelay] em animações sem loop, recomeça após X s (null = para no fim)
+ * @param {string} [p.then] animação para tocar depois que uma sem loop terminar (ex.: summon → idle)
+ * @param {object} [p.fallbackHero] entrada do roster para o placeholder se não houver sprite
+ * @param {string} [p.variant] variante (gold, diamond, rainbow, cosmic)
+ */
+export function SpriteView({
+  id,
+  anim = 'idle',
+  scale,
+  flip = false,
+  flashEvery = false,
+  tint = null,
+  restartDelay = 0.6,
+  then = null,
+  fallbackHero = null,
+  width,
+  height,
+  className,
+  style,
+  groundPad = 4,
+  variant = null,
+}) {
+  const ref = useRef(null);
+  const opts = useRef({});
+  opts.current = { anim, scale, flip, flashEvery, tint, restartDelay, then, fallbackHero, groundPad, variant };
+
+  useEffect(() => {
+    let raf = 0;
+    let alive = true;
+    let img = null;
+    let def = null;
+    let start = performance.now();
+    let current = null;
+    let lastAnimKey = null;
+    let loaded = false;
+
+    loadGameData().then(async ({ manifest }) => {
+      def = manifest.characters[id] ?? null;
+      if (def) img = await loadSheet(def).catch(() => null);
+      loaded = true;
+    });
+
+    const draw = (now) => {
+      if (!alive) return;
+      raf = requestAnimationFrame(draw);
+      const canvas = ref.current;
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const cw = Math.round(canvas.clientWidth * dpr);
+      const ch = Math.round(canvas.clientHeight * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, cw, ch);
+      const o = opts.current;
+      const pad = o.groundPad * dpr;
+
+      if (!loaded) return;
+      if (!def || !img) {
+        drawPlaceholder(ctx, {
+          x: cw / 2,
+          y: ch - pad,
+          height: Math.min(ch - pad * 2, (cw - pad * 2) / 0.68),
+          name: o.fallbackHero?.name ?? id,
+          rarity: o.fallbackHero?.rarity ?? 'Comum',
+        });
+        return;
+      }
+
+      const animKey = `${o.anim}`;
+      if (animKey !== lastAnimKey) {
+        lastAnimKey = animKey;
+        current = o.anim;
+        start = now;
+      }
+      let a = resolveAnim(def, current);
+      let tt = (now - start) / 1000;
+      const dur = animDuration(a);
+      if (Number.isFinite(dur) && tt > dur) {
+        if (o.then && current !== o.then) {
+          current = o.then;
+          start = now;
+          a = resolveAnim(def, current);
+          tt = 0;
+        } else if (o.restartDelay != null && tt > dur + o.restartDelay) {
+          start = now;
+          tt = 0;
+        }
+      }
+      // com variante, sobra uma margem para o brilho não ser cortado na borda
+      const fit = o.variant && o.variant !== 'normal' ? 0.9 : 1;
+      const s = (o.scale ?? Math.min((ch - pad) / def.cellH, cw / def.cellW) * fit) * (o.scale ? dpr : 1);
+      const flash = o.flashEvery && (now / 1000) % 1 < 1 / 12 ? 1 : a.name === 'hurt' && tt < 1 / a.fps ? 1 : 0;
+      drawCharacter(ctx, { img, def, anim: a, t: tt, x: cw / 2, y: ch - pad, scale: s, flip: o.flip, flash, tint: o.tint, variant: o.variant });
+    };
+    raf = requestAnimationFrame(draw);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+    };
+  }, [id]);
+
+  return <canvas ref={ref} className={className} style={{ width, height, display: 'block', ...style }} />;
+}

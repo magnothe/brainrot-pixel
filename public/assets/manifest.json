@@ -1,0 +1,3213 @@
+{
+ "version": 1,
+ "scale": 0.5,
+ "characters": {
+  "tralalero": {
+   "name": "Tralalero Tralala",
+   "class": "Assassin",
+   "sheet": "sprites/tralalero.webp",
+   "cellW": 266,
+   "cellH": 250,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/tralalero.png"
+  },
+  "bombardiro": {
+   "name": "Bombardiro Crocodilo",
+   "class": "Ranged",
+   "sheet": "sprites/bombardiro.webp",
+   "cellW": 253,
+   "cellH": 213,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    }
+   },
+   "missing": [
+    "summon",
+    "stun"
+   ],
+   "portrait": null
+  },
+  "tungtung": {
+   "name": "Tung Tung Tung Sahur",
+   "class": "Bruiser",
+   "sheet": "sprites/tungtung.webp",
+   "cellW": 280,
+   "cellH": 317,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/tungtung.png"
+  },
+  "ta04": {
+   "name": "Ta Ta Ta Ta Sahur",
+   "class": "Caster",
+   "sheet": "sprites/ta04.webp",
+   "cellW": 370,
+   "cellH": 322,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/ta04.png"
+  },
+  "lirili05": {
+   "name": "Lirili Larila",
+   "class": "Support",
+   "sheet": "sprites/lirili05.webp",
+   "cellW": 382,
+   "cellH": 424,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/lirili05.png"
+  },
+  "brr06": {
+   "name": "Brr Brr Patapim",
+   "class": "Tank",
+   "sheet": "sprites/brr06.webp",
+   "cellW": 380,
+   "cellH": 327,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/brr06.png"
+  },
+  "ballerina07": {
+   "name": "Ballerina Cappuccina",
+   "class": "Support",
+   "sheet": "sprites/ballerina07.webp",
+   "cellW": 470,
+   "cellH": 311,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/ballerina07.png"
+  },
+  "cappuccino08": {
+   "name": "Cappuccino Assassino",
+   "class": "Assassin",
+   "sheet": "sprites/cappuccino08.webp",
+   "cellW": 392,
+   "cellH": 338,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/cappuccino08.png"
+  },
+  "espressona09": {
+   "name": "Espressona Signora",
+   "class": "Caster",
+   "sheet": "sprites/espressona09.webp",
+   "cellW": 444,
+   "cellH": 326,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/espressona09.png"
+  },
+  "chimpanzini10": {
+   "name": "Chimpanzini Bananini",
+   "class": "Ranged",
+   "sheet": "sprites/chimpanzini10.webp",
+   "cellW": 406,
+   "cellH": 321,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/chimpanzini10.png"
+  },
+  "bananita11": {
+   "name": "Bananita Dolphinita",
+   "class": "Ranged",
+   "sheet": "sprites/bananita11.webp",
+   "cellW": 474,
+   "cellH": 339,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/bananita11.png"
+  },
+  "a12": {
+   "name": "Urso Peixe",
+   "class": "Bruiser",
+   "sheet": "sprites/a12.webp",
+   "cellW": 368,
+   "cellH": 331,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/a12.png"
+  },
+  "trulimero13": {
+   "name": "Trulimero Trulicina",
+   "class": "Melee",
+   "sheet": "sprites/trulimero13.webp",
+   "cellW": 462,
+   "cellH": 416,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/trulimero13.png"
+  },
+  "boneca14": {
+   "name": "Boneca Ambalabu",
+   "class": "Tank",
+   "sheet": "sprites/boneca14.webp",
+   "cellW": 398,
+   "cellH": 333,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/boneca14.png"
+  },
+  "bombombini15": {
+   "name": "Bombombini Gusini",
+   "class": "Ranged",
+   "sheet": "sprites/bombombini15.webp",
+   "cellW": 430,
+   "cellH": 351,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/bombombini15.png"
+  },
+  "frigo16": {
+   "name": "Frigo Camelo",
+   "class": "Tank",
+   "sheet": "sprites/frigo16.webp",
+   "cellW": 372,
+   "cellH": 335,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/frigo16.png"
+  },
+  "la17": {
+   "name": "La Vaca Saturno Saturnita",
+   "class": "Caster",
+   "sheet": "sprites/la17.webp",
+   "cellW": 360,
+   "cellH": 370,
+   "anchor": "bottom-center",
+   "facing": "right",
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/la17.png"
+  },
+  "glorbo18": {
+   "name": "Glorbo Fruttodrillo",
+   "class": "Bruiser",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/glorbo18.webp",
+   "cellW": 494,
+   "cellH": 453,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/glorbo18.png"
+  },
+  "burbaloni19": {
+   "name": "Burbaloni Luliloli",
+   "class": "Support",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/burbaloni19.webp",
+   "cellW": 382,
+   "cellH": 352,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/burbaloni19.png"
+  },
+  "bobritto20": {
+   "name": "Bobritto Bandito",
+   "class": "Ranged",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/bobritto20.webp",
+   "cellW": 398,
+   "cellH": 319,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/bobritto20.png"
+  },
+  "svinino21": {
+   "name": "Svinino Bombondino",
+   "class": "Ranged",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/svinino21.webp",
+   "cellW": 400,
+   "cellH": 333,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/svinino21.png"
+  },
+  "orangutini22": {
+   "name": "Orangutini Ananasini",
+   "class": "Tank",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/orangutini22.webp",
+   "cellW": 328,
+   "cellH": 313,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/orangutini22.png"
+  },
+  "rhino23": {
+   "name": "Rhino Toasterino",
+   "class": "Ranged",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/rhino23.webp",
+   "cellW": 386,
+   "cellH": 364,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/rhino23.png"
+  },
+  "brri24": {
+   "name": "Brri Brri Bicus Dicus Bombicus",
+   "class": "Melee",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/brri24.webp",
+   "cellW": 366,
+   "cellH": 344,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/brri24.png"
+  },
+  "il25": {
+   "name": "Il Cacto Hipopotamo",
+   "class": "Tank",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/il25.webp",
+   "cellW": 382,
+   "cellH": 355,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/il25.png"
+  },
+  "blueberrinni26": {
+   "name": "Blueberrinni Octopussini",
+   "class": "Caster",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/blueberrinni26.webp",
+   "cellW": 396,
+   "cellH": 365,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/blueberrinni26.png"
+  },
+  "girafa27": {
+   "name": "Girafa Celestre",
+   "class": "Caster",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/girafa27.webp",
+   "cellW": 338,
+   "cellH": 323,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/girafa27.png"
+  },
+  "pot28": {
+   "name": "Pot Hotspot",
+   "class": "Caster",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/pot28.webp",
+   "cellW": 374,
+   "cellH": 319,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/pot28.png"
+  },
+  "cocofanto29": {
+   "name": "Cocofanto Elefanto",
+   "class": "Tank",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/cocofanto29.webp",
+   "cellW": 452,
+   "cellH": 322,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/cocofanto29.png"
+  },
+  "tigrrullini30": {
+   "name": "Tigrrullini Watermellini",
+   "class": "Melee",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/tigrrullini30.webp",
+   "cellW": 424,
+   "cellH": 370,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/tigrrullini30.png"
+  },
+  "graipussi31": {
+   "name": "Graipussi Medussi",
+   "class": "Support",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/graipussi31.webp",
+   "cellW": 364,
+   "cellH": 326,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/graipussi31.png"
+  },
+  "spioniro32": {
+   "name": "Spioniro Golubiro",
+   "class": "Ranged",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/spioniro32.webp",
+   "cellW": 350,
+   "cellH": 317,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/spioniro32.png"
+  },
+  "zibra33": {
+   "name": "Zibra Zubra Zibralini",
+   "class": "Melee",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/zibra33.webp",
+   "cellW": 384,
+   "cellH": 371,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/zibra33.png"
+  },
+  "strawberrelli34": {
+   "name": "Strawberrelli Flamingelli",
+   "class": "Support",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/strawberrelli34.webp",
+   "cellW": 354,
+   "cellH": 319,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/strawberrelli34.png"
+  },
+  "penguino35": {
+   "name": "Penguino Cocosino",
+   "class": "Ranged",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/penguino35.webp",
+   "cellW": 328,
+   "cellH": 330,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/penguino35.png"
+  },
+  "chef36": {
+   "name": "Chef Crabracadabra",
+   "class": "Caster",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/chef36.webp",
+   "cellW": 380,
+   "cellH": 323,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/chef36.png"
+  },
+  "tim37": {
+   "name": "Tim Cheese",
+   "class": "Ranged",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/tim37.webp",
+   "cellW": 358,
+   "cellH": 345,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/tim37.png"
+  },
+  "noobini38": {
+   "name": "Noobini Pizzanini",
+   "class": "Melee",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/noobini38.webp",
+   "cellW": 382,
+   "cellH": 313,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 3,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/noobini38.png"
+  },
+  "lionel39": {
+   "name": "Lionel Cactuseli",
+   "class": "Bruiser",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/lionel39.webp",
+   "cellW": 440,
+   "cellH": 326,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/lionel39.png"
+  },
+  "avocadini40": {
+   "name": "Avocadini Guffo",
+   "class": "Caster",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/avocadini40.webp",
+   "cellW": 354,
+   "cellH": 321,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/avocadini40.png"
+  },
+  "pandaccini41": {
+   "name": "Pandaccini Bananini",
+   "class": "Tank",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/pandaccini41.webp",
+   "cellW": 424,
+   "cellH": 374,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/pandaccini41.png"
+  },
+  "talpa42": {
+   "name": "Talpa di Fero",
+   "class": "Melee",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/talpa42.webp",
+   "cellW": 410,
+   "cellH": 386,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/talpa42.png"
+  },
+  "torrtuginni43": {
+   "name": "Torrtuginni Dragonfrutini",
+   "class": "Tank",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/torrtuginni43.webp",
+   "cellW": 400,
+   "cellH": 366,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/torrtuginni43.png"
+  },
+  "salamino45": {
+   "name": "Salamino Penguino",
+   "class": "Ranged",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/salamino45.webp",
+   "cellW": 342,
+   "cellH": 319,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/salamino45.png"
+  },
+  "statutino46": {
+   "name": "Statutino Libertino",
+   "class": "Support",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/statutino46.webp",
+   "cellW": 362,
+   "cellH": 311,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 7,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/statutino46.png"
+  },
+  "gorillo47": {
+   "name": "Gorillo Watermelondrillo",
+   "class": "Bruiser",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/gorillo47.webp",
+   "cellW": 390,
+   "cellH": 328,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/gorillo47.png"
+  },
+  "pipi48": {
+   "name": "Pipi Kiwi",
+   "class": "Assassin",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/pipi48.webp",
+   "cellW": 440,
+   "cellH": 336,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/pipi48.png"
+  },
+  "los49": {
+   "name": "Los Tralaleritos",
+   "class": "Ranged",
+   "anchor": "bottom-center",
+   "facing": "right",
+   "sheet": "sprites/los49.webp",
+   "cellW": 510,
+   "cellH": 249,
+   "anims": {
+    "idle": {
+     "row": 0,
+     "frames": 6,
+     "fps": 6,
+     "loop": true
+    },
+    "walk": {
+     "row": 1,
+     "frames": 6,
+     "fps": 10,
+     "loop": true
+    },
+    "attack": {
+     "row": 2,
+     "frames": 6,
+     "fps": 12,
+     "loop": false
+    },
+    "ultimate": {
+     "row": 3,
+     "frames": 8,
+     "fps": 12,
+     "loop": false
+    },
+    "hurt": {
+     "row": 4,
+     "frames": 3,
+     "fps": 12,
+     "loop": false
+    },
+    "death": {
+     "row": 5,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "victory": {
+     "row": 6,
+     "frames": 2,
+     "fps": 6,
+     "loop": true
+    },
+    "summon": {
+     "row": 7,
+     "frames": 6,
+     "fps": 10,
+     "loop": false
+    },
+    "stun": {
+     "row": 8,
+     "frames": 4,
+     "fps": 8,
+     "loop": true
+    }
+   },
+   "missing": [],
+   "portrait": "portraits/los49.png"
+  }
+ }
+}

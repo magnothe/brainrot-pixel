@@ -1,0 +1,7 @@
+{
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/debug", "destination": "/index.html" },
+    { "source": "/ui-kit", "destination": "/index.html" }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "la17",
+  "images": {
+    "move": "C:/Users/magno/AppData/Local/Temp/claude/7223ec8108894d05/176e67a6-f3b8-4b14-a0fd-0c4796875d99/images/76.png",
+    "fight": "C:/Users/magno/AppData/Local/Temp/claude/7223ec8108894d05/176e67a6-f3b8-4b14-a0fd-0c4796875d99/images/78.png",
+    "spawn": "C:/Users/magno/AppData/Local/Temp/claude/7223ec8108894d05/176e67a6-f3b8-4b14-a0fd-0c4796875d99/images/81.png",
+    "ref": "C:/Users/magno/AppData/Local/Temp/claude/7223ec8108894d05/176e67a6-f3b8-4b14-a0fd-0c4796875d99/images/77.png",
+    "react": "C:/Users/magno/AppData/Local/Temp/claude/7223ec8108894d05/176e67a6-f3b8-4b14-a0fd-0c4796875d99/images/82.png"
+  },
+  "stand": {
+    "move": [
+      0,
+      0
+    ],
+    "fight": [
+      0,
+      0
+    ],
+    "spawn": [
+      0,
+      5
+    ],
+    "ref": [
+      0,
+      0
+    ],
+    "react": [
+      0,
+      2
+    ]
+  },
+  "anims": [
+    [
+      "idle",
+      "move",
+      0,
+      6,
+      true
+    ],
+    [
+      "walk",
+      "move",
+      1,
+      10,
+      true
+    ],
+    [
+      "attack",
+      "fight",
+      0,
+      12,
+      false
+    ],
+    [
+      "ultimate",
+      "fight",
+      1,
+      12,
+      false
+    ],
+    [
+      "hurt",
+      "react",
+      0,
+      12,
+      false
+    ],
+    [
+      "death",
+      "react",
+      1,
+      10,
+      false
+    ],
+    [
+      "victory",
+      "react",
+      2,
+      6,
+      true
+    ],
+    [
+      "summon",
+      "spawn",
+      0,
+      10,
+      false
+    ],
+    [
+      "stun",
+      "spawn",
+      1,
+      8,
+      true
+    ]
+  ],
+  "portrait": [
+    "ref",
+    0,
+    3
+  ],
+  "missing": [],
+  "stripGround": [
+    "spawn"
+  ]
+}

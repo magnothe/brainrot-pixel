@@ -1,0 +1,10 @@
+{
+  "_nota": "Catálogo de itens da v1. type: consumable | material. icon = nome em PixelIcon; palette troca cores do ícone. sources = chaves de i18n (item.src.*) para 'Onde conseguir'.",
+  "items": [
+    { "id": "scroll_s", "type": "consumable", "rarity": "Comum", "icon": "scroll", "palette": {}, "use": "heroes", "sources": ["waves", "boss", "summon", "shop"] },
+    { "id": "scroll_m", "type": "consumable", "rarity": "Raro", "icon": "scroll", "palette": { "P": "#cfe7f2", "p": "#7fb3d0" }, "use": "heroes", "sources": ["boss", "story", "summon", "shop"] },
+    { "id": "scroll_l", "type": "consumable", "rarity": "Epico", "icon": "scroll", "palette": { "P": "#f3d9f7", "p": "#b77fd0", "l": "#6a2a9a" }, "use": "heroes", "sources": ["storyBoss", "summon", "shop"] },
+    { "id": "pizza_slice", "type": "consumable", "rarity": "Comum", "icon": "slice", "palette": {}, "use": "eat", "sources": ["shop", "missions"] },
+    { "id": "raid_key", "type": "material", "rarity": "Epico", "icon": "key", "palette": {}, "use": null, "sources": ["missions"] }
+  ]
+}
