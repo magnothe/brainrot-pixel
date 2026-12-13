@@ -24,6 +24,9 @@ import { AccountBadge, EmptySlot, IdleChest, MenuRail, PizzaBoxButton } from '..
 import { Stage, enterFullscreen, exitFullscreen } from '../ui/Stage.jsx';
 import { SummonWindow } from '../ui/summon/SummonWindow.jsx';
 import { BagScreen, MissionsScreen, ShopScreen, currentDay } from '../ui/economy/EconomyScreens.jsx';
+import { StoreScreen, formatTurbo } from '../ui/economy/StoreScreen.jsx';
+import { boostReward, cardReady, turboLeft } from '../core/store.js';
+import { CAN_TOGGLE_INFINITE, infiniteOn, setInfinite } from '../storage/testMode.js';
 import { missionsBadge, shopBadge } from '../core/daily.js';
 import { ChapterMapScreen, Dialogue, PlayModal, StoryResult, TutorialArrow, WorldMapScreen } from '../ui/story/StoryScreens.jsx';
 import { useGameData } from '../ui/useGameData.js';
@@ -79,6 +82,12 @@ function snapshotStory(st, save) {
   };
 }
 
+/** Ouro e XP do baú já com os passes (o Turbo não conta fora do jogo). */
+function idleBoosted(save) {
+  const { gold, xp } = boostReward(save, save.idle.pending, Date.now(), { idle: true });
+  return { gold, xp };
+}
+
 function formatDuration(minutes) {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
@@ -99,6 +108,7 @@ export function BattleScreen({ account } = {}) {
   const [speed, setSpeed] = useState(1);
   const [autoUlt, setAutoUlt] = useState(true);
   const [modal, setModal] = useState(null); // 'idle' | 'settings' | 'summon' | 'heroes' | 'play' | 'leaveStory' | null
+  const [storeTab, setStoreTab] = useState('offers');
   const storyRef = useRef(null); // {run, chapter, stage} durante uma fase da História
   const infBgRef = useRef(null);
   const bgCache = useRef(new Map());
@@ -188,7 +198,7 @@ export function BattleScreen({ account } = {}) {
         sfxForEvents(events, run.battle);
         for (const ev of events) {
           if (ev.type === 'waveWin') {
-            const ups = applyReward(save, ev.reward, balance);
+            const ups = applyReward(save, boostReward(save, ev.reward, Date.now()), balance);
             recordWave(save, { wave: ev.wave, nextWave: Math.min(ev.wave + 1, run.maxWave), best: run.best, won: true });
             dirty.current = true;
             if (ups) {
@@ -304,6 +314,7 @@ export function BattleScreen({ account } = {}) {
 
   const onCollectIdle = () => {
     const save = saveRef.current;
+    if (save?.idle.pending) Object.assign(save.idle.pending, idleBoosted(save));
     const got = save && collectIdle(save, balance);
     if (got) {
       toast(`+${formatNumber(got.gold)} ouro · +${formatNumber(got.xp)} XP`, 'good');
@@ -451,6 +462,11 @@ export function BattleScreen({ account } = {}) {
     else setModal(target);
   };
 
+  const openStore = (tab = 'offers') => {
+    setStoreTab(tab);
+    setModal('store');
+  };
+
   const sv = saveRef.current;
   const today = currentDay();
   const shopOpen = !!sv && featureUnlocked(sv, 'shop', story);
@@ -537,9 +553,14 @@ export function BattleScreen({ account } = {}) {
 
           {/* moedas + config */}
           <div style={{ position: 'absolute', right: 16, top: 14, display: 'flex', gap: 8 }}>
-            <CurrencyChip icon="coin" value={funds(hud, 'gold', balance)} />
-            <CurrencyChip icon="gem" value={funds(hud, 'gems', balance)} onAdd={openGated('shop', t('menu.shop'), 'shop')} />
+            <CurrencyChip icon="coin" value={funds(hud, 'gold', balance)} onAdd={() => openStore('boost')} />
+            <CurrencyChip icon="gem" value={funds(hud, 'gems', balance)} onAdd={() => openStore(save && cardReady(save, today) ? 'offers' : 'gems')} />
           </div>
+          {save && turboLeft(save, Date.now()) > 0 && (
+            <span className="bl-chip bl-turbochip" title={t('store.turbo')}>
+              <PixelIcon name="coffee" size={22} /> 2× <span className="bl-num">{formatTurbo(turboLeft(save, Date.now()))}</span>
+            </span>
+          )}
           <Button
             variant="neutral"
             icon="gear"
@@ -595,6 +616,7 @@ export function BattleScreen({ account } = {}) {
                   variant={u.variant}
                   width={124}
                   compact
+                  aura
                   onClick={autoUlt ? undefined : () => onCard(u.uid)}
                 />
               );
@@ -653,9 +675,9 @@ export function BattleScreen({ account } = {}) {
             {save.idle.pending.capped && <p className="bl-label">{t('idle.capped')}</p>}
             <div style={{ display: 'flex', justifyContent: 'center', gap: 28, margin: '14px 0 18px' }}>
               <span className="bl-stat">
-                <PixelIcon name="coin" size={32} /> +{formatNumber(save.idle.pending.gold)}
+                <PixelIcon name="coin" size={32} /> +{formatNumber(idleBoosted(save).gold)}
               </span>
-              <span className="bl-stat">XP +{formatNumber(save.idle.pending.xp)}</span>
+              <span className="bl-stat">XP +{formatNumber(idleBoosted(save).xp)}</span>
             </div>
             <p className="bl-label">
               {t('idle.rate', { gold: formatNumber(save.infinite.best * balance.idle.goldPerMinPerWave), best: save.infinite.best })}
@@ -685,6 +707,7 @@ export function BattleScreen({ account } = {}) {
       {modal === 'summon' && save && (
         <SummonWindow
           save={save}
+          onStore={openStore}
           data={data}
           toast={toast}
           onChange={() => {
@@ -704,6 +727,7 @@ export function BattleScreen({ account } = {}) {
       {modal === 'heroes' && save && (
         <HeroesScreen
           save={save}
+          onStore={openStore}
           data={data}
           toast={toast}
           onChange={() => {
@@ -734,12 +758,27 @@ export function BattleScreen({ account } = {}) {
       {modal === 'shop' && save && (
         <ShopScreen
           save={save}
+          onStore={() => openStore('offers')}
           data={data}
           toast={toast}
           onChange={() => {
             dirty.current = true;
             persist();
             if (runRef.current) setRunTeam(runRef.current, activeTeamSpecs(save, data.roster));
+          }}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal === 'store' && save && (
+        <StoreScreen
+          key={storeTab}
+          save={save}
+          tab={storeTab}
+          toast={toast}
+          onChange={() => {
+            dirty.current = true;
+            persistNow(); // compra vai logo para a nuvem
+            setHud((h) => (h ? { ...h, wallet: { ...save.wallet }, freeSummons: save.freeSummons } : h));
           }}
           onClose={() => setModal(null)}
         />
@@ -835,6 +874,7 @@ export function BattleScreen({ account } = {}) {
 
 function SettingsModal({ settings, lastSaved, account, onLogout, onChange, onReset, onClose }) {
   const [confirm, setConfirm] = useState(false);
+  const [infinite, setInfiniteUi] = useState(infiniteOn);
   return (
     <Modal title={t('settings.title')} onClose={onClose} width={560}>
       <div className="bl-form">
@@ -880,6 +920,23 @@ function SettingsModal({ settings, lastSaved, account, onLogout, onChange, onRes
               <Button small variant="neutral" onClick={onLogout}>
                 {t('auth.logout')}
               </Button>
+            </div>
+          </>
+        )}
+        {CAN_TOGGLE_INFINITE && (
+          <>
+            <label>{t('settings.infinite')}</label>
+            <div>
+              <div className="bl-seg">
+                {[true, false].map((on) => (
+                  <Button key={String(on)} small variant={infinite === on ? 'primary' : 'neutral'} onClick={() => (setInfinite(on), setInfiniteUi(on))}>
+                    {t(on ? 'common.on' : 'common.off')}
+                  </Button>
+                ))}
+              </div>
+              <div className="bl-label" style={{ marginTop: 4 }}>
+                {t('settings.infiniteHint')}
+              </div>
             </div>
           </>
         )}

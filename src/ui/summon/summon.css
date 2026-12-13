@@ -424,43 +424,101 @@
   }
 }
 
-/* ---------- Card grande ---------- */
+/* ---------- Fundo da carta por raridade ---------- */
+.bl-rstage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bl-rstage__rays {
+  position: absolute; left: 50%; top: 46%; width: 1700px; height: 1700px; margin: -850px; opacity: 0.22; border-radius: 50%;
+  background: repeating-conic-gradient(var(--rc) 0 9deg, transparent 9deg 22.5deg);
+  mask-image: radial-gradient(circle, #000 10%, transparent 62%);
+  animation: bl-spin 40s linear infinite;
+}
+.bl-rarity--Epico .bl-rstage__rays { opacity: 0.4; animation-duration: 28s; }
+.bl-rarity--Lendario .bl-rstage__rays { opacity: 0.55; animation-duration: 20s; }
+.bl-rarity--Mitico .bl-rstage__rays {
+  opacity: 0.7; animation-duration: 14s;
+  background: conic-gradient(#e5403a 0 15deg, transparent 0 30deg, #f08a2c 0 45deg, transparent 0 60deg, #f2c531 0 75deg, transparent 0 90deg, #4e9a3f 0 105deg, transparent 0 120deg, #3fb5d8 0 135deg, transparent 0 150deg, #6b4bc3 0 165deg, transparent 0 180deg, #e5403a 0 195deg, transparent 0 210deg, #f08a2c 0 225deg, transparent 0 240deg, #f2c531 0 255deg, transparent 0 270deg, #4e9a3f 0 285deg, transparent 0 300deg, #3fb5d8 0 315deg, transparent 0 330deg, #c64fae 0 345deg, transparent 0);
+}
+.bl-rstage .bl-rstage__rays.is-back { opacity: 0.25; animation-direction: reverse; animation-duration: 30s; }
+@keyframes bl-spin { to { transform: rotate(360deg); } }
+.bl-rstage i {
+  position: absolute; top: -20px; width: var(--s); height: var(--s); background: var(--rc);
+  animation: bl-confetti 3s linear infinite;
+}
+.bl-rarity--Lendario i:nth-of-type(3n) { background: #fff3b0; }
+.bl-rarity--Mitico i { background: hsl(var(--h), 95%, 65%); }
+@keyframes bl-confetti { to { transform: translateY(780px) rotate(360deg); } }
+.bl-rstage__wave {
+  position: absolute; left: 50%; top: 46%; width: 200px; height: 200px; margin: -100px; border: 14px solid var(--rc); border-radius: 50%;
+  animation: bl-wave 0.7s steps(10) both;
+}
+.bl-rstage__wave.is-late { animation-delay: 0.18s; border-color: #fff; }
+@keyframes bl-wave { from { transform: scale(0.4); opacity: 1; } to { transform: scale(7); opacity: 0; } }
+
+/* ---------- Card grande (em pé, como carta de coleção) ---------- */
 .bl-bigcard {
-  width: 640px;
+  position: relative; width: 400px; margin-bottom: 64px;
   filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.6));
   animation: bl-card-in 0.35s steps(6) both;
 }
-@keyframes bl-card-in {
-  from {
-    transform: scale(0.6) rotate(-4deg);
-    opacity: 0;
-  }
+@keyframes bl-card-in { from { transform: scale(0.6) rotate(-4deg); opacity: 0; } }
+.bl-bigcard.bl-rarity--Epico { filter: drop-shadow(0 0 16px var(--rc)); animation: bl-card-flip 0.55s steps(10) both; }
+.bl-bigcard.bl-rarity--Lendario { filter: drop-shadow(0 0 26px #ffc629); animation: bl-card-flip 0.75s steps(14) both; }
+.bl-bigcard.bl-rarity--Mitico { filter: drop-shadow(0 0 30px #ff6bd6); animation: bl-card-slam 0.9s steps(18) both; }
+@keyframes bl-card-flip {
+  from { transform: perspective(900px) rotateY(88deg) scale(0.6); opacity: 0; }
+  70% { transform: perspective(900px) rotateY(-14deg) scale(1.08); opacity: 1; }
+}
+@keyframes bl-card-slam {
+  0% { transform: perspective(900px) rotateY(80deg) scale(0.3); opacity: 0; }
+  35% { transform: perspective(900px) rotateY(0) scale(1.45); opacity: 1; }
+  58% { transform: scale(1.35); }
+  72% { transform: scale(0.94) translateX(-10px); }
+  80% { transform: scale(1.03) translateX(9px); }
+  88% { transform: translateX(-6px); }
 }
 .bl-bigcard__frame {
-  padding: 6px;
-  background: var(--rc);
-  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  padding: 7px; background: var(--rc);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
 }
+.bl-rarity--Epico .bl-bigcard__frame { padding: 9px; background: repeating-linear-gradient(135deg, #a24fd6 0 10px, #7d3c98 10px 20px); }
+.bl-rarity--Lendario .bl-bigcard__frame {
+  padding: 11px; background: linear-gradient(115deg, #b8740f 0 20%, #ffd84a 35%, #fff7cf 48%, #ffd84a 60%, #b8740f 80%); background-size: 300% 100%;
+  animation: bl-gold 2.4s linear infinite;
+}
+@keyframes bl-gold { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+.bl-rarity--Mitico .bl-bigcard__frame { padding: 12px; }
 .bl-bigcard.bl-rarity--Mitico .bl-bigcard__frame,
 .bl-minicard.bl-rarity--Mitico {
   background-image: linear-gradient(90deg, #e5403a 0 14.28%, #f08a2c 14.28% 28.56%, #f2c531 28.56% 42.84%, #4e9a3f 42.84% 57.12%, #3f8fb5 57.12% 71.4%, #6b4bc3 71.4% 85.68%, #c64fae 85.68% 100%);
   background-size: 112px 100%;
-  animation: bl-rainbow 1.6s steps(16) infinite;
 }
-.bl-bigcard__inner {
-  position: relative;
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  background: var(--cream);
-  border: 3px solid var(--ink);
+.bl-bigcard.bl-rarity--Mitico .bl-bigcard__frame { animation: bl-rainbow 1.2s steps(16) infinite; }
+.bl-bigcard__gem { position: absolute; z-index: 4; animation: bl-pulse 0.9s steps(3) infinite; }
+.bl-bigcard__gem.is-tl { left: -12px; top: -12px; }
+.bl-bigcard__gem.is-tr { right: -12px; top: -12px; }
+.bl-bigcard__gem.is-bl { left: -12px; bottom: -12px; }
+.bl-bigcard__gem.is-br { right: -12px; bottom: -12px; }
+.bl-bigcard__inner { position: relative; background: var(--cream); border: 3px solid var(--ink); }
+.bl-bigcard__banner {
+  display: flex; align-items: center; justify-content: center; gap: 12px; height: 42px; font-size: 24px; text-transform: uppercase;
+  color: #fff; background: var(--rc); border-bottom: 3px solid var(--ink);
 }
+.bl-bigcard.bl-rarity--Mitico .bl-bigcard__banner { background: #1d1030; }
 .bl-bigcard__art {
-  height: 300px;
-  border-right: 3px solid var(--ink);
+  position: relative; height: 290px; overflow: hidden; border-bottom: 3px solid var(--ink);
   background:
     radial-gradient(circle at 50% 115%, rgba(255, 255, 255, 0.7), transparent 60%),
     linear-gradient(180deg, color-mix(in srgb, var(--rc) 50%, #fff), color-mix(in srgb, var(--rc) 25%, var(--cream)));
 }
+.bl-rarity--Epico .bl-bigcard__art { background: radial-gradient(circle at 50% 60%, #c98af0, #4a1a6e); }
+.bl-rarity--Lendario .bl-bigcard__art { background: radial-gradient(circle at 50% 60%, #fff0b0, #d9781a 75%, #8a3a0c); }
+.bl-rarity--Mitico .bl-bigcard__art { background: radial-gradient(circle at 50% 60%, #7a3fc0, #24104a 70%, #0e0620); }
+.bl-bigcard__shine { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.bl-rarity--Lendario .bl-bigcard__shine, .bl-rarity--Mitico .bl-bigcard__shine {
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.6) 48% 52%, transparent 58%); background-size: 300% 100%;
+  animation: bl-sweep 2.6s linear infinite;
+}
+@keyframes bl-sweep { from { background-position: 120% 0; } 60%, to { background-position: -60% 0; } }
 .bl-bigcard__item {
   height: 100%;
   display: flex;
@@ -470,11 +528,11 @@
 .bl-bigcard__info {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 16px 18px;
+  gap: 5px;
+  padding: 10px 14px 12px;
 }
 .bl-bigcard__name {
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 700;
   line-height: 1.05;
 }
@@ -495,8 +553,8 @@
 .bl-bigcard__feat {
   position: absolute;
   left: 8px;
-  top: 8px;
-  z-index: 2;
+  top: 52px;
+  z-index: 3;
   font-family: var(--font-num);
   font-size: 11px;
   padding: 2px 6px;
@@ -615,7 +673,7 @@
   position: absolute;
   z-index: 3;
   left: 8px;
-  bottom: 10px;
+  top: 296px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -654,3 +712,11 @@
   border-width: 1px;
   box-shadow: none;
 }
+
+/* cartas pequenas: o brilho cresce com a raridade */
+.bl-minicard.bl-rarity--Epico { box-shadow: 0 0 10px #a24fd6; }
+.bl-minicard.bl-rarity--Lendario { box-shadow: 0 0 16px #ffc629; background: linear-gradient(115deg, #b8740f, #ffd84a, #fff7cf, #ffd84a, #b8740f); }
+.bl-minicard.bl-rarity--Mitico { box-shadow: 0 0 20px #ff6bd6; }
+.bl-minicard.bl-rarity--Epico .bl-minicard__art { background: radial-gradient(#ecd0ff, #9a5cc4); }
+.bl-minicard.bl-rarity--Lendario .bl-minicard__art { background: radial-gradient(#fff6cf, #f0a52c); }
+.bl-minicard.bl-rarity--Mitico .bl-minicard__art { background: radial-gradient(#b98af0, #2a1450); }

@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { loadGameData, loadSheet } from '../render/assets.js';
 import { animDuration, resolveAnim } from '../render/anim.js';
+import { drawAura, drawAuraFront } from '../render/aura.js';
 import { drawCharacter, drawPlaceholder } from '../render/sprites.js';
 
 /**
@@ -15,6 +16,7 @@ import { drawCharacter, drawPlaceholder } from '../render/sprites.js';
  * @param {number} [p.restartDelay] em animações sem loop, recomeça após X s (null = para no fim)
  * @param {string} [p.then] animação para tocar depois que uma sem loop terminar (ex.: summon → idle)
  * @param {object} [p.fallbackHero] entrada do roster para o placeholder se não houver sprite
+ * @param {string} [p.aura] raridade da aura atrás do personagem
  * @param {string} [p.variant] variante (gold, diamond, rainbow, cosmic)
  */
 export function SpriteView({
@@ -33,10 +35,11 @@ export function SpriteView({
   style,
   groundPad = 4,
   variant = null,
+  aura = null,
 }) {
   const ref = useRef(null);
   const opts = useRef({});
-  opts.current = { anim, scale, flip, flashEvery, tint, restartDelay, then, fallbackHero, groundPad, variant };
+  opts.current = { anim, scale, flip, flashEvery, tint, restartDelay, then, fallbackHero, groundPad, variant, aura };
 
   useEffect(() => {
     let raf = 0;
@@ -105,10 +108,13 @@ export function SpriteView({
         }
       }
       // com variante, sobra uma margem para o brilho não ser cortado na borda
-      const fit = o.variant && o.variant !== 'normal' ? 0.9 : 1;
+      const fit = o.aura ? 0.82 : o.variant && o.variant !== 'normal' ? 0.9 : 1;
       const s = (o.scale ?? Math.min((ch - pad) / def.cellH, cw / def.cellW) * fit) * (o.scale ? dpr : 1);
       const flash = o.flashEvery && (now / 1000) % 1 < 1 / 12 ? 1 : a.name === 'hurt' && tt < 1 / a.fps ? 1 : 0;
-      drawCharacter(ctx, { img, def, anim: a, t: tt, x: cw / 2, y: ch - pad, scale: s, flip: o.flip, flash, tint: o.tint, variant: o.variant });
+      const au = o.aura ? { rarity: o.aura, x: cw / 2, y: ch - pad - 14 * dpr, h: ch * 0.68, w: Math.min(cw * 0.62, ch * 0.8), time: now / 1000 } : null;
+      if (au) drawAura(ctx, au);
+      drawCharacter(ctx, { img, def, anim: a, t: tt, x: cw / 2, y: ch - pad - (au ? 14 * dpr : 0), scale: s, flip: o.flip, flash, tint: o.tint, variant: o.variant });
+      if (au) drawAuraFront(ctx, au);
     };
     raf = requestAnimationFrame(draw);
     return () => {

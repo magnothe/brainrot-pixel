@@ -31,7 +31,7 @@ function resetIn(now) {
   return t('daily.resetIn', { time: h ? `${h} h ${m} min` : `${m} min` });
 }
 
-function ScreenFrame({ title, tabs, tab, onTab, right, onClose, children }) {
+export function ScreenFrame({ title, tabs, tabPrefix = 'bag.tab', tab, onTab, right, onClose, children }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -48,7 +48,7 @@ function ScreenFrame({ title, tabs, tab, onTab, right, onClose, children }) {
             <div className="bl-tabs" style={{ marginTop: 8 }}>
               {tabs.map((id) => (
                 <button key={id} type="button" className={`bl-tab ${tab === id ? 'is-active' : ''}`} onClick={() => onTab(id)}>
-                  {t(`bag.tab.${id}`)}
+                  {t(`${tabPrefix}.${id}`)}
                 </button>
               ))}
             </div>
@@ -165,7 +165,7 @@ export function BagScreen({ save, onChange, toast, onClose, onOpenHeroes }) {
 
 // ------------------------------------------------------------ Loja
 
-export function ShopScreen({ save, data, onChange, toast, onClose }) {
+export function ShopScreen({ save, data, onChange, toast, onStore, onClose }) {
   const now = useNow();
   const [, bump] = useState(0);
   const day = currentDay(now);
@@ -204,6 +204,9 @@ export function ShopScreen({ save, data, onChange, toast, onClose }) {
       right={
         <>
           <span className="bl-label">{resetIn(now)}</span>
+          <Button small variant="primary" onClick={onStore}>
+            <PixelIcon name="gem" size={18} /> {t('store.title')}
+          </Button>
           <CurrencyChip icon="coin" value={funds(save, 'gold', balance)} />
           <CurrencyChip icon="brainCoin" value={funds(save, 'brainCoins', balance)} />
         </>

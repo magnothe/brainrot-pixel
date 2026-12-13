@@ -5,6 +5,7 @@ import { grantHero } from './gacha.js';
 import { createRng, deriveSeed, pick } from './rng.js';
 import { isSummonable, summonablePool } from './roster.js';
 import { applyReward } from './save.js';
+import { boostReward } from './store.js';
 
 export const STAGES_PER_CHAPTER = 10;
 export const TUTORIAL_STEPS = ['summon', 'team', 'play', 'done'];
@@ -369,7 +370,7 @@ export function completeStage(save, chapter, stage, stars, { roster, manifestIds
   const story = ensureStoryState(save);
   const key = stageKey(chapter.id, stage);
   const prev = story.stages[key];
-  const r = stageRewardPreview(save, chapter, stage, balance);
+  const r = boostReward(save, stageRewardPreview(save, chapter, stage, balance), now);
   story.stages[key] = { stars: Math.max(prev?.stars ?? 0, stars), clears: (prev?.clears ?? 0) + 1 };
 
   const levelUps = applyReward(save, { gold: r.gold, xp: r.xp, gems: r.gems, items: r.items }, balance);

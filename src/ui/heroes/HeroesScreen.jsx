@@ -35,7 +35,7 @@ const FORMATION = [
  * @param {(text:string, kind?:string) => void} p.toast
  * @param {() => void} p.onClose
  */
-export function HeroesScreen({ save, data, onChange, toast, onClose }) {
+export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) {
   const [tab, setTab] = useState('team');
   const [teamIdx, setTeamIdx] = useState(save.activeTeam);
   const [selected, setSelected] = useState(save.teams[save.activeTeam].slots.find(Boolean) ?? null);
@@ -312,7 +312,7 @@ export function HeroesScreen({ save, data, onChange, toast, onClose }) {
       )}
 
       {modal === 'evolve' && selHero && save.heroes[selHero.id] && (
-        <EvolveModal save={save} hero={selHero} onClose={() => setModal(null)} onChanged={changed} toast={toast} />
+        <EvolveModal save={save} hero={selHero} onClose={() => setModal(null)} onChanged={changed} toast={toast} onStore={onStore} />
       )}
       {modal === 'details' && selHero && <DetailsModal save={save} hero={selHero} onClose={() => setModal(null)} />}
     </div>
@@ -458,7 +458,7 @@ function Detail({ save, hero, inTeamSlot, showTeamButtons, onRemove, onAdd, onEv
 
 const SCROLL_IDS_UI = ['scroll_s', 'scroll_m', 'scroll_l'];
 
-function EvolveModal({ save, hero, onClose, onChanged, toast }) {
+function EvolveModal({ save, hero, onClose, onChanged, toast, onStore }) {
   const [, bump] = useState(0);
   const owned = save.heroes[hero.id];
   const info = heroInfo(save, hero, balance);
@@ -542,7 +542,14 @@ function EvolveModal({ save, hero, onClose, onChanged, toast }) {
                   </span>
                 ))}
               </div>
-              {!q.ok && <div className="bl-evolve__warn">{t(`heroes.reason.${q.reason}`)}</div>}
+              {!q.ok && (
+                <div className="bl-evolve__warn">
+                  {q.reason === 'noGold' ? t('need.gold', { n: formatNumber(q.gold - funds(save, 'gold', balance)) }) : t(`heroes.reason.${q.reason}`)}{' '}
+                  <Button small variant="primary" onClick={() => onStore('boost')}>
+                    {t('need.get')}
+                  </Button>
+                </div>
+              )}
               <div className="bl-evolve__buttons">
                 <Button variant="primary" disabled={!q.ok} onClick={() => doLevel(1)}>
                   <span className="bl-num">+1</span>

@@ -4,12 +4,13 @@ import { bestRarity } from '../../core/gacha.js';
 import { rarityIndex } from '../../core/roster.js';
 import { heroSkills } from '../../core/skills.js';
 import { t } from '../../i18n/index.js';
-import { Button, RarityStars, RarityTag } from '../kit.jsx';
+import { Button, RarityStars } from '../kit.jsx';
 import { PixelIcon } from '../PixelIcon.jsx';
 import { SpriteView } from '../SpriteView.jsx';
 import { sfx, sfxOpen } from '../../audio/audio.js';
 import { VariantTag } from '../VariantArt.jsx';
 
+const GEM = { Lendario: { a: '#d98a12', A: '#ffd84a' }, Mitico: { a: '#b32a9a', A: '#ff8af0' } };
 const ITEM_ICON = { scroll_s: 'scroll', scroll_m: 'scroll', scroll_l: 'scroll' };
 
 export function fallbackLabel(fb) {
@@ -63,25 +64,28 @@ export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClo
       return () => clearTimeout(id);
     }
     if (phase === 'open') {
-      const id = setTimeout(() => setPhase(singles.length ? 'card' : 'summary'), 450);
+      // ×1 vai direto para 'done': a carta nasce uma vez só e a animação não repete
+      const id = setTimeout(() => setPhase(count === 1 ? 'done' : singles.length ? 'card' : 'summary'), 450);
       return () => clearTimeout(id);
     }
     return undefined;
-  }, [phase, singles.length]);
+  }, [phase, singles.length, count]);
 
   const advance = () => {
     if (phase === 'shake') setPhase('open');
     else if (phase === 'card') {
       if (idx + 1 < singles.length) setIdx(idx + 1);
-      else setPhase(count === 1 ? 'done' : 'summary');
+      else setPhase('summary');
     }
   };
 
   const heroOf = (r) => (r.heroId ? roster.find((h) => h.id === r.heroId) : null);
+  const shown = phase === 'done' ? results[0] : phase === 'card' ? singles[idx] : null;
   const finished = phase === 'summary' || phase === 'done';
 
   return (
-    <div className={`bl-reveal bl-rarity--${best}`} onClick={advance}>
+    <div className={`bl-reveal bl-rarity--${shown?.rarity ?? best}`} onClick={advance}>
+      {shown && <RarityStage key={`s${idx}`} rarity={shown.rarity} />}
       {!finished && (
         <button
           type="button"
@@ -113,7 +117,7 @@ export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClo
 
       {(phase === 'card' || phase === 'done') && (
         <>
-          <BigCard result={phase === 'done' ? results[0] : singles[idx]} hero={heroOf(phase === 'done' ? results[0] : singles[idx])} key={phase === 'done' ? 'done' : idx} />
+          <BigCard result={shown} hero={heroOf(shown)} key={idx} />
           {phase === 'card' && (
             <div className="bl-reveal__tap bl-outline">
               {t('summon.tap')}
@@ -134,7 +138,7 @@ export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClo
           </div>
           <div className={`bl-reveal__grid ${results.length > 10 ? 'is-dense' : ''}`}>
             {results.map((r, i) => (
-              <MiniCard key={i} result={r} hero={heroOf(r)} />
+              <MiniCard key={i} result={r} hero={heroOf(r)} delay={auto ? 0 : Math.min(i, 20) * 45} />
             ))}
           </div>
         </div>
@@ -164,6 +168,33 @@ export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClo
   );
 }
 
+/** Fundo da carta: raios girando e confete de pixels. Quanto maior a raridade, mais coisa acontece. */
+function RarityStage({ rarity }) {
+  const level = rarityIndex(rarity); // 0 Comum … 4 Mítico
+  const bits = useMemo(
+    () =>
+      Array.from({ length: [0, 10, 22, 40, 64][level] }, () => ({
+        left: `${Math.random() * 100}%`,
+        '--s': `${4 + Math.floor(Math.random() * 3) * 3}px`,
+        '--h': Math.floor(Math.random() * 12) * 30,
+        animationDuration: `${2.2 + Math.random() * 2.6}s`,
+        animationDelay: `${-Math.random() * 4}s`,
+      })),
+    [level],
+  );
+  return (
+    <div className={`bl-rstage bl-rarity--${rarity}`}>
+      {level >= 1 && <span className="bl-rstage__rays" />}
+      {level >= 3 && <span className="bl-rstage__rays is-back" />}
+      {bits.map((style, i) => (
+        <i key={i} style={style} />
+      ))}
+      {level >= 2 && <span className="bl-rstage__wave" />}
+      {level >= 3 && <span className="bl-rstage__wave is-late" />}
+    </div>
+  );
+}
+
 function statusLine(r) {
   if (!r.heroId) return null;
   if (r.isNew) return <span className="bl-reveal__status is-new">{t('summon.new')}</span>;
@@ -179,8 +210,14 @@ function BigCard({ result, hero }) {
   }, [variant]);
   return (
     <div className={`bl-bigcard bl-rarity--${result.rarity} ${variant ? `bl-variant bl-variant--${variant}` : ''}`}>
+      {rarityIndex(result.rarity) >= 3 && ['tl', 'tr', 'bl', 'br'].map((c) => <PixelIcon key={c} name="gem" size={34} className={`bl-bigcard__gem is-${c}`} palette={GEM[result.rarity]} />)}
       <div className="bl-bigcard__frame">
         <div className="bl-bigcard__inner">
+          <div className="bl-bigcard__banner">
+            <RarityStars rarity={result.rarity} size={22} />
+            <span className="bl-outline">{t(`rarity.${result.rarity}`)}</span>
+            <RarityStars rarity={result.rarity} size={22} />
+          </div>
           {result.featured && <span className="bl-bigcard__feat">{t('summon.featuredTag')}</span>}
           {variant && (
             <div className="bl-bigcard__variant">
@@ -189,8 +226,9 @@ function BigCard({ result, hero }) {
             </div>
           )}
           <div className="bl-bigcard__art">
+            <span className="bl-bigcard__shine" />
             {hero ? (
-              <SpriteView id={hero.id} anim="summon" then="idle" restartDelay={null} width="100%" height="100%" variant={variant} />
+              <SpriteView id={hero.id} anim="summon" then="idle" restartDelay={null} width="100%" height="100%" variant={variant} aura={result.rarity} />
             ) : (
               <div className="bl-bigcard__item">
                 <PixelIcon name={result.fallback?.coins ? 'brainCoin' : ITEM_ICON[Object.keys(result.fallback?.items ?? {})[0]] ?? 'scroll'} size={120} />
@@ -198,10 +236,6 @@ function BigCard({ result, hero }) {
             )}
           </div>
           <div className="bl-bigcard__info">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <RarityStars rarity={result.rarity} size={20} />
-              <RarityTag rarity={result.rarity} />
-            </div>
             {hero ? (
               <>
                 <div className="bl-bigcard__name">{hero.name}</div>
@@ -230,9 +264,9 @@ function BigCard({ result, hero }) {
   );
 }
 
-function MiniCard({ result, hero }) {
+function MiniCard({ result, hero, delay }) {
   return (
-    <div className={`bl-minicard bl-rarity--${result.rarity}`}>
+    <div className={`bl-minicard bl-rarity--${result.rarity}`} style={{ animationDelay: `${delay}ms` }}>
       <div className="bl-minicard__art">
         {hero ? (
           <SpriteView id={hero.id} anim="idle" width="100%" height="100%" variant={result.variant !== 'normal' ? result.variant : null} />

@@ -2,6 +2,7 @@
 import { loadSheet } from './assets.js';
 import { animDuration, resolveAnim } from './anim.js';
 import { drawCharacter, drawPlaceholder } from './sprites.js';
+import { auraGlow, drawAura, drawAuraFront, hasAura } from './aura.js';
 import { CORRUPT_TINT, drawCorruptEyes, glitchOffset } from './corruption.js';
 import { isStunned } from '../core/battle.js';
 import { heroSkills } from '../core/skills.js';
@@ -38,6 +39,31 @@ function measureContent(img, def) {
   return def.cellH * 0.8;
 }
 
+/** Largura do desenho parado (para a aura envolver também os grupos largos). */
+function measureWidth(img, def) {
+  const anim = def.anims.idle ?? Object.values(def.anims)[0];
+  const c = document.createElement('canvas');
+  c.width = def.cellW;
+  c.height = def.cellH;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, anim.row * def.cellH, def.cellW, def.cellH, 0, 0, def.cellW, def.cellH);
+  try {
+    const { data } = ctx.getImageData(0, 0, def.cellW, def.cellH);
+    let x0 = def.cellW;
+    let x1 = 0;
+    for (let i = 3, p = 0; i < data.length; i += 4, p++) {
+      if (data[i] <= 20) continue;
+      const x = p % def.cellW;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+    }
+    if (x1 > x0) return x1 - x0;
+  } catch {
+    /* canvas contaminado: usa estimativa */
+  }
+  return def.cellW * 0.6;
+}
+
 export class BattleRenderer {
   /**
    * @param {HTMLCanvasElement} canvas
@@ -71,7 +97,7 @@ export class BattleRenderer {
       Object.entries(manifest.characters).map(async ([id, def]) => {
         try {
           const img = await loadSheet(def);
-          this.sheets.set(id, { img, def, contentH: measureContent(img, def) });
+          this.sheets.set(id, { img, def, contentH: measureContent(img, def), contentW: measureWidth(img, def) });
         } catch {
           /* sem folha: vai usar placeholder */
         }
@@ -480,6 +506,11 @@ export class BattleRenderer {
     const anim = resolveAnim(sh.def, v.anim);
     const flash = this.realClock < v.flashUntil ? 1 : 0;
     const tint = u.corrupted ? CORRUPT_TINT : u.side === 'enemy' ? ENEMY_TINT : null;
+    // aura do seu time conforme a raridade (inimigos ficam sem, para dar para ler quem é quem)
+    const aura = u.side === 'player' && u.alive && hasAura(u.rarity)
+      ? { rarity: u.rarity, x: u.x, y: u.y, h: sh.contentH * s, w: Math.max(sh.contentH * 0.95, sh.contentW * 1.12) * s, time: this.realClock, alpha, seed: u.slot ?? 0, lite: !this.quality.parallax }
+      : null;
+    if (aura) drawAura(ctx, aura);
     if (u.corrupted && u.alive) {
       const g = glitchOffset(this.realClock, u.uid);
       if (g) {
@@ -489,6 +520,11 @@ export class BattleRenderer {
         ctx.restore();
       }
     }
+    const glow = aura && !aura.lite ? auraGlow(u.rarity, this.realClock) : null;
+    if (glow) {
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 16 + 6 * Math.sin(this.realClock * 4);
+    }
     drawCharacter(ctx, { img: sh.img, def: sh.def, anim, t: tt, x: u.x, y: u.y, scale: s, flip, flash, tint, alpha, variant: u.variant, variantFx: this.quality.parallax });
     if (u.corrupted && !flash) {
       drawCorruptEyes(ctx, {
@@ -496,6 +532,10 @@ export class BattleRenderer {
         scale: s, flip, clock: this.realClock, seed: u.uid, alpha,
       });
     }
+
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = 'transparent';
+    if (aura) drawAuraFront(ctx, aura);
 
     // bolha de escudo
     if (this.clock < v.shieldFxUntil || u.shield > 0) {

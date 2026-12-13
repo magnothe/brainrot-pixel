@@ -16,9 +16,10 @@ import { VariantImg, VariantTag } from './VariantArt.jsx';
  * @param {number} [p.energy] 0..100 — sem energy, a pizza some
  * @param {'portrait'|'sprite'} [p.art]
  * @param {boolean} [p.selected] @param {boolean} [p.dead] @param {boolean} [p.locked] não possui (silhueta)
+ * @param {boolean} [p.aura] efeito de raridade em volta e por cima do card (time em batalha)
  * @param {string} [p.variant] variante equipada (gold, diamond, rainbow, cosmic)
  */
-export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrait', selected, dead, locked, compact = false, onClick, width = 132, style, variant = 'normal' }) {
+export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrait', selected, dead, locked, compact = false, onClick, width = 132, style, variant = 'normal', aura = false }) {
   const data = useGameData();
   const def = data?.manifest.characters[hero.id];
   const pending = !hasSprite(hero) || (data && !def);
@@ -28,6 +29,7 @@ export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrai
   const cls = [
     'bl-card',
     compact ? 'bl-card--compact' : '',
+    aura && !dead ? 'has-aura' : '',
     `bl-rarity--${hero.rarity}`,
     onClick ? 'is-clickable' : '',
     selected ? 'is-selected' : '',
@@ -40,6 +42,7 @@ export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrai
 
   return (
     <div className={cls} style={{ '--card-w': `${width}px`, ...style }} onClick={onClick} role={onClick ? 'button' : undefined}>
+      {aura && !dead && <span className="bl-card__halo" />}
       <div className="bl-card__frame">
         <div className="bl-card__inner">
           <div className="bl-card__art">
@@ -60,6 +63,7 @@ export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrai
               ) : (
                 <SpriteView id={hero.id} anim="idle" width="100%" height="100%" variant={showVariant ? variant : null} />
               ))}
+            {aura && !dead && <span className="bl-card__shine" />}
             {showVariant && <VariantTag variant={variant} className="bl-card__vtag" />}
             {pending && <span className="bl-card__soon bl-outline">{t('common.soon')}</span>}
           </div>

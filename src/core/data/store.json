@@ -1,0 +1,24 @@
+{
+  "_nota": "Loja Premium. 'robux' é o preço em Robux; 'robloxId' recebe o id do Developer Product (type product) ou Game Pass (type pass) criado no painel do Roblox. 'gems' é o preço em gemas do jogo.",
+  "robux": [
+    { "id": "starter", "type": "product", "robloxId": null, "robux": 99, "once": true, "tab": "offers", "icon": "chest", "grant": { "gems": 600, "gold": 15000, "freeSummons": 5, "items": { "scroll_l": 5 } } },
+    { "id": "card30", "type": "product", "robloxId": null, "robux": 299, "tab": "offers", "icon": "mission", "card": { "days": 30, "gemsPerDay": 100 }, "grant": { "gems": 200 } },
+    { "id": "pass_gold", "type": "pass", "robloxId": null, "robux": 299, "once": true, "tab": "offers", "icon": "coin", "pass": "gold" },
+    { "id": "pass_scroll", "type": "pass", "robloxId": null, "robux": 249, "once": true, "tab": "offers", "icon": "scroll", "pass": "scroll" },
+    { "id": "gems_1", "type": "product", "robloxId": null, "robux": 49, "tab": "gems", "icon": "gem", "firstDouble": true, "grant": { "gems": 100 } },
+    { "id": "gems_2", "type": "product", "robloxId": null, "robux": 199, "tab": "gems", "icon": "gem", "firstDouble": true, "grant": { "gems": 480 } },
+    { "id": "gems_3", "type": "product", "robloxId": null, "robux": 399, "tab": "gems", "icon": "gem", "firstDouble": true, "grant": { "gems": 1100 } },
+    { "id": "gems_4", "type": "product", "robloxId": null, "robux": 999, "tab": "gems", "icon": "gem", "firstDouble": true, "grant": { "gems": 3200 } },
+    { "id": "gems_5", "type": "product", "robloxId": null, "robux": 1999, "tab": "gems", "icon": "gem", "firstDouble": true, "grant": { "gems": 7200 } }
+  ],
+  "gems": [
+    { "id": "turbo", "gems": 80, "tab": "boost", "icon": "coffee", "turboMinutes": 60 },
+    { "id": "gold_1", "gems": 50, "tab": "boost", "icon": "coin", "grant": { "gold": 5000 } },
+    { "id": "gold_2", "gems": 250, "tab": "boost", "icon": "coin", "grant": { "gold": 30000 } },
+    { "id": "gold_3", "gems": 1000, "tab": "boost", "icon": "coin", "grant": { "gold": 150000 } },
+    { "id": "scrolls_1", "gems": 120, "tab": "boost", "icon": "scroll", "grant": { "items": { "scroll_l": 3 } } },
+    { "id": "scrolls_2", "gems": 500, "tab": "boost", "icon": "scroll", "grant": { "items": { "scroll_l": 15 } } }
+  ],
+  "turbo": { "gold": 2, "xp": 2, "scroll": 2 },
+  "passes": { "gold": { "gold": 2 }, "scroll": { "scroll": 2 } }
+}

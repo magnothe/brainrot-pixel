@@ -9,6 +9,7 @@ import { Button, Panel, RarityStars, RarityTag, TitleBand } from '../kit.jsx';
 import { HeroCard } from '../HeroCard.jsx';
 import { PixelIcon } from '../PixelIcon.jsx';
 import { SpriteView } from '../SpriteView.jsx';
+import { NeedMoreModal } from '../economy/StoreScreen.jsx';
 import { Reveal, fallbackLabel } from './Reveal.jsx';
 import './summon.css';
 
@@ -39,7 +40,8 @@ function countdown(ms) {
  * @param {(text:string, kind?:string) => void} p.toast
  * @param {() => void} p.onClose
  */
-export function SummonWindow({ save, data, onChange, toast, onClose }) {
+export function SummonWindow({ save, data, onChange, toast, onStore, onClose }) {
+  const [need, setNeed] = useState(0);
   const [tab, setTab] = useState('featured');
   const [reveal, setReveal] = useState(null); // { results, count, banner, auto }
   const [showOdds, setShowOdds] = useState(false);
@@ -54,15 +56,16 @@ export function SummonWindow({ save, data, onChange, toast, onClose }) {
   const ctx = { roster: data.roster, manifestIds: data.manifestIds, balance };
 
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && !reveal && onClose();
+    const onKey = (e) => e.key === 'Escape' && !reveal && !need && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, reveal]);
+  }, [onClose, reveal, need]);
 
   const doSummon = (count, free = false) => {
     const err = canSummon(save, count, { free }, balance);
     if (err) {
-      toast(t(err === 'noFree' ? 'summon.noFree' : 'summon.noGems'));
+      if (err === 'noGems') setNeed(pullCost(count, balance) - funds(save, 'gems', balance));
+      else toast(t('summon.noFree'));
       return;
     }
     if (auto && count === 10 && !free) {
@@ -210,6 +213,7 @@ export function SummonWindow({ save, data, onChange, toast, onClose }) {
         )}
       </Panel>
 
+      {need > 0 && <NeedMoreModal currency="gems" missing={need} save={save} onStore={onStore} onClose={() => setNeed(0)} />}
       {showOdds && <OddsModal pool={pool} banner={banner} now={now} onClose={() => setShowOdds(false)} />}
 
       {reveal && (

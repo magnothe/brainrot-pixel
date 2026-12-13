@@ -260,6 +260,18 @@ export const ICONS = {
     'kPPPPPPPPk',
     'kkkkkkkkkk',
   ],
+  robux: [
+    '...kkkk...',
+    '.kkggggkk.',
+    'kggggggggk',
+    'kggWWWWggk',
+    'kggWkkWggk',
+    'kggWkkWggk',
+    'kggWWWWggk',
+    'keggggggek',
+    '.kkeeeekk.',
+    '...kkkk...',
+  ],
   brainCoin: [
     '...kkkk...',
     '.kkhhhhkk.',
