@@ -545,7 +545,7 @@ function EvolveModal({ save, hero, onClose, onChanged, toast, onStore }) {
               {!q.ok && (
                 <div className="bl-evolve__warn">
                   {q.reason === 'noGold' ? t('need.gold', { n: formatNumber(q.gold - funds(save, 'gold', balance)) }) : t(`heroes.reason.${q.reason}`)}{' '}
-                  <Button small variant="primary" onClick={() => onStore('boost')}>
+                  <Button small variant="primary" onClick={() => onStore(q.reason === 'noGold' ? 'gold' : 'boost')}>
                     {t('need.get')}
                   </Button>
                 </div>

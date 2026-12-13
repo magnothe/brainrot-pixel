@@ -25,7 +25,7 @@ import { Stage, enterFullscreen, exitFullscreen } from '../ui/Stage.jsx';
 import { SummonWindow } from '../ui/summon/SummonWindow.jsx';
 import { BagScreen, MissionsScreen, ShopScreen, currentDay } from '../ui/economy/EconomyScreens.jsx';
 import { StoreScreen, formatTurbo } from '../ui/economy/StoreScreen.jsx';
-import { boostReward, cardReady, turboLeft } from '../core/store.js';
+import { boostReward, cardReady, maxSpeed, turboLeft } from '../core/store.js';
 import { CAN_TOGGLE_INFINITE, infiniteOn, setInfinite } from '../storage/testMode.js';
 import { missionsBadge, shopBadge } from '../core/daily.js';
 import { ChapterMapScreen, Dialogue, PlayModal, StoryResult, TutorialArrow, WorldMapScreen } from '../ui/story/StoryScreens.jsx';
@@ -163,7 +163,7 @@ export function BattleScreen({ account } = {}) {
       saveRef.current = save;
       setVolumes(save.settings);
       playMusic('piazza_arena');
-      ctl.current.speed = SPEEDS.includes(save.settings.speed) ? save.settings.speed : 1;
+      ctl.current.speed = Math.min(maxSpeed(save), SPEEDS.includes(save.settings.speed) ? save.settings.speed : 1);
       ctl.current.autoUlt = save.settings.autoUlt !== false;
       setSpeed(ctl.current.speed);
       setAutoUlt(ctl.current.autoUlt);
@@ -293,7 +293,15 @@ export function BattleScreen({ account } = {}) {
     setPaused(ctl.current.paused);
   };
   const cycleSpeed = () => {
-    const nextSpeed = SPEEDS[(SPEEDS.indexOf(ctl.current.speed) + 1) % SPEEDS.length];
+    const open = SPEEDS.filter((x) => x <= maxSpeed(saveRef.current));
+    if (open.length === 1) {
+      toast(t('battle.speedLocked'));
+      openStore('boost');
+      return;
+    }
+    applySpeed(open[(open.indexOf(ctl.current.speed) + 1) % open.length]);
+  };
+  const applySpeed = (nextSpeed) => {
     ctl.current.speed = nextSpeed;
     setSpeed(nextSpeed);
     setSetting('speed', nextSpeed);
@@ -514,6 +522,7 @@ export function BattleScreen({ account } = {}) {
             </button>
             <button type="button" className="bl-radio__key" onClick={cycleSpeed} title={t('battle.speed')}>
               {speed}×
+              {save && maxSpeed(save) === 1 && <PixelIcon name="lock" size={11} style={{ marginLeft: 3 }} />}
             </button>
             <button type="button" className={`bl-radio__key bl-radio__key--wide ${autoUlt ? 'is-on' : ''}`} onClick={toggleAuto} title={t('battle.autoHint')}>
               {t('battle.auto')}
@@ -553,7 +562,7 @@ export function BattleScreen({ account } = {}) {
 
           {/* moedas + config */}
           <div style={{ position: 'absolute', right: 16, top: 14, display: 'flex', gap: 8 }}>
-            <CurrencyChip icon="coin" value={funds(hud, 'gold', balance)} onAdd={() => openStore('boost')} />
+            <CurrencyChip icon="coin" value={funds(hud, 'gold', balance)} onAdd={() => openStore('gold')} />
             <CurrencyChip icon="gem" value={funds(hud, 'gems', balance)} onAdd={() => openStore(save && cardReady(save, today) ? 'offers' : 'gems')} />
           </div>
           {save && turboLeft(save, Date.now()) > 0 && (
@@ -773,11 +782,14 @@ export function BattleScreen({ account } = {}) {
         <StoreScreen
           key={storeTab}
           save={save}
+          roster={data.roster}
           tab={storeTab}
           toast={toast}
-          onChange={() => {
+          onChange={(id) => {
             dirty.current = true;
             persistNow(); // compra vai logo para a nuvem
+            if (id?.startsWith('speed')) applySpeed(maxSpeed(save));
+            if (runRef.current) setRunTeam(runRef.current, activeTeamSpecs(save, data.roster));
             setHud((h) => (h ? { ...h, wallet: { ...save.wallet }, freeSummons: save.freeSummons } : h));
           }}
           onClose={() => setModal(null)}

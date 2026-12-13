@@ -2,10 +2,9 @@
 import { loadSheet } from './assets.js';
 import { animDuration, resolveAnim } from './anim.js';
 import { drawCharacter, drawPlaceholder } from './sprites.js';
-import { auraGlow, drawAura, drawAuraFront, hasAura } from './aura.js';
+import { auraGlow, drawAura, hasAura } from './aura.js';
 import { CORRUPT_TINT, drawCorruptEyes, glitchOffset } from './corruption.js';
 import { isStunned } from '../core/battle.js';
-import { heroSkills } from '../core/skills.js';
 import balance from '../core/data/balance.json';
 import { t } from '../i18n/index.js';
 
@@ -81,7 +80,6 @@ export class BattleRenderer {
     this.clock = 0; // tempo de animação (acompanha a velocidade do jogo)
     this.realClock = 0;
     this.floaters = [];
-    this.ultFx = null;
     this.flashFx = null;
     this.shake = 0;
     this.banner = null;
@@ -155,8 +153,6 @@ export class BattleRenderer {
           break;
         }
         case 'ult': {
-          const name = heroSkills(u.heroId).special.name;
-          this.ultFx = { uid: u.uid, name, side: u.side, start: this.realClock, dur: 1.1 };
           if (u.isBoss) this.shake = Math.max(this.shake, 0.35);
           const [px, py] = this.bodyPoint(u, 0.5);
           this.ring(px, py, u.side === 'player' ? '#ffd23a' : '#d9a6f0', 0.5, 150);
@@ -180,7 +176,6 @@ export class BattleRenderer {
           this.vis.clear();
           this.floaters = [];
           this.particles = [];
-          this.ultFx = null;
           this.banner = {
             text: ev.story
               ? ev.boss
@@ -407,19 +402,6 @@ export class BattleRenderer {
       ctx.translate(Math.round((Math.random() - 0.5) * m), Math.round((Math.random() - 0.5) * m));
     }
 
-    // zoom rápido na ultimate
-    const ult = this.ultFx && this.realClock - this.ultFx.start < this.ultFx.dur ? this.ultFx : null;
-    const ultUnit = ult ? b.units.find((u) => u.uid === ult.uid) : null;
-    if (ult && ultUnit) {
-      const p = (this.realClock - ult.start) / ult.dur;
-      const z = 1 + 0.1 * Math.sin(Math.min(1, p * 2.2) * Math.PI);
-      const cx = ultUnit.x;
-      const cy = ultUnit.y - 80;
-      ctx.translate(cx, cy);
-      ctx.scale(z, z);
-      ctx.translate(-cx, -cy);
-    }
-
     this.bg.draw(ctx, this.realClock, { parallax: this.quality.parallax });
 
     // unidades ordenadas por profundidade
@@ -434,16 +416,7 @@ export class BattleRenderer {
     }
     for (const [u, v] of drawList) this.drawShadow(u, v);
 
-    if (ult && ultUnit) {
-      // escurece tudo menos quem está usando a ultimate
-      for (const [u, v] of drawList) if (u !== ultUnit) this.drawUnit(u, v, run);
-      const p = (this.realClock - ult.start) / ult.dur;
-      ctx.fillStyle = `rgba(16, 6, 2, ${0.5 * Math.sin(Math.min(1, p) * Math.PI)})`;
-      ctx.fillRect(-100, -100, VIEW_W + 200, VIEW_H + 200);
-      this.drawUnit(ultUnit, this.visFor(ultUnit), run);
-    } else {
-      for (const [u, v] of drawList) this.drawUnit(u, v, run);
-    }
+    for (const [u, v] of drawList) this.drawUnit(u, v, run);
 
     for (const p of b.projectiles) this.drawProjectile(p);
     for (const [u, v] of drawList) if (u.alive) this.drawUnitHud(u, v, b);
@@ -462,7 +435,6 @@ export class BattleRenderer {
         ctx.globalAlpha = 1;
       }
     }
-    if (ult && ultUnit) this.drawUltName(ult);
     this.drawBossBar(b);
     this.drawBanner();
   }
@@ -523,7 +495,7 @@ export class BattleRenderer {
     const glow = aura && !aura.lite ? auraGlow(u.rarity, this.realClock) : null;
     if (glow) {
       ctx.shadowColor = glow;
-      ctx.shadowBlur = 16 + 6 * Math.sin(this.realClock * 4);
+      ctx.shadowBlur = 8;
     }
     drawCharacter(ctx, { img: sh.img, def: sh.def, anim, t: tt, x: u.x, y: u.y, scale: s, flip, flash, tint, alpha, variant: u.variant, variantFx: this.quality.parallax });
     if (u.corrupted && !flash) {
@@ -535,7 +507,6 @@ export class BattleRenderer {
 
     ctx.shadowBlur = 0;
     ctx.shadowColor = 'transparent';
-    if (aura) drawAuraFront(ctx, aura);
 
     // bolha de escudo
     if (this.clock < v.shieldFxUntil || u.shield > 0) {
@@ -638,31 +609,6 @@ export class BattleRenderer {
       ctx.font = isNum ? `400 ${Math.round(f.size * 0.8 * pop)}px "Silkscreen", monospace` : `400 ${Math.round(f.size * pop)}px "BL Digits", "Pixelify Sans", monospace`;
       outlineText(ctx, f.text, Math.round(f.x), Math.round(y), f.color, 3);
     }
-    ctx.globalAlpha = 1;
-  }
-
-  drawUltName(ult) {
-    const ctx = this.ctx;
-    const p = (this.realClock - ult.start) / ult.dur;
-    const slide = p < 0.15 ? (1 - p / 0.15) * 300 : 0;
-    const alpha = p > 0.85 ? (1 - p) / 0.15 : 1;
-    const y = 200;
-    const dir = ult.side === 'player' ? -1 : 1;
-    ctx.globalAlpha = alpha;
-    // faixa tricolor
-    const w = 560;
-    const x0 = Math.round(VIEW_W / 2 - w / 2 + dir * slide);
-    ctx.fillStyle = '#2a1a12';
-    ctx.fillRect(x0 - 3, y - 31, w + 6, 62);
-    const cols = ['#2f8a3f', '#f7f2e6', '#c8372d'];
-    cols.forEach((c, i) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(x0 + Math.round((w / 3) * i), y - 28, Math.ceil(w / 3), 56);
-    });
-    ctx.font = '700 34px "BL Digits", "Pixelify Sans", monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    outlineText(ctx, ult.name.toUpperCase(), Math.round(VIEW_W / 2 + dir * slide), y + 1, '#fff', 4);
     ctx.globalAlpha = 1;
   }
 

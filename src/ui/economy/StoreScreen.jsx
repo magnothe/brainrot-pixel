@@ -1,18 +1,22 @@
 // Loja Premium (Robux) e compras com gemas. As regras ficam em core/store.js; o pagamento, em storage/payments.js.
 import { useEffect, useState } from 'react';
 import balance from '../../core/data/balance.json';
-import { STORE, buyWithGems, cardReady, claimCard, ensureStore, gemOffers, grantRobux, robuxOffers, turboLeft } from '../../core/store.js';
+import { buyWithGems, cardReady, claimCard, ensureStore, gemOffers, grantRobux, robuxOffers, turboLeft } from '../../core/store.js';
 import { funds } from '../../core/wallet.js';
 import { PAYMENTS_ARE_TEST, purchase } from '../../storage/payments.js';
 import { sfx } from '../../audio/audio.js';
 import { formatNumber, t } from '../../i18n/index.js';
-import { Button, CurrencyChip, Panel } from '../kit.jsx';
+import { heroInfo } from '../../core/heroes.js';
+import { variantMult } from '../../core/variants.js';
+import { Button, CurrencyChip, Panel, RarityTag } from '../kit.jsx';
+import { SpriteView } from '../SpriteView.jsx';
+import { VariantTag } from '../VariantArt.jsx';
 import { Modal } from '../Modal.jsx';
 import { PixelIcon } from '../PixelIcon.jsx';
 import { ScreenFrame, currentDay } from './EconomyScreens.jsx';
 import './store.css';
 
-const TABS = ['offers', 'gems', 'boost'];
+const TABS = ['offers', 'heroes', 'gems', 'gold', 'boost'];
 const GRANT_ICON = { gems: 'gem', gold: 'coin', freeSummons: 'pizza' };
 
 export function formatTurbo(ms) {
@@ -49,7 +53,33 @@ function RobuxPrice({ n }) {
   );
 }
 
-export function StoreScreen({ save, tab: firstTab = 'offers', onChange, toast, onClose }) {
+/** Personagem à venda: o jogador vê exatamente o que leva (nada de sorteio). */
+function HeroOffer({ p, hero, onBuy }) {
+  const { variant, level } = p.hero;
+  const info = heroInfo({ heroes: { [hero.id]: { level, seals: 0, variant } } }, hero, balance);
+  return (
+    <div className={`bl-store__pack bl-store__hero bl-rarity--${hero.rarity} is-${variant}`}>
+      <VariantTag variant={variant} className="bl-store__vtag" />
+      <SpriteView id={hero.id} anim="idle" variant={variant} width="100%" height={220} />
+      <b className="bl-store__name">{hero.name}</b>
+      <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <RarityTag rarity={hero.rarity} />
+        <span className="bl-num">{t('common.level', { n: level })}</span>
+      </span>
+      <span className="bl-label">
+        {t('store.heroDesc', { class: t(`class.${hero.class}`), mult: String(variantMult(variant, balance)).replace('.', ',') })}
+      </span>
+      <span className="bl-store__power">
+        {t('heroes.power')} <b className="bl-num">{formatNumber(info.power)}</b>
+      </span>
+      <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={onBuy}>
+        {p.owned ? t('store.owned') : <RobuxPrice n={p.robux} />}
+      </Button>
+    </div>
+  );
+}
+
+export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, toast, onClose }) {
   const [tab, setTab] = useState(firstTab);
   const [confirm, setConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -60,12 +90,14 @@ export function StoreScreen({ save, tab: firstTab = 'offers', onChange, toast, o
   }, []);
   const s = ensureStore(save);
   const day = currentDay(now);
-  const done = (msg) => {
+  const done = (msg, id) => {
     toast(msg, 'good');
     sfx('buy');
-    onChange();
+    onChange(id);
     setNow(Date.now());
   };
+
+  const offerName = (p) => (p.hero ? `${roster.find((h) => h.id === p.hero.id).name} (${t(`variant.${p.hero.variant}`)})` : t(`store.${p.id}`));
 
   const pay = async () => {
     const p = confirm;
@@ -74,8 +106,8 @@ export function StoreScreen({ save, tab: firstTab = 'offers', onChange, toast, o
     setBusy(false);
     setConfirm(null);
     if (!r.ok) return;
-    const got = grantRobux(save, p.id, r.receiptId);
-    if (got.ok) done(t('store.thanks', { name: t(`store.${p.id}`) }));
+    const got = grantRobux(save, p.id, r.receiptId, Date.now());
+    if (got.ok) done(t('store.thanks', { name: offerName(p) }), p.id);
   };
   const spend = (p) => {
     const r = buyWithGems(save, p.id, balance, Date.now());
@@ -131,32 +163,39 @@ export function StoreScreen({ save, tab: firstTab = 'offers', onChange, toast, o
           </div>
         )}
 
-        {tab === 'gems' && (
-          <div className="bl-store__packs">
-            {robuxOffers(save, 'gems').map((p, i) => (
-              <div key={p.id} className={`bl-store__pack is-tier${i + 1}`}>
-                {p.double && <span className="bl-store__double">{t('store.double')}</span>}
-                <div className="bl-store__gemart">
-                  <PixelIcon name="gem" size={56 + i * 14} />
-                </div>
-                <b className="bl-store__amount bl-num">{formatNumber(p.grant.gems * (p.double ? 2 : 1))}</b>
-                <span className="bl-label">
-                  {p.double ? t('store.afterDouble', { n: formatNumber(p.grant.gems) }) : t('store.grant.gems')}
-                </span>
-                <Button variant="danger" className="bl-store__robux" onClick={() => setConfirm(p)}>
-                  <RobuxPrice n={p.robux} />
-                </Button>
-              </div>
+        {tab === 'heroes' && (
+          <div className="bl-store__packs is-heroes">
+            {robuxOffers(save, 'heroes').map((p) => (
+              <HeroOffer key={p.id} p={p} hero={roster.find((h) => h.id === p.hero.id)} onBuy={() => setConfirm(p)} />
             ))}
           </div>
         )}
 
-        {tab === 'boost' && (
-          <div className="bl-store__packs is-boost">
-            {gemOffers(save, balance).map((p) => (
+        {['gems', 'gold', 'boost'].includes(tab) && (
+          <div className={`bl-store__packs is-${tab}`}>
+            {robuxOffers(save, tab).map((p, i) => (
+              <div key={p.id} className={`bl-store__pack ${p.pass ? 'is-turbo' : `is-tier${i + 1}`}`}>
+                {p.double && <span className="bl-store__double">{t('store.double')}</span>}
+                <div className="bl-store__gemart">
+                  <PixelIcon name={p.icon} size={tab === 'gems' ? 56 + i * 14 : 56 + i * 6} />
+                </div>
+                {p.pass ? (
+                  <b className="bl-store__name">{t(`store.${p.id}`)}</b>
+                ) : (
+                  <b className="bl-store__amount bl-num">{formatNumber(p.grant[tab] * (p.double ? 2 : 1))}</b>
+                )}
+                <span className="bl-label">
+                  {p.pass ? t(`store.${p.id}.desc`) : p.double ? t('store.afterDouble', { n: formatNumber(p.grant.gems) }) : t(`store.grant.${tab}`)}
+                </span>
+                <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => setConfirm(p)}>
+                  {p.owned ? t('store.owned') : <RobuxPrice n={p.robux} />}
+                </Button>
+              </div>
+            ))}
+            {gemOffers(save, balance, tab).map((p) => (
               <div key={p.id} className={`bl-store__pack ${p.turboMinutes ? 'is-turbo' : ''}`}>
                 <div className="bl-store__gemart">
-                  <PixelIcon name={p.icon} size={72} palette={p.icon === 'scroll' ? { P: '#f3d9f7', p: '#b77fd0', l: '#6a2a9a' } : undefined} />
+                  <PixelIcon name={p.icon} size={64} palette={p.icon === 'scroll' ? { P: '#f3d9f7', p: '#b77fd0', l: '#6a2a9a' } : undefined} />
                 </div>
                 <b className="bl-store__name">{t(`store.${p.id}`)}</b>
                 <span className="bl-label">
@@ -174,14 +213,18 @@ export function StoreScreen({ save, tab: firstTab = 'offers', onChange, toast, o
             ))}
           </div>
         )}
-        <div className="bl-label bl-store__note">{t(tab === 'boost' ? 'store.noteGems' : PAYMENTS_ARE_TEST ? 'store.noteTest' : 'store.noteRobux')}</div>
+        <div className="bl-label bl-store__note">{t(PAYMENTS_ARE_TEST ? 'store.noteTest' : 'store.noteRobux')}</div>
       </Panel>
 
       {confirm && (
         <Modal title={t('store.confirmTitle')} onClose={() => !busy && setConfirm(null)} width={480}>
           <div className="bl-store__confirm">
-            <PixelIcon name={confirm.icon} size={72} />
-            <b className="bl-store__name">{t(`store.${confirm.id}`)}</b>
+            {confirm.hero ? (
+              <SpriteView id={confirm.hero.id} anim="victory" then="idle" variant={confirm.hero.variant} width={220} height={150} />
+            ) : (
+              <PixelIcon name={confirm.icon} size={72} />
+            )}
+            <b className="bl-store__name">{offerName(confirm)}</b>
             <span className="bl-store__confirmprice">
               <RobuxPrice n={confirm.robux} />
             </span>
@@ -201,25 +244,22 @@ export function StoreScreen({ save, tab: firstTab = 'offers', onChange, toast, o
   );
 }
 
-/** Faltou gema ou ouro: diz quanto falta, como ganhar jogando e o menor pacote que resolve. */
-export function NeedMoreModal({ currency, missing, save, onStore, onClose }) {
-  const pick =
-    currency === 'gems'
-      ? robuxOffers(save, 'gems').find((p) => p.grant.gems * (p.double ? 2 : 1) >= missing) ?? robuxOffers(save, 'gems').at(-1)
-      : STORE.gems.filter((p) => p.grant?.gold).find((p) => p.grant.gold >= missing) ?? STORE.gems.filter((p) => p.grant?.gold).at(-1);
+/** Faltou gema: diz quanto falta, como ganhar jogando e o menor pacote que resolve. */
+export function NeedGemsModal({ missing, save, onStore, onClose }) {
+  const packs = robuxOffers(save, 'gems');
+  const pick = packs.find((p) => p.grant.gems * (p.double ? 2 : 1) >= missing) ?? packs.at(-1);
   return (
     <Modal title={t('need.title')} onClose={onClose} width={500}>
       <div className="bl-store__confirm">
-        <PixelIcon name={currency === 'gems' ? 'gem' : 'coin'} size={72} />
-        <b className="bl-store__name">{t(`need.${currency}`, { n: formatNumber(missing) })}</b>
-        <p>{t(`need.${currency}.free`)}</p>
+        <PixelIcon name="gem" size={72} />
+        <b className="bl-store__name">{t('need.gems', { n: formatNumber(missing) })}</b>
+        <p>{t('need.gems.free')}</p>
         <div className="bl-seg">
           <Button variant="neutral" onClick={onClose}>
             {t('need.later')}
           </Button>
-          <Button variant="primary" onClick={() => onStore(currency === 'gems' ? 'gems' : 'boost')}>
-            {t(`store.${pick.id}`)} ·{' '}
-            {pick.robux ? <RobuxPrice n={pick.robux} /> : (<><PixelIcon name="gem" size={18} /> <span className="bl-num">{formatNumber(pick.gems)}</span></>)}
+          <Button variant="primary" onClick={() => onStore('gems')}>
+            {t(`store.${pick.id}`)} · <RobuxPrice n={pick.robux} />
           </Button>
         </div>
       </div>

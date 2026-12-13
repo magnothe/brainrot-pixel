@@ -3,6 +3,7 @@
 // o mesmo recibo nunca entrega duas vezes.
 import store from './data/store.json';
 import { addItems } from './save.js';
+import { addVariant } from './variants.js';
 import { funds, pay } from './wallet.js';
 
 export const STORE = store;
@@ -24,14 +25,16 @@ export function robuxOffers(save, tab) {
   return STORE.robux
     .filter((p) => !tab || p.tab === tab)
     .map((p) => {
-      const owned = p.pass ? !!s.passes[p.pass] : !!p.once && !!s.bought[p.id];
+      let owned = !!p.once && !!s.bought[p.id];
+      if (p.pass) owned = !!s.passes[p.pass] || (p.pass === 'speed2' && !!s.passes.speed3); // o 3× já inclui o 2×
+      if (p.hero) owned = !!save.heroes[p.hero.id]?.variants?.[p.hero.variant];
       return { ...p, owned, double: !!p.firstDouble && !s.bought[p.id] };
     });
 }
 
-export function gemOffers(save, balance) {
+export function gemOffers(save, balance, tab) {
   const have = funds(save, 'gems', balance);
-  return STORE.gems.map((p) => ({ ...p, ok: have >= p.gems }));
+  return STORE.gems.filter((p) => !tab || p.tab === tab).map((p) => ({ ...p, ok: have >= p.gems }));
 }
 
 function give(save, grant = {}, mult = 1) {
@@ -41,11 +44,27 @@ function give(save, grant = {}, mult = 1) {
   addItems(save, grant.items);
 }
 
+/** Herói comprado: já vem com a variante e, no mínimo, no nível do pacote. */
+function giveHero(save, { id, variant, level }, now) {
+  const owned = (save.heroes[id] ??= { level: 1, seals: 0, copies: 1, obtainedAt: now });
+  if (owned.level < level) {
+    owned.level = level;
+    owned.xp = 0;
+  }
+  addVariant(owned, variant);
+}
+
+/** Maior velocidade de batalha liberada: 1× grátis, 2× e 3× com passe. */
+export function maxSpeed(save) {
+  const { passes } = ensureStore(save);
+  return passes.speed3 ? 3 : passes.speed2 ? 2 : 1;
+}
+
 /**
  * Entrega um produto já pago em Robux.
  * @returns {{ok:boolean, reason?:string, duplicate?:boolean, gems?:number}}
  */
-export function grantRobux(save, productId, receiptId) {
+export function grantRobux(save, productId, receiptId, now = 0) {
   const s = ensureStore(save);
   if (s.receipts.includes(receiptId)) return { ok: true, duplicate: true };
   const p = robuxOffers(save).find((x) => x.id === productId);
@@ -53,6 +72,7 @@ export function grantRobux(save, productId, receiptId) {
   if (p.owned) return { ok: false, reason: 'owned' };
   const mult = p.double ? 2 : 1;
   give(save, p.grant, mult);
+  if (p.hero) giveHero(save, p.hero, now);
   if (p.pass) s.passes[p.pass] = true;
   if (p.card) s.card.daysLeft += p.card.days;
   s.bought[p.id] = (s.bought[p.id] ?? 0) + 1;

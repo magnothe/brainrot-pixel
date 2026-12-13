@@ -9,7 +9,7 @@ import { Button, Panel, RarityStars, RarityTag, TitleBand } from '../kit.jsx';
 import { HeroCard } from '../HeroCard.jsx';
 import { PixelIcon } from '../PixelIcon.jsx';
 import { SpriteView } from '../SpriteView.jsx';
-import { NeedMoreModal } from '../economy/StoreScreen.jsx';
+import { NeedGemsModal } from '../economy/StoreScreen.jsx';
 import { Reveal, fallbackLabel } from './Reveal.jsx';
 import './summon.css';
 
@@ -213,7 +213,7 @@ export function SummonWindow({ save, data, onChange, toast, onStore, onClose }) 
         )}
       </Panel>
 
-      {need > 0 && <NeedMoreModal currency="gems" missing={need} save={save} onStore={onStore} onClose={() => setNeed(0)} />}
+      {need > 0 && <NeedGemsModal missing={need} save={save} onStore={onStore} onClose={() => setNeed(0)} />}
       {showOdds && <OddsModal pool={pool} banner={banner} now={now} onClose={() => setShowOdds(false)} />}
 
       {reveal && (

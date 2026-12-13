@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { balance } from './testUtils.js';
+import { balance, hero } from './testUtils.js';
 import { createNewSave, migrateSave } from './save.js';
-import { STORE, boostReward, buyWithGems, cardReady, claimCard, grantRobux, robuxOffers, turboLeft } from './store.js';
+import { STORE, maxSpeed, boostReward, buyWithGems, cardReady, claimCard, grantRobux, robuxOffers, turboLeft } from './store.js';
 
 const fresh = () => createNewSave(balance, 0, 1);
 
@@ -60,9 +60,36 @@ describe('loja premium', () => {
     expect(s.store.card.daysLeft).toBe(28);
   });
 
-  it('pacotes maiores rendem mais gemas por Robux', () => {
-    const rate = STORE.robux.filter((p) => p.tab === 'gems').map((p) => p.grant.gems / p.robux);
-    expect([...rate].sort((a, b) => a - b)).toEqual(rate);
+  it('velocidade: 1× grátis; o passe 3× já inclui o 2×', () => {
+    const s = fresh();
+    expect(maxSpeed(s)).toBe(1);
+    grantRobux(s, 'speed2', 'a');
+    expect(maxSpeed(s)).toBe(2);
+    const s2 = fresh();
+    grantRobux(s2, 'speed3', 'b');
+    expect(maxSpeed(s2)).toBe(3);
+    expect(grantRobux(s2, 'speed2', 'c').reason).toBe('owned');
+  });
+
+  it('herói OP: entra com variante e nível, sem rebaixar quem já tem', () => {
+    const s = fresh();
+    grantRobux(s, 'op_tralaleritos', 'a', 7);
+    expect(s.heroes.los49).toMatchObject({ level: 30, variant: 'cosmic', obtainedAt: 7 });
+    expect(grantRobux(s, 'op_tralaleritos', 'b').reason).toBe('owned');
+    s.heroes.tungtung.level = 40;
+    grantRobux(s, 'op_tungtung', 'c');
+    expect(s.heroes.tungtung).toMatchObject({ level: 40, variant: 'rainbow' });
+  });
+
+  it('todo herói à venda existe no elenco', () => {
+    for (const p of STORE.robux.filter((x) => x.hero)) expect(hero(p.hero.id)?.sprites).toBe('pronto');
+  });
+
+  it('pacotes maiores rendem mais por Robux', () => {
+    for (const k of ['gems', 'gold']) {
+      const rate = STORE.robux.filter((p) => p.tab === k).map((p) => p.grant[k] / p.robux);
+      expect([...rate].sort((a, b) => a - b)).toEqual(rate);
+    }
   });
 
   it('save antigo sem loja continua abrindo', () => {

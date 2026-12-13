@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { loadGameData, loadSheet } from '../render/assets.js';
 import { animDuration, resolveAnim } from '../render/anim.js';
-import { drawAura, drawAuraFront } from '../render/aura.js';
+import { drawAura } from '../render/aura.js';
 import { drawCharacter, drawPlaceholder } from '../render/sprites.js';
 
 /**
@@ -114,7 +114,6 @@ export function SpriteView({
       const au = o.aura ? { rarity: o.aura, x: cw / 2, y: ch - pad - 14 * dpr, h: ch * 0.68, w: Math.min(cw * 0.62, ch * 0.8), time: now / 1000 } : null;
       if (au) drawAura(ctx, au);
       drawCharacter(ctx, { img, def, anim: a, t: tt, x: cw / 2, y: ch - pad - (au ? 14 * dpr : 0), scale: s, flip: o.flip, flash, tint: o.tint, variant: o.variant });
-      if (au) drawAuraFront(ctx, au);
     };
     raf = requestAnimationFrame(draw);
     return () => {

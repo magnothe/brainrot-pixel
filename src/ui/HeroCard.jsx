@@ -63,7 +63,6 @@ export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrai
               ) : (
                 <SpriteView id={hero.id} anim="idle" width="100%" height="100%" variant={showVariant ? variant : null} />
               ))}
-            {aura && !dead && <span className="bl-card__shine" />}
             {showVariant && <VariantTag variant={variant} className="bl-card__vtag" />}
             {pending && <span className="bl-card__soon bl-outline">{t('common.soon')}</span>}
           </div>

@@ -21,7 +21,13 @@
 .bl-store__robux.is-poor .bl-num { color: #ffd0c8; }
 .bl-store__big > .bl-store__robux { position: absolute; right: 14px; bottom: 14px; }
 .bl-store__packs { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-.bl-store__packs.is-boost { grid-template-columns: repeat(3, 1fr); }
+.bl-store__packs.is-gold, .bl-store__packs.is-heroes { grid-template-columns: repeat(4, 1fr); }
+.bl-store__packs.is-boost { grid-template-columns: repeat(2, 1fr); }
+.bl-store__pack.bl-store__hero { justify-content: flex-start; background: linear-gradient(#fff6e0, color-mix(in srgb, var(--rc) 45%, #fff6e0)); }
+.bl-store__pack.bl-store__hero.is-cosmic { background: linear-gradient(#efe2ff, #b48be6); }
+.bl-store__hero .bl-store__robux { margin-top: auto; }
+.bl-store__vtag { position: absolute; top: 8px; left: 8px; z-index: 1; }
+.bl-store__power { font-size: 18px; }
 .bl-store__pack {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px;
   padding: 14px 8px; text-align: center; background: #fff6e0; border: 3px solid var(--ink); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
