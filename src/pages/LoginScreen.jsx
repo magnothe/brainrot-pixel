@@ -53,7 +53,7 @@ export function LoginScreen() {
     <Stage>
       <div className="bl-auth">
         <h1 className="bl-auth__logo">
-          <img src="/logo.webp" alt={t('game.title')} width="1000" height="645" />
+          <img src="/logo.webp" alt={t('game.title')} width="1000" height="643" />
         </h1>
         <Panel title={title} style={{ width: 460 }}>
           {mode !== 'reset' && (
