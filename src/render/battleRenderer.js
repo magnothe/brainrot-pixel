@@ -1,5 +1,5 @@
 // Desenha o estado da batalha (core/battle.js) num canvas 1280×720. Só lê o estado.
-import { loadSheet } from './assets.js';
+import { loadSheet, mountArt } from './assets.js';
 import { animDuration, resolveAnim } from './anim.js';
 import { drawCharacter, drawPlaceholder } from './sprites.js';
 import { auraGlow, drawAura, hasAura } from './aura.js';
@@ -68,13 +68,15 @@ export class BattleRenderer {
   /**
    * @param {HTMLCanvasElement} canvas
    * @param {{manifest:object, roster:object[]}} data
-   * @param {{draw:Function}} background
+   * @param {{art?:HTMLImageElement|null, draw:Function}} background
+   * @param {HTMLElement|null} [artHost] elemento atrás do canvas que recebe a arte do fundo
    */
-  constructor(canvas, data, background) {
+  constructor(canvas, data, background, artHost = null) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.data = data;
-    this.bg = background;
+    this.artHost = artHost;
+    this.setBackground(background);
     this.sheets = new Map(); // id → {img, def, contentH, contentW}
     this.loading = new Map(); // id → promessa da folha que está baixando
     this.failed = new Set(); // sem folha: usa placeholder
@@ -91,12 +93,27 @@ export class BattleRenderer {
     canvas.height = VIEW_H;
   }
 
+  setBackground(bg) {
+    this.bg = bg;
+    mountArt(this.artHost, bg.art);
+  }
+
+  /** A tremida de tela leva o fundo junto. */
+  moveArt(transform) {
+    const el = this.artHost?.firstElementChild;
+    if (el && el.style.transform !== transform) el.style.transform = transform;
+  }
+
   /** Baixa só a folha deste herói (uma vez). */
   loadHero(id) {
     if (this.sheets.has(id) || this.failed.has(id)) return Promise.resolve();
     if (!this.loading.has(id)) {
       const def = this.data.manifest.characters[id];
       const p = (def ? loadSheet(def) : Promise.reject(new Error('sem folha')))
+        .then(async (img) => {
+          await img.decode?.().catch(() => {}); // decodifica fora do quadro, para não engasgar
+          return img;
+        })
         .then((img) => this.sheets.set(id, { img, def, contentH: measureContent(img, def), contentW: measureWidth(img, def) }))
         .catch(() => this.failed.add(id))
         .finally(() => this.loading.delete(id));
@@ -108,6 +125,11 @@ export class BattleRenderer {
   /** Espera as folhas de quem está nesta batalha. */
   async load(battle) {
     await Promise.all(battle.units.map((u) => this.loadHero(u.heroId)));
+  }
+
+  /** Adianta os sprites da próxima onda. */
+  preload(specs) {
+    for (const s of specs ?? []) this.loadHero(s.hero.id);
   }
 
   /** Todos da batalha já podem ser desenhados? Pede o que faltar. */
@@ -416,12 +438,14 @@ export class BattleRenderer {
    * @param {object} run estado do modo (core/infinite.js)
    * @param {number} simDt segundos de simulação passados (0 se pausado)
    * @param {number} realDt segundos reais
+   * @param {boolean} [waiting] a onda espera um sprite baixar: o time fica parado em pé, sem os inimigos
    */
-  render(run, simDt, realDt) {
-    this.clock += simDt;
+  render(run, simDt, realDt, waiting = false) {
+    this.clock += waiting ? realDt : simDt;
     this.realClock += realDt;
     const ctx = this.ctx;
     const b = run.battle;
+    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
 
@@ -433,8 +457,11 @@ export class BattleRenderer {
     if (this.shake > 0) {
       this.shake = Math.max(0, this.shake - realDt);
       const m = Math.round(this.shake * 22);
-      ctx.translate(Math.round((Math.random() - 0.5) * m), Math.round((Math.random() - 0.5) * m));
-    }
+      const dx = Math.round((Math.random() - 0.5) * m);
+      const dy = Math.round((Math.random() - 0.5) * m);
+      ctx.translate(dx, dy);
+      this.moveArt(`translate(${dx}px, ${dy}px)`);
+    } else this.moveArt('');
 
     this.bg.draw(ctx, this.realClock, { parallax: visual.motion });
 
@@ -442,8 +469,9 @@ export class BattleRenderer {
     const units = [...b.units].sort((a, c) => a.y - c.y);
     const drawList = [];
     for (const u of units) {
+      if (waiting && (u.side === 'enemy' || !this.sheets.has(u.heroId))) continue;
       const v = this.visFor(u);
-      const want = this.pickAnim(u, v, run);
+      const want = waiting ? 'idle' : this.pickAnim(u, v, run);
       if (u.state !== v.lastState) v.lastState = u.state;
       if (want !== v.anim) this.setAnim(v, want);
       drawList.push([u, v]);
@@ -469,7 +497,7 @@ export class BattleRenderer {
         ctx.globalAlpha = 1;
       }
     }
-    this.drawBossBar(b);
+    if (!waiting) this.drawBossBar(b);
     this.drawBanner();
   }
 

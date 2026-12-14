@@ -64,6 +64,22 @@ canvas {
   image-rendering: pixelated;
 }
 
+/* arte do fundo, atrás do canvas; a sobra de 8 px cobre a tremida de tela */
+.bl-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.bl-art img {
+  position: absolute;
+  left: -8px;
+  top: -4.5px;
+  width: 1296px;
+  height: 729px;
+  max-width: none;
+  image-rendering: auto;
+}
+
 a {
   color: inherit;
 }

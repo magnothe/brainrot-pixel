@@ -52,6 +52,15 @@ export function loadSheet(def) {
   return loadImage(def.sheet);
 }
 
+/**
+ * Põe a arte do fundo atrás do canvas, no tamanho original (o canvas é 1280×720 e a deixaria borrada).
+ * @param {HTMLElement|null} host elemento .bl-art atrás do canvas
+ * @param {HTMLImageElement|null} art null limpa (fundo desenhado em código)
+ */
+export function mountArt(host, art) {
+  host?.replaceChildren(...(art ? [art.cloneNode()] : []));
+}
+
 /** Imagem opcional: resolve null se não existir (para fundos procedurais). */
 export function loadOptionalImage(path) {
   return loadImage(path).catch(() => null);

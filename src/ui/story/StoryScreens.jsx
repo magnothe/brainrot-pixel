@@ -8,7 +8,7 @@ import {
   isStageCleared, isStageUnlocked, maxUnlockedCycle, nextStage, stageInfo, stageProgress, stageRewardPreview,
 } from '../../core/story.js';
 import { teamPowerOf } from '../../core/heroes.js';
-import { assetUrl } from '../../render/assets.js';
+import { assetUrl, mountArt } from '../../render/assets.js';
 import { createBackground } from '../../render/background.js';
 import { createWorldMap } from '../../render/worldmap.js';
 import { formatNumber, t } from '../../i18n/index.js';
@@ -75,6 +75,7 @@ function RewardList({ r }) {
 /** Canvas 1280×720 que desenha um fundo animado (mapa-múndi ou bioma). */
 function BgCanvas({ make, draw, dim = 0 }) {
   const ref = useRef(null);
+  const artRef = useRef(null);
   const drawRef = useRef(draw);
   drawRef.current = draw;
   useEffect(() => {
@@ -83,13 +84,16 @@ function BgCanvas({ make, draw, dim = 0 }) {
     let bg = null;
     const start = performance.now();
     make().then((b) => {
+      if (!alive) return;
       bg = b;
+      mountArt(artRef.current, b.art);
     });
     const loop = (now) => {
       if (!alive) return;
       raf = requestAnimationFrame(loop);
       const ctx = ref.current?.getContext('2d');
       if (!ctx || !bg) return;
+      ctx.clearRect(0, 0, 1280, 720);
       drawRef.current(ctx, bg, (now - start) / 1000);
       if (dim) {
         ctx.fillStyle = `rgba(20, 8, 4, ${dim})`;
@@ -104,7 +108,12 @@ function BgCanvas({ make, draw, dim = 0 }) {
     // make é estável por tela
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return <canvas ref={ref} width={1280} height={720} className="bl-story__bg" />;
+  return (
+    <>
+      <div ref={artRef} className="bl-art" />
+      <canvas ref={ref} width={1280} height={720} className="bl-story__bg" />
+    </>
+  );
 }
 
 function ScreenHead({ title, sub, onBack, backLabel, right }) {

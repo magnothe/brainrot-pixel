@@ -233,7 +233,8 @@ function buildClouds(seed = 3) {
 
 /**
  * Cria um fundo para a arena. id = 'piazza_arena' (Infinito).
- * @returns {Promise<{draw(ctx:CanvasRenderingContext2D, t:number, opts?:{parallax?:boolean}):void}>}
+ * Com arte pronta, `art` é a imagem a pôr atrás do canvas e draw não desenha nada.
+ * @returns {Promise<{art?:HTMLImageElement|null, draw(ctx:CanvasRenderingContext2D, t:number, opts?:{parallax?:boolean}):void}>}
  */
 export async function createBackground(id = 'piazza_arena') {
   const art = await loadOptionalImage(`bg/${id}.webp`);
@@ -243,12 +244,10 @@ export async function createBackground(id = 'piazza_arena') {
   const clouds = buildClouds();
 
   return {
+    art,
     draw(ctx, t, { parallax = true } = {}) {
+      if (art) return; // a imagem fica atrás do canvas (mountArt)
       ctx.imageSmoothingEnabled = false;
-      if (art) {
-        ctx.drawImage(art, 0, 0, 1280, 720);
-        return;
-      }
       ctx.drawImage(procSky, 0, 0, LOW_W * PX, LOW_H * PX);
       // nuvens com parallax leve (só elas se movem), atrás dos prédios
       const off = parallax ? Math.floor((t * 3) % (LOW_W * 2)) : 0;

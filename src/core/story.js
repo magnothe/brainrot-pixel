@@ -188,7 +188,10 @@ export function createStoryRun({ team, chapter, stage, roster, manifestIds, seed
 }
 
 function startStoryWave(run) {
-  const enemies = makeStoryWave(run.chapter, run.stage, run.waveIdx, run.pool, run.boss, run.rng, run.cfg);
+  const make = (i) => makeStoryWave(run.chapter, run.stage, i, run.pool, run.boss, run.rng, run.cfg);
+  const enemies = run.upcoming?.enemies ?? make(run.waveIdx);
+  // a próxima onda já fica sorteada, para a tela baixar os sprites antes
+  run.upcoming = run.waveIdx + 1 < run.waves ? { enemies: make(run.waveIdx + 1) } : null;
   const players = run.team
     .filter((spec) => !run.fallen.has(spec.slot))
     .map((spec) => ({ ...spec, hp: run.carry[spec.slot]?.hp, energy: run.carry[spec.slot]?.energy ?? spec.energy ?? 0 }));

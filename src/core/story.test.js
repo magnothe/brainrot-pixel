@@ -149,6 +149,26 @@ describe('História sem fim', () => {
   });
 });
 
+describe('próxima onda da fase', () => {
+  it('fica sorteada antes e é ela mesma que entra', () => {
+    const run = createStoryRun({ team: starterTeam(60), chapter: ch(1), stage: 9, roster, manifestIds, seed: 5, balance });
+    let next = run.upcoming;
+    let seen = 0;
+    for (let i = 0; i < 60 * 600 && run.phase !== 'done'; i++) {
+      const before = run.battleCount;
+      stepStoryRun(run, balance.timing.step);
+      if (run.battleCount > before) {
+        const ids = run.battle.units.filter((u) => u.side === 'enemy').map((u) => u.id);
+        expect(ids).toEqual(next.enemies.map((e) => e.id));
+        seen += 1;
+      }
+      next = run.upcoming;
+    }
+    expect(seen).toBe(run.waves - 1);
+    expect(run.upcoming).toBe(null);
+  });
+});
+
 describe('progresso e recompensas', () => {
   it('libera fase por fase e capítulo por capítulo', () => {
     const save = createNewSave(balance, 0, 1);

@@ -17,6 +17,28 @@ function runFor(run, seconds) {
 }
 
 describe('modo infinito', () => {
+  it('a próxima onda já fica sorteada e é ela mesma que entra, ganhando ou perdendo', () => {
+    for (const run of [
+      createInfiniteRun({ team: starterTeam(20), pool, seed: 42, balance }),
+      createInfiniteRun({ team: starterTeam(1), pool, seed: 1, balance, wave: 60, best: 60 }),
+    ]) {
+      let seen = 0;
+      let next = run.upcoming;
+      for (let i = 0; i < 60 * 400 && seen < 3; i++) {
+        const before = run.battleCount;
+        stepRun(run, DT);
+        if (run.battleCount > before) {
+          expect(run.wave).toBe(next.wave);
+          const ids = run.battle.units.filter((u) => u.side === 'enemy').map((u) => u.id);
+          expect(ids).toEqual(next.enemies.map((e) => e.id));
+          seen += 1;
+        }
+        next = run.upcoming;
+      }
+      expect(seen).toBe(3);
+    }
+  });
+
   it('chefe a cada 5 ondas, 1.5× maior', () => {
     expect([1, 4, 5, 10, 15].map((n) => isBossWave(n, balance))).toEqual([false, false, true, true, true]);
     const wave = makeWave(5, pool, createRng(1), balance);

@@ -124,7 +124,7 @@ function fogCanvas(seed) {
 
 /**
  * @param {number[][]} nodes posições das 5 ilhas (coordenadas 1280×720)
- * @returns {Promise<{draw(ctx, t:number, locked:boolean[]):void}>}
+ * @returns {Promise<{art:HTMLImageElement|null, draw(ctx, t:number, locked:boolean[]):void}>}
  */
 export async function createWorldMap(nodes) {
   const art = await loadOptionalImage('bg/worldmap.webp');
@@ -136,10 +136,10 @@ export async function createWorldMap(nodes) {
   }
   const fogs = nodes.map((_, i) => fogCanvas(40 + i));
   return {
+    art,
     draw(ctx, t, locked = []) {
       ctx.imageSmoothingEnabled = false;
-      if (art) ctx.drawImage(art, 0, 0, LOW_W * PX, LOW_H * PX);
-      else ctx.drawImage(base.c, 0, 0, LOW_W * PX, LOW_H * PX);
+      if (!art) ctx.drawImage(base.c, 0, 0, LOW_W * PX, LOW_H * PX);
       // brilho de onda andando
       ctx.fillStyle = 'rgba(255,255,255,0.22)';
       for (let i = 0; i < 12; i++) {

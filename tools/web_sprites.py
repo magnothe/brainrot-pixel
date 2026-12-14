@@ -1,6 +1,6 @@
 """Versões leves para a web: art/{sprites,portraits}/*.png → public/assets/{sprites,portraits}/*.webp.
 
-Os fundos (art/bg/*.jpg) saem em 1280×720 em public/assets/bg/. Só eles: python tools/web_sprites.py bg
+Os fundos (art/bg/*.jpg) saem no tamanho original em public/assets/bg/. Só eles: python tools/web_sprites.py bg
 
 Os PNGs de art/ nunca são alterados (são a fonte para o Roblox).
 Uso:  python tools/web_sprites.py [id ...]
@@ -24,21 +24,22 @@ def convert(src):
     return src.stat().st_size, dst.stat().st_size
 
 
-# fundo: (onde o chão começa, quanto subir), em pixels de 1280×720
+# (onde o chão começa, quanto subir), em pixels de 1280×720
 GROUND = {'piazza_arena': (488, 78), 'piazza_cappuccino': (490, 72)}
 
 
 def build_bg():
     (OUT / 'bg').mkdir(parents=True, exist_ok=True)
     for f in sorted((ART / 'bg').glob('*.jpg')):
-        im = Image.open(f).convert('RGB').resize((1280, 720), Image.LANCZOS)
+        im = Image.open(f).convert('RGB')
+        w, h = im.size
         if f.stem in GROUND:
             # sobe a cena e estica o chão, para a fila de trás pisar no chão e não na parede
-            y, up = GROUND[f.stem]
-            floor = im.crop((0, y, 1280, 720)).resize((1280, 720 - y + up), Image.LANCZOS)
-            im.paste(im.crop((0, up, 1280, y)), (0, 0))
+            y, up = (round(v * h / 720) for v in GROUND[f.stem])
+            floor = im.crop((0, y, w, h)).resize((w, h - y + up), Image.LANCZOS)
+            im.paste(im.crop((0, up, w, y)), (0, 0))
             im.paste(floor, (0, y - up))
-        im.save(OUT / 'bg' / f'{f.stem}.webp', 'WEBP', quality=90, method=6, use_sharp_yuv=True)
+        im.save(OUT / 'bg' / f'{f.stem}.webp', 'WEBP', quality=94, method=6, use_sharp_yuv=True)
 
 
 def build(ids=()):

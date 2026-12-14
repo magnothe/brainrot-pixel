@@ -52,7 +52,9 @@ export function LoginScreen() {
   return (
     <Stage>
       <div className="bl-auth">
-        <h1 className="bl-auth__logo bl-outline">{t('game.title')}</h1>
+        <h1 className="bl-auth__logo">
+          <img src="/logo.webp" alt={t('game.title')} width="1000" height="645" />
+        </h1>
         <Panel title={title} style={{ width: 460 }}>
           {mode !== 'reset' && (
             <div className="bl-seg bl-auth__tabs">

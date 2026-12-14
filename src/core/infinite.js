@@ -109,8 +109,14 @@ export function createInfiniteRun({ team, pool, seed, balance, wave = 1, best = 
   return run;
 }
 
+/** Sorteia já os inimigos da onda n, para a tela baixar os sprites antes de ela começar. */
+function prepareWave(run, n) {
+  run.upcoming = { wave: n, pool: run.pool, enemies: makeWave(n, run.pool, run.rng, run.cfg) };
+}
+
 function startWave(run, carryEnergy) {
-  const enemies = makeWave(run.wave, run.pool, run.rng, run.cfg);
+  if (run.upcoming?.wave !== run.wave || run.upcoming.pool !== run.pool) prepareWave(run, run.wave);
+  const { enemies } = run.upcoming;
   const players = run.team.map((spec) => ({ ...spec, energy: carryEnergy[spec.slot] ?? spec.energy ?? 0 }));
   run.battleCount += 1;
   run.battle = createBattle({
@@ -123,6 +129,12 @@ function startWave(run, carryEnergy) {
   run.phase = 'intro';
   run.phaseTime = 0;
   run.events.push({ type: 'waveStart', wave: run.wave, boss: isBossWave(run.wave, run.cfg) });
+  prepareWave(run, nextWave(run, true));
+}
+
+/** Onda que vem depois desta, ganhando ou perdendo. */
+function nextWave(run, win) {
+  return win ? Math.min(run.maxWave, run.wave + 1) : Math.max(1, run.wave - run.cfg.waves.loseStepBack);
 }
 
 export function setRunAutoUlt(run, on) {
@@ -173,6 +185,7 @@ export function stepRun(run, dt) {
     } else {
       run.totals.losses += 1;
       run.events.push({ type: 'waveLose', wave: run.wave, boss });
+      prepareWave(run, nextWave(run, false));
     }
     return;
   }
@@ -182,7 +195,7 @@ export function stepRun(run, dt) {
     const carry = {};
     for (const u of run.battle.units) if (u.side === 'player') carry[u.slot] = win && u.alive ? u.energy : 0;
     if (win && run.wave >= run.maxWave) run.events.push({ type: 'waveCap', wave: run.wave });
-    run.wave = win ? Math.min(run.maxWave, run.wave + 1) : Math.max(1, run.wave - run.cfg.waves.loseStepBack);
+    run.wave = nextWave(run, win);
     startWave(run, carry);
   }
 }

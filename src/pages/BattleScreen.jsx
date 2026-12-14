@@ -102,6 +102,7 @@ function formatDuration(minutes) {
 export function BattleScreen({ account } = {}) {
   const data = useGameData();
   const canvasRef = useRef(null);
+  const artRef = useRef(null); // arte da arena, atrás do canvas
   const runRef = useRef(null);
   const saveRef = useRef(null);
   const rendererRef = useRef(null);
@@ -194,7 +195,7 @@ export function BattleScreen({ account } = {}) {
       const bg = await createBackground('piazza_arena');
       if (!alive) return;
       infBgRef.current = bg;
-      const renderer = new BattleRenderer(canvasRef.current, data, bg);
+      const renderer = new BattleRenderer(canvasRef.current, data, bg, artRef.current);
       rendererRef.current = renderer;
       await renderer.load(run.battle);
       if (!alive) return;
@@ -241,8 +242,11 @@ export function BattleScreen({ account } = {}) {
       const advance = (realDt) => {
         const hidden = document.hidden;
         const st = storyRef.current;
-        // inimigo novo: a onda espera o sprite dele baixar (no máximo 8 s)
-        waiting = renderer.isReady((st ? st.run : run).battle) ? 0 : waiting + realDt;
+        const cur = st ? st.run : run;
+        renderer.preload(cur.upcoming?.enemies);
+        renderer.preload(cur.team); // time trocado no meio da onda
+        // se ainda assim faltar um sprite (internet lenta), a onda espera por ele, no máximo 8 s
+        waiting = renderer.isReady(cur.battle) ? 0 : waiting + realDt;
         const hold = !hidden && waiting > 0 && waiting < 8;
         const simDt = ctl.current.paused || hold ? 0 : realDt * ctl.current.speed;
         acc += simDt;
@@ -264,7 +268,7 @@ export function BattleScreen({ account } = {}) {
           }
           acc -= STEP;
         }
-        if (!hidden) renderer.render(st ? st.run : run, simDt, realDt);
+        if (!hidden) renderer.render(st ? st.run : run, simDt, realDt, hold);
         hudTimer += realDt;
         if (hudTimer > (visual.smooth ? 0.1 : 0.25)) {
           hudTimer = 0;
@@ -415,7 +419,7 @@ export function BattleScreen({ account } = {}) {
       balance,
       autoUlt: ctl.current.autoUlt,
     });
-    renderer.bg = await getBg(chapter.bg);
+    renderer.setBackground(await getBg(chapter.bg));
     renderer.vis.clear();
     renderer.banner = null;
     storyRef.current = { run, chapter, stage };
@@ -445,7 +449,7 @@ export function BattleScreen({ account } = {}) {
     storyRef.current = null;
     playMusic('piazza_arena');
     if (renderer && infBgRef.current) {
-      renderer.bg = infBgRef.current;
+      renderer.setBackground(infBgRef.current);
       renderer.vis.clear();
       renderer.banner = null;
     }
@@ -549,6 +553,7 @@ export function BattleScreen({ account } = {}) {
 
   return (
     <Stage>
+      <div ref={artRef} className="bl-art" />
       <canvas ref={canvasRef} width={1280} height={720} style={{ position: 'absolute', inset: 0, width: 1280, height: 720 }} />
 
       {hud && (
