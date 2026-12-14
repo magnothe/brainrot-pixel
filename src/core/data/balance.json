@@ -46,7 +46,9 @@
     "supportUltHealMult": 1.0,
     "tankTauntChance": 0.2,
     "tankTauntDuration": 2,
-    "gaugeRate": 0.014
+    "gaugeRate": 0.014,
+    "furyAfter": 60,
+    "furyEvery": 10
   },
 
   "stun": {

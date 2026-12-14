@@ -215,6 +215,8 @@ function checkResult(b) {
   }
 }
 
+const REACH_Y = 24; // diferença de altura que ainda conta como ao alcance
+
 function updateUnit(b, u, dt) {
   if (isStunned(b, u)) return;
   const c = b.cfg.combat;
@@ -243,7 +245,10 @@ function updateUnit(b, u, dt) {
       const gap = b.cfg.timing.meleeGap * (u.side === SIDE.PLAYER ? -1 : 1) * Math.max(1, t.scale * 0.8);
       const tx = t.x + gap;
       const ty = t.y + 4;
-      if (moveTowards(u, tx, ty, b.cfg.timing.moveSpeed * dt)) {
+      // já ao alcance: bate de onde está. Dois que correm um para o outro querem distâncias diferentes
+      // (chefe é maior) e, recuando para o ponto exato, fugiam da tela sem nunca bater.
+      const inReach = Math.abs(t.x - u.x) <= Math.abs(gap) + 0.01 && Math.abs(ty - u.y) <= REACH_Y;
+      if (inReach || moveTowards(u, tx, ty, b.cfg.timing.moveSpeed * dt)) {
         u.state = u.action === 'ult' ? 'casting' : 'attacking';
         u.timer = 0;
         u.hitDone = false;
@@ -292,7 +297,7 @@ function walkHome(b, u, dt) {
 function moveTowards(u, tx, ty, maxStep) {
   const dx = tx - u.x;
   const dy = ty - u.y;
-  const d = Math.hypot(dx, dy);
+  const d = Math.sqrt(dx * dx + dy * dy);
   if (d <= maxStep) {
     u.x = tx;
     u.y = ty;
@@ -390,10 +395,16 @@ function heal(b, target, amount) {
   b.events.push({ type: 'heal', uid: target.uid, amount });
 }
 
+/** Fúria: luta comprida (um time curando o outro) tem o dano de todos crescendo, para sempre acabar. */
+export function furyMult(b) {
+  const c = b.cfg.combat;
+  return 1 + Math.max(0, b.time - c.furyAfter) / c.furyEvery;
+}
+
 /** Aplica dano com escudo, energia e morte. Retorna o dano causado. */
 export function dealDamage(b, src, target, mult, kind = 'hit') {
   const c = b.cfg.combat;
-  const { amount, crit } = rollDamage(b.rng, src.atk, target.def, src.crit, mult, b.cfg);
+  const { amount, crit } = rollDamage(b.rng, src.atk, target.def, src.crit, mult * furyMult(b), b.cfg);
   let rest = amount;
   if (target.shield > 0) {
     const absorbed = Math.min(target.shield, rest);
@@ -463,7 +474,7 @@ function updateProjectiles(b, dt) {
     const ty = t.y - 70 * t.scale;
     const dx = tx - p.x;
     const dy = ty - p.y;
-    const d = Math.hypot(dx, dy);
+    const d = Math.sqrt(dx * dx + dy * dy);
     if (d <= speed) {
       if (p.kind === 'heal') heal(b, t, Math.round(src.atk * c.supportHealMult));
       else if (p.kind === 'ult') dealDamage(b, src, t, c.ultMult, 'ult');

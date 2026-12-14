@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createBattle, step, drainEvents, isStunned, runToEnd, selectTarget, requestUltimate, stun, unitById } from './battle.js';
+import { createBattle, step, drainEvents, isStunned, runToEnd, selectTarget, furyMult, requestUltimate, stun, unitById } from './battle.js';
 import { heroSkills } from './skills.js';
 import { balance, hero, fake, starterTeam } from './testUtils.js';
 
@@ -230,6 +230,31 @@ describe('atordoamento', () => {
     expect(run(b, 0.9).some((e) => e.type === 'ult')).toBe(false);
     expect(foe.x).toBe(x);
     expect(run(b, 1.5).some((e) => e.type === 'ult' && e.uid === foe.uid)).toBe(true);
+  });
+
+  it('lutador e chefe correndo um para o outro se acertam, sem fugir da tela', () => {
+    for (let d = 60; d <= 130; d += 5) {
+      const b = duel({ hero: fake('Bruiser') }, { hero: fake('Bruiser'), isBoss: true, scale: 1.5 });
+      const [u, foe] = b.units;
+      Object.assign(u, { state: 'moving', action: 'attack', targetUid: foe.uid, x: 600, y: 450 });
+      Object.assign(foe, { state: 'moving', action: 'attack', targetUid: u.uid, x: 600 + d, y: 450 });
+      const hits = run(b, 1).filter((e) => e.type === 'damage').map((e) => e.src);
+      expect(hits).toContain(u.uid);
+      expect(hits).toContain(foe.uid);
+    }
+  });
+
+  it('fúria: dano normal até 60 s; depois cresce e uma luta de curandeiros acaba', () => {
+    const b = duel({ hero: fake('Support') }, { hero: fake('Support') });
+    b.time = balance.combat.furyAfter;
+    expect(furyMult(b)).toBe(1);
+    b.time += balance.combat.furyEvery;
+    expect(furyMult(b)).toBe(2);
+    for (let seed = 1; seed <= 30; seed++) {
+      const team = [0, 1, 2].map((slot) => ({ hero: fake(slot ? 'Support' : 'Tank'), level: 5, slot }));
+      const long = createBattle({ players: team, enemies: team, seed, balance });
+      expect(runToEnd(long, 400)).toBeTruthy();
+    }
   });
 
   it('chefe fica atordoado pela metade do tempo', () => {
