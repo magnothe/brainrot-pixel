@@ -28,18 +28,22 @@ def convert(src):
 GROUND = {'piazza_arena': (488, 78), 'piazza_cappuccino': (490, 72)}
 
 
+def scene(f):
+    """Fundo no tamanho original; nas praças, sobe a cena e estica o chão, para a fila de trás não pisar na parede."""
+    im = Image.open(f).convert('RGB')
+    w, h = im.size
+    if f.stem in GROUND:
+        y, up = (round(v * h / 720) for v in GROUND[f.stem])
+        floor = im.crop((0, y, w, h)).resize((w, h - y + up), Image.LANCZOS)
+        im.paste(im.crop((0, up, w, y)), (0, 0))
+        im.paste(floor, (0, y - up))
+    return im
+
+
 def build_bg():
     (OUT / 'bg').mkdir(parents=True, exist_ok=True)
     for f in sorted((ART / 'bg').glob('*.jpg')):
-        im = Image.open(f).convert('RGB')
-        w, h = im.size
-        if f.stem in GROUND:
-            # sobe a cena e estica o chão, para a fila de trás pisar no chão e não na parede
-            y, up = (round(v * h / 720) for v in GROUND[f.stem])
-            floor = im.crop((0, y, w, h)).resize((w, h - y + up), Image.LANCZOS)
-            im.paste(im.crop((0, up, w, y)), (0, 0))
-            im.paste(floor, (0, y - up))
-        im.save(OUT / 'bg' / f'{f.stem}.webp', 'WEBP', quality=94, method=6, use_sharp_yuv=True)
+        scene(f).save(OUT / 'bg' / f'{f.stem}.webp', 'WEBP', quality=94, method=6, use_sharp_yuv=True)
 
 
 def build(ids=()):

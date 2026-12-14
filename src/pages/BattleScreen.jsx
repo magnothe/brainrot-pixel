@@ -34,7 +34,7 @@ import { ChapterMapScreen, Dialogue, PlayModal, StoryResult, TutorialArrow, Worl
 import { useGameData } from '../ui/useGameData.js';
 import { playMusic, setVolumes, sfx, sfxForEvents } from '../audio/audio.js';
 
-const SPEEDS = [1, 2, 3];
+const SPEEDS = [1, 2, 3, 5];
 const AUTOSAVE_MS = 3000;
 const HIDDEN_TICK_MS = 1000; // com a aba escondida, o jogo anda por este relógio
 const HIDDEN_MAX_S = 70; // o navegador pode segurar o relógio por até 1 min
@@ -338,12 +338,9 @@ export function BattleScreen({ account } = {}) {
   };
   const cycleSpeed = () => {
     const open = SPEEDS.filter((x) => x <= maxSpeed(saveRef.current));
-    if (open.length === 1) {
-      toast(t('battle.speedLocked'));
-      openStore('boost');
-      return;
-    }
-    applySpeed(open[(open.indexOf(ctl.current.speed) + 1) % open.length]);
+    const next = open[(open.indexOf(ctl.current.speed) + 1) % open.length];
+    if (next === 1 && open.length < SPEEDS.length) toast(t('battle.speedLocked'));
+    applySpeed(next);
   };
   const applySpeed = (nextSpeed) => {
     ctl.current.speed = nextSpeed;
@@ -567,7 +564,6 @@ export function BattleScreen({ account } = {}) {
             </button>
             <button type="button" className="bl-radio__key" onClick={cycleSpeed} title={t('battle.speed')}>
               {speed}×
-              {save && maxSpeed(save) === 1 && <PixelIcon name="lock" size={11} style={{ marginLeft: 3 }} />}
             </button>
             <button type="button" className={`bl-radio__key bl-radio__key--wide ${autoUlt ? 'is-on' : ''}`} onClick={toggleAuto} title={t('battle.autoHint')}>
               {t('battle.auto')}
@@ -833,7 +829,7 @@ export function BattleScreen({ account } = {}) {
           onChange={(id) => {
             dirty.current = true;
             persistNow(); // compra vai logo para a nuvem
-            if (id?.startsWith('speed')) applySpeed(maxSpeed(save));
+            if (id === 'vip' || id?.startsWith('speed')) applySpeed(maxSpeed(save));
             if (runRef.current) setRunTeam(runRef.current, activeTeamSpecs(save, data.roster));
             setHud((h) => (h ? { ...h, wallet: { ...save.wallet }, freeSummons: save.freeSummons } : h));
           }}

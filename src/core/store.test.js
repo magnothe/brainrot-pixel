@@ -60,15 +60,25 @@ describe('loja premium', () => {
     expect(s.store.card.daysLeft).toBe(28);
   });
 
-  it('velocidade: 1× grátis; o passe 3× já inclui o 2×', () => {
+  it('velocidade: 2× grátis; 3× e 5× com passe; o maior inclui o menor', () => {
     const s = fresh();
-    expect(maxSpeed(s)).toBe(1);
-    grantRobux(s, 'speed2', 'a');
     expect(maxSpeed(s)).toBe(2);
+    grantRobux(s, 'speed3', 'a');
+    expect(maxSpeed(s)).toBe(3);
+    grantRobux(s, 'speed5', 'b');
+    expect(maxSpeed(s)).toBe(5);
     const s2 = fresh();
-    grantRobux(s2, 'speed3', 'b');
-    expect(maxSpeed(s2)).toBe(3);
-    expect(grantRobux(s2, 'speed2', 'c').reason).toBe('owned');
+    grantRobux(s2, 'speed5', 'b');
+    expect(grantRobux(s2, 'speed3', 'c').reason).toBe('owned');
+  });
+
+  it('Passe Brainrot: +50% de ouro, XP e gemas e o 3× incluído', () => {
+    const s = fresh();
+    grantRobux(s, 'vip', 'a');
+    expect(boostReward(s, { gold: 101, xp: 10, gems: 25 }, 0)).toMatchObject({ gold: 152, xp: 15, gems: 38 });
+    expect(maxSpeed(s)).toBe(3);
+    expect(grantRobux(s, 'speed3', 'b').reason).toBe('owned');
+    expect(grantRobux(s, 'speed5', 'c').ok).toBe(true);
   });
 
   it('herói OP: entra com variante e nível, sem rebaixar quem já tem', () => {
