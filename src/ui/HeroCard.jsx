@@ -1,5 +1,5 @@
 // Card de herói com moldura por raridade, estrelas, HP e energia em pizza.
-import { assetUrl } from '../render/assets.js';
+import { assetUrl, lookDef } from '../render/assets.js';
 import { visual } from '../render/visual.js';
 import { hasSprite } from '../core/roster.js';
 import { t } from '../i18n/index.js';
@@ -7,6 +7,7 @@ import { Bar, PizzaEnergy, RarityStars } from './kit.jsx';
 import { SpriteView } from './SpriteView.jsx';
 import { useGameData } from './useGameData.js';
 import { VariantImg, VariantTag } from './VariantArt.jsx';
+import { WeaponIcon } from './weapons/WeaponIcon.jsx';
 
 /**
  * @param {object} p
@@ -19,10 +20,11 @@ import { VariantImg, VariantTag } from './VariantArt.jsx';
  * @param {boolean} [p.selected] @param {boolean} [p.dead] @param {boolean} [p.locked] não possui (silhueta)
  * @param {boolean} [p.aura] efeito de raridade em volta e por cima do card (time em batalha)
  * @param {string} [p.variant] variante equipada (gold, diamond, rainbow, cosmic)
+ * @param {string|null} [p.skin] skin vestida @param {string|null} [p.weapon] tipo da arma equipada
  */
-export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrait', selected, dead, locked, compact = false, onClick, width = 132, style, variant = 'normal', aura = false }) {
+export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrait', selected, dead, locked, compact = false, onClick, width = 132, style, variant = 'normal', aura = false, skin = null, weapon = null }) {
   const data = useGameData();
-  const def = data?.manifest.characters[hero.id];
+  const def = data && lookDef(data.manifest, skin ?? hero.id);
   const pending = !hasSprite(hero) || (data && !def);
   // Míticos aparecem em movimento (se o jogador não desligou); os outros, com o retrato parado
   const portrait = def?.portrait && !(hero.rarity === 'Mitico' && visual.motion) ? assetUrl(def.portrait) : null;
@@ -57,14 +59,19 @@ export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrai
               (pending ? (
                 <Silhouette />
               ) : art === 'portrait' && portrait ? (
-                showVariant ? (
+                showVariant && !skin ? (
                   <VariantImg src={portrait} variant={variant} />
                 ) : (
                   <img src={portrait} alt="" draggable={false} />
                 )
               ) : (
-                <SpriteView id={hero.id} anim="idle" still={!visual.motion} width="100%" height="100%" variant={showVariant ? variant : null} />
+                <SpriteView id={skin ?? hero.id} anim="idle" still={!visual.motion} width="100%" height="100%" variant={showVariant ? variant : null} />
               ))}
+            {weapon && (
+              <span className="bl-card__weapon">
+                <WeaponIcon kind={weapon} size={compact ? 22 : 28} />
+              </span>
+            )}
             {showVariant && <VariantTag variant={variant} className="bl-card__vtag" />}
             {pending && <span className="bl-card__soon bl-outline">{t('common.soon')}</span>}
           </div>

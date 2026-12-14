@@ -21,6 +21,8 @@ export function slotInfo(slot) {
  * @property {boolean} [isBoss]
  * @property {number} [scale] escala visual
  * @property {number} [hpMult] @property {number} [atkMult] @property {number} [defMult]
+ * @property {number} [spdMult] @property {number} [critAdd] bônus da arma
+ * @property {string|null} [skin] skin vestida (só visual)
  * @property {number} [hp] HP atual (fases da História guardam o HP entre ondas); padrão = cheio
  * @property {boolean} [corrupted] inimigo corrompido pelo Il Lag (só visual)
  */
@@ -62,6 +64,8 @@ function makeUnit(b, spec, side) {
     uid: b.nextId++,
     side,
     heroId: spec.hero.id,
+    skin: spec.skin ?? null,
+    look: spec.skin ?? spec.hero.id, // desenho na tela
     name: spec.hero.name,
     cls: spec.hero.class,
     rarity: spec.hero.rarity,
@@ -76,8 +80,8 @@ function makeUnit(b, spec, side) {
     hp: spec.hp != null ? Math.max(1, Math.min(hp, Math.round(spec.hp))) : hp,
     atk: Math.round(s.atk * (spec.atkMult ?? 1)),
     def: Math.round(s.def * (spec.defMult ?? 1)),
-    spd: s.spd,
-    crit: s.crit,
+    spd: s.spd * (spec.spdMult ?? 1),
+    crit: s.crit + (spec.critAdd ?? 0),
     ranged: s.range === 'ranged',
     shield: 0,
     energy: Math.min(cfg.combat.energyMax, spec.energy ?? 0),

@@ -21,6 +21,11 @@ export function loadGameData() {
   return dataPromise;
 }
 
+/** Entrada do manifest pelo id do personagem ou da skin. */
+export function lookDef(manifest, id) {
+  return manifest.characters[id] ?? manifest.skins?.[id] ?? null;
+}
+
 const imageCache = new Map();
 
 function loadOne(url) {

@@ -29,6 +29,8 @@ import { BagScreen, MissionsScreen, ShopScreen, currentDay } from '../ui/economy
 import { StoreScreen, formatTurbo } from '../ui/economy/StoreScreen.jsx';
 import { boostReward, cardReady, maxSpeed, turboLeft } from '../core/store.js';
 import { CAN_TOGGLE_INFINITE, infiniteOn, setInfinite } from '../storage/testMode.js';
+import { tryDropWeapon, weaponOf } from '../core/weapons.js';
+import { weaponName } from '../ui/weapons/WeaponView.jsx';
 import { missionsBadge, shopBadge } from '../core/daily.js';
 import { ChapterMapScreen, Dialogue, PlayModal, StoryResult, TutorialArrow, WorldMapScreen } from '../ui/story/StoryScreens.jsx';
 import { useGameData } from '../ui/useGameData.js';
@@ -56,7 +58,7 @@ function snapshot(run, save) {
     units: Object.fromEntries(
       run.battle.units
         .filter((u) => u.side === 'player')
-        .map((u) => [u.slot, { uid: u.uid, heroId: u.heroId, hp: u.hp, maxHp: u.maxHp, energy: u.energy, alive: u.alive, level: u.level, variant: u.variant }]),
+        .map((u) => [u.slot, { uid: u.uid, heroId: u.heroId, hp: u.hp, maxHp: u.maxHp, energy: u.energy, alive: u.alive, level: u.level, variant: u.variant, skin: u.skin, weapon: weaponOf(save, u.heroId)?.kind }]),
     ),
   };
 }
@@ -67,9 +69,9 @@ function snapshotStory(st, save) {
   const units = {};
   for (const spec of run.team)
     if (run.fallen.has(spec.slot))
-      units[spec.slot] = { uid: -1, heroId: spec.hero.id, hp: 0, maxHp: 1, energy: 0, alive: false, level: spec.level };
+      units[spec.slot] = { uid: -1, heroId: spec.hero.id, hp: 0, maxHp: 1, energy: 0, alive: false, level: spec.level, skin: spec.skin };
   for (const u of run.battle.units)
-    if (u.side === 'player') units[u.slot] = { uid: u.uid, heroId: u.heroId, hp: u.hp, maxHp: u.maxHp, energy: u.energy, alive: u.alive, level: u.level, variant: u.variant };
+    if (u.side === 'player') units[u.slot] = { uid: u.uid, heroId: u.heroId, hp: u.hp, maxHp: u.maxHp, energy: u.energy, alive: u.alive, level: u.level, variant: u.variant, skin: u.skin, weapon: weaponOf(save, u.heroId)?.kind };
   return {
     mode: 'story',
     chapter: st.chapter.id,
@@ -84,6 +86,14 @@ function snapshotStory(st, save) {
     slots: run.team.reduce((a, sp) => ((a[sp.slot] = sp.hero.id), a), [null, null, null, null]),
     units,
   };
+}
+
+/** Avisos da arma que caiu (ou nada). */
+function weaponNotes(drop) {
+  if (!drop) return [];
+  const out = drop.id ? [[t('weapon.got', { name: weaponName(drop.kind), n: drop.grade }), 'good']] : [];
+  if (drop.gold) out.push([t('weapon.full', { n: formatNumber(drop.gold) })]);
+  return out;
 }
 
 /** Ouro e XP do baú já com os passes (o Turbo não conta fora do jogo). */
@@ -213,6 +223,7 @@ export function BattleScreen({ account } = {}) {
           if (ev.type === 'waveWin') {
             const ups = applyReward(save, boostReward(save, ev.reward, Date.now()), balance);
             recordWave(save, { wave: ev.wave, nextWave: Math.min(ev.wave + 1, run.maxWave), best: run.best, won: true });
+            for (const n of weaponNotes(tryDropWeapon(save, Math.random, ev.boss ? 'bossWave' : 'wave'))) note(...n);
             dirty.current = true;
             if (ups) {
               note(t('hud.levelUp', { n: save.player.level }), 'good');
@@ -470,8 +481,10 @@ export function BattleScreen({ account } = {}) {
           now: Date.now(),
           boss: st.run.boss,
         });
+        const drop = tryDropWeapon(save, Math.random, st.stage === STAGES_PER_CHAPTER ? 'stageBoss' : 'stage');
         dirty.current = true;
         persist();
+        for (const n of weaponNotes(drop)) toast(...n);
         if (reward.levelUps) toast(t('hud.levelUp', { n: save.player.level }), 'good');
         // o que a História libera vale já no Infinito
         if (runRef.current) {
@@ -664,6 +677,8 @@ export function BattleScreen({ account } = {}) {
                   energy={u.energy}
                   dead={!u.alive}
                   variant={u.variant}
+                  skin={u.skin}
+                  weapon={u.weapon}
                   width={124}
                   compact
                   aura
@@ -796,10 +811,13 @@ export function BattleScreen({ account } = {}) {
       {modal === 'bag' && save && (
         <BagScreen
           save={save}
+          roster={data.roster}
           toast={toast}
           onChange={() => {
             dirty.current = true;
             persist();
+            if (runRef.current) setRunTeam(runRef.current, activeTeamSpecs(save, data.roster));
+            setHud((h) => (h ? { ...h, wallet: { ...save.wallet } } : h));
           }}
           onOpenHeroes={() => setModal('heroes')}
           onClose={() => setModal(null)}

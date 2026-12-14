@@ -11,6 +11,7 @@ import { formatNumber, t } from '../../i18n/index.js';
 import { Bar, Button, CurrencyChip, Panel, RarityTag, TitleBand } from '../kit.jsx';
 import { PixelIcon } from '../PixelIcon.jsx';
 import { SpriteView } from '../SpriteView.jsx';
+import { WeaponsTab } from '../weapons/WeaponView.jsx';
 import '../heroes/heroes.css';
 import './economy.css';
 
@@ -41,11 +42,11 @@ export function ScreenFrame({ title, tabs, tabPrefix = 'bag.tab', tab, onTab, ri
     <div className="bl-screen bl-tablecloth" style={{ zIndex: 45 }}>
       <div className="bl-screen__head">
         <Panel tight style={{ flex: 1 }} bodyStyle={{ padding: '0 14px 0', display: 'flex', alignItems: 'flex-end', gap: 14 }}>
-          <div style={{ flex: '0 0 260px', alignSelf: 'stretch' }}>
+          <div style={{ flex: `0 0 ${tabs?.length > 6 ? 230 : 260}px`, alignSelf: 'stretch' }}>
             <TitleBand>{title}</TitleBand>
           </div>
           {tabs && (
-            <div className="bl-tabs" style={{ marginTop: 8 }}>
+            <div className={`bl-tabs ${tabs.length > 6 ? 'is-many' : ''}`} style={{ marginTop: 8 }}>
               {tabs.map((id) => (
                 <button key={id} type="button" className={`bl-tab ${tab === id ? 'is-active' : ''}`} onClick={() => onTab(id)}>
                   {t(`${tabPrefix}.${id}`)}
@@ -70,11 +71,11 @@ function ItemIcon({ def, size }) {
 
 // ------------------------------------------------------------ Bolsa
 
-export function BagScreen({ save, onChange, toast, onClose, onOpenHeroes }) {
+export function BagScreen({ save, roster, onChange, toast, onClose, onOpenHeroes }) {
   const [tab, setTab] = useState('all');
   const [sel, setSel] = useState(null);
   const [, bump] = useState(0);
-  const list = bagList(save, tab, balance);
+  const list = tab === 'weapons' ? [] : bagList(save, tab, balance);
   const cur = list.find((x) => x.def.id === sel) ?? list.find((x) => x.qty > 0) ?? list[0];
 
   const use = () => {
@@ -91,7 +92,7 @@ export function BagScreen({ save, onChange, toast, onClose, onOpenHeroes }) {
   return (
     <ScreenFrame
       title={t('menu.bag')}
-      tabs={ITEM_TABS}
+      tabs={[...ITEM_TABS, 'weapons']}
       tab={tab}
       onTab={setTab}
       onClose={onClose}
@@ -103,6 +104,17 @@ export function BagScreen({ save, onChange, toast, onClose, onOpenHeroes }) {
         </>
       }
     >
+      {tab === 'weapons' ? (
+        <WeaponsTab
+          save={save}
+          roster={roster}
+          toast={toast}
+          onChanged={() => {
+            onChange();
+            bump((x) => x + 1);
+          }}
+        />
+      ) : (
       <div className="bl-heroes">
         <Panel tight className="bl-bag__list">
           <div className="bl-bag__grid">
@@ -159,6 +171,7 @@ export function BagScreen({ save, onChange, toast, onClose, onOpenHeroes }) {
           )}
         </Panel>
       </div>
+      )}
     </ScreenFrame>
   );
 }

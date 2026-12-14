@@ -16,6 +16,7 @@ from build_sprite import load_sheet
 
 SHEET = ROOT / 'art' / 'armas' / 'folha.png'
 COLS, ROWS, SIZE = 5, 2, 256
+WEB, WEB_SIZE = ROOT / 'public' / 'assets' / 'weapons', 128
 
 
 def main():
@@ -36,6 +37,8 @@ def main():
         out = Image.new('RGBA', (SIZE, SIZE))
         out.paste(art, ((SIZE - art.width) // 2, (SIZE - art.height) // 2))
         bleed_alpha(out).save(OUT / f'weapon_{wid}.png')
+        WEB.mkdir(parents=True, exist_ok=True)
+        out.resize((WEB_SIZE, WEB_SIZE), Image.LANCZOS).save(WEB / f'{wid}.webp', 'WEBP', quality=90, method=6)
     print(f'{len(ids)} armas')
 
 

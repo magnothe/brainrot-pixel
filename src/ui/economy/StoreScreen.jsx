@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import balance from '../../core/data/balance.json';
 import { buyWithGems, cardReady, claimCard, ensureStore, gemOffers, grantRobux, robuxOffers, turboLeft } from '../../core/store.js';
 import { funds } from '../../core/wallet.js';
+import { buySkin, equipSkin, skinDef, skinPrice, wornSkin } from '../../core/skins.js';
 import { PAYMENTS_ARE_TEST, purchase } from '../../storage/payments.js';
 import { sfx } from '../../audio/audio.js';
 import { formatNumber, t } from '../../i18n/index.js';
@@ -16,7 +17,7 @@ import { PixelIcon } from '../PixelIcon.jsx';
 import { ScreenFrame, currentDay } from './EconomyScreens.jsx';
 import './store.css';
 
-const TABS = ['vip', 'offers', 'heroes', 'gems', 'gold', 'boost'];
+const TABS = ['vip', 'offers', 'skins', 'heroes', 'gems', 'gold', 'boost'];
 const GRANT_ICON = { gems: 'gem', gold: 'coin', freeSummons: 'pizza' };
 
 export function formatTurbo(ms) {
@@ -79,6 +80,40 @@ function HeroOffer({ p, hero, onBuy }) {
   );
 }
 
+/** Skin à venda: por Robux ou por moeda do jogo. Comprada, dá para vestir e tirar aqui mesmo. */
+function SkinOffer({ p, save, hero, onBuy, onSpend, onWear }) {
+  const own = save.heroes[hero.id];
+  const { coin, price } = skinPrice(skinDef(p.id));
+  const worn = wornSkin(own) === p.id;
+  return (
+    <div className={`bl-store__pack bl-store__hero bl-store__skin bl-rarity--${hero.rarity}`}>
+      <SpriteView id={p.id} anim="idle" width="100%" height="100%" />
+      <div className="bl-store__skinbody">
+        <b className="bl-store__name">{t(`store.${p.id}`)}</b>
+        <span className="bl-label">{hero.name}</span>
+        {p.owned ? (
+          <Button variant={worn ? 'neutral' : 'primary'} className="bl-store__robux" disabled={!own} onClick={() => onWear(worn ? null : p.id)}>
+            {t(worn ? 'skin.takeOff' : 'skin.use')}
+          </Button>
+        ) : own ? (
+          <>
+            <Button variant="danger" className="bl-store__robux" onClick={onBuy}>
+              <RobuxPrice n={p.robux} />
+            </Button>
+            <span className="bl-label">{t('skin.or')}</span>
+            <Button variant="primary" className={`bl-store__robux ${funds(save, coin, balance) < price ? 'is-poor' : ''}`} onClick={onSpend}>
+              <PixelIcon name={coin === 'gems' ? 'gem' : 'coin'} size={20} />
+              <span className="bl-num">{formatNumber(price)}</span>
+            </Button>
+          </>
+        ) : (
+          <span className="bl-store__skinlock">{t('skin.needHero')}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, toast, onClose }) {
   const [tab, setTab] = useState(firstTab);
   const [confirm, setConfirm] = useState(null);
@@ -116,6 +151,20 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
       toast(t('need.gems', { n: formatNumber(r.missing) }));
       setTab('gems');
     }
+  };
+  const spendSkin = (p) => {
+    const r = buySkin(save, p.id, balance);
+    if (r.ok) done(t('store.thanks', { name: offerName(p) }), p.id);
+    else if (r.reason === 'noFunds') {
+      toast(t(`need.${r.coin}`, { n: formatNumber(r.missing) }));
+      setTab(r.coin);
+    }
+  };
+  const wear = (heroId, id) => {
+    if (!equipSkin(save, heroId, id)) return;
+    sfx('claim');
+    onChange();
+    setNow(Date.now());
   };
   const card = () => {
     const g = claimCard(save, day);
@@ -190,6 +239,18 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
           </div>
         )}
 
+        {tab === 'skins' && (
+          <>
+            <div className="bl-store__packs is-skins">
+              {robuxOffers(save, 'skins').map((p) => {
+                const hero = roster.find((h) => h.id === skinDef(p.id).hero);
+                return <SkinOffer key={p.id} p={p} save={save} hero={hero} onBuy={() => setConfirm(p)} onSpend={() => spendSkin(p)} onWear={(id) => wear(hero.id, id)} />;
+              })}
+            </div>
+            <div className="bl-label bl-store__note">{t('skin.note')}</div>
+          </>
+        )}
+
         {['gems', 'gold', 'boost'].includes(tab) && (
           <div className={`bl-store__packs is-${tab}`}>
             {robuxOffers(save, tab).map((p, i) => (
@@ -238,7 +299,9 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
       {confirm && (
         <Modal title={t('store.confirmTitle')} onClose={() => !busy && setConfirm(null)} width={480}>
           <div className="bl-store__confirm">
-            {confirm.hero ? (
+            {confirm.skin ? (
+              <SpriteView id={confirm.id} anim="victory" then="idle" width={240} height={180} />
+            ) : confirm.hero ? (
               <SpriteView id={confirm.hero.id} anim="victory" then="idle" variant={confirm.hero.variant} width={220} height={150} />
             ) : (
               <PixelIcon name={confirm.icon} size={72} />

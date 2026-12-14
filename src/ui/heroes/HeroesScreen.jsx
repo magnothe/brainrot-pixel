@@ -10,6 +10,7 @@ import { CLASSES, RARITIES, hasSprite } from '../../core/roster.js';
 import { heroSkills } from '../../core/skills.js';
 import { ANIM_NAMES } from '../../render/anim.js';
 import { sfx } from '../../audio/audio.js';
+import { equipSkin, heroSkins, ownedSkins, wornSkin } from '../../core/skins.js';
 import { VARIANT_IDS, ensureVariants, equipVariant, variantMult } from '../../core/variants.js';
 import { formatNumber, t } from '../../i18n/index.js';
 import { Bar, Button, Panel, RarityStars, RarityTag, TitleBand } from '../kit.jsx';
@@ -17,6 +18,8 @@ import { HeroCard } from '../HeroCard.jsx';
 import { Modal } from '../Modal.jsx';
 import { PixelIcon } from '../PixelIcon.jsx';
 import { SpriteView } from '../SpriteView.jsx';
+import { WeaponIcon } from '../weapons/WeaponIcon.jsx';
+import { WeaponPickModal, bonusLines, weaponName } from '../weapons/WeaponView.jsx';
 import './heroes.css';
 
 // formação na tela: trás à esquerda, frente à direita (como na arena)
@@ -41,12 +44,13 @@ export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) 
   const [selected, setSelected] = useState(save.teams[save.activeTeam].slots.find(Boolean) ?? null);
   const [filters, setFilters] = useState({ search: '', cls: '', rarity: '', sort: 'power' });
   const [placing, setPlacing] = useState(null); // heroId esperando o toque numa vaga
-  const [modal, setModal] = useState(null); // 'evolve' | 'details'
+  const [modal, setModal] = useState(null); // 'evolve' | 'details' | 'weapon'
   const [drag, setDrag] = useState(null); // { id, from, x, y, active }
   const [, bump] = useState(0);
   const rootRef = useRef(null);
   const { roster } = data;
   const slots = save.teams[teamIdx].slots;
+  const lookOf = (id) => wornSkin(save.heroes[id]) ?? id; // com a skin, se estiver usando
 
   const changed = () => {
     onChange();
@@ -217,7 +221,7 @@ export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) 
                         <span className="bl-slot__label">{t(`heroes.slot.${SLOT_KEYS[slot]}`)}</span>
                         {hero ? (
                           <div className="bl-slot__hero">
-                            <SpriteView id={hero.id} anim="idle" width={92} height={78} fallbackHero={hero} variant={save.heroes[id]?.variant} />
+                            <SpriteView id={lookOf(hero.id)} anim="idle" width={92} height={78} fallbackHero={hero} variant={save.heroes[id]?.variant} />
                             <div className="bl-slot__name">{hero.name}</div>
                             <div className="bl-slot__lv bl-num">{t('common.level', { n: save.heroes[id]?.level ?? 1 })}</div>
                           </div>
@@ -269,9 +273,9 @@ export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) 
                 </select>
               </div>
               <div className="bl-heroes__grid">
-                {list.map(({ hero, level, seals, power: pw }) => (
+                {list.map(({ hero, level, seals, skin, weapon, power: pw }) => (
                   <div key={hero.id} className="bl-heroes__cell" onPointerDown={(e) => startDrag(e, hero.id)}>
-                    <HeroCard hero={hero} level={level} seals={seals} variant={save.heroes[hero.id]?.variant} width={118} selected={hero.id === selected} />
+                    <HeroCard hero={hero} level={level} seals={seals} variant={save.heroes[hero.id]?.variant} skin={skin} weapon={weapon?.kind} width={118} selected={hero.id === selected} />
                     {slots.includes(hero.id) && <span className="bl-heroes__inteam">{t('heroes.inTeam')}</span>}
                     <span className="bl-heroes__pw bl-num">{formatNumber(pw)}</span>
                   </div>
@@ -295,6 +299,8 @@ export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) 
               onAdd={() => addToTeam(selHero.id)}
               onEvolve={() => setModal('evolve')}
               onDetails={() => setModal('details')}
+              onWeapon={() => setModal('weapon')}
+              onStore={onStore}
               onChanged={changed}
             />
           ) : (
@@ -307,12 +313,15 @@ export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) 
 
       {drag?.active && (
         <div className="bl-drag" style={{ left: drag.x, top: drag.y }}>
-          <SpriteView id={drag.id} anim="walk" width={110} height={96} />
+          <SpriteView id={lookOf(drag.id)} anim="walk" width={110} height={96} />
         </div>
       )}
 
       {modal === 'evolve' && selHero && save.heroes[selHero.id] && (
         <EvolveModal save={save} hero={selHero} onClose={() => setModal(null)} onChanged={changed} toast={toast} onStore={onStore} />
+      )}
+      {modal === 'weapon' && selHero && save.heroes[selHero.id] && (
+        <WeaponPickModal save={save} roster={roster} hero={selHero} onChanged={changed} toast={toast} onClose={() => setModal(null)} />
       )}
       {modal === 'details' && selHero && <DetailsModal save={save} hero={selHero} onClose={() => setModal(null)} />}
     </div>
@@ -350,9 +359,47 @@ function VariantRow({ save, hero, current, onChanged }) {
   );
 }
 
-function Detail({ save, hero, inTeamSlot, showTeamButtons, onRemove, onAdd, onEvolve, onDetails, onChanged }) {
+/** Arma e skin do herói: um toque troca. */
+function GearRow({ save, hero, info, onWeapon, onStore, onChanged }) {
+  const w = info.weapon;
+  const skins = heroSkins(hero.id);
+  const mine = skins.filter((s) => ownedSkins(save)[s.id]);
+  // original → cada skin comprada → original
+  const order = [null, ...mine.map((s) => s.id)];
+  const next = order[(order.indexOf(info.skin) + 1) % order.length];
+  return (
+    <div className="bl-gear">
+      <button type="button" className={`bl-gear__btn ${skins.length ? '' : 'is-single'}`} onClick={onWeapon} title={w ? bonusLines(w).join(' · ') : t('weapon.one')}>
+        {w ? <WeaponIcon kind={w.kind} size={36} /> : <PixelIcon name="swords" size={28} />}
+        <span>
+          {w ? weaponName(w.kind) : t('weapon.none')}
+          <small>{w ? `${t('weapon.grade', { n: w.grade })} · ${t('weapon.change')}` : t('weapon.equip')}</small>
+        </span>
+      </button>
+      {skins.length > 0 && (
+        <button
+          type="button"
+          className="bl-gear__btn"
+          onClick={() => {
+            if (!mine.length) onStore('skins');
+            else if (equipSkin(save, hero.id, next)) onChanged();
+          }}
+        >
+          <PixelIcon name="star" size={28} />
+          <span>
+            {info.skin || !mine.length ? t(`store.${info.skin ?? skins[0].id}`) : t('skin.original')}
+            <small>{!mine.length ? t('skin.store') : `${t('skin.title')} · ${t(next ? 'skin.use' : 'skin.takeOff')}`}</small>
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Detail({ save, hero, inTeamSlot, showTeamButtons, onRemove, onAdd, onEvolve, onDetails, onWeapon, onStore, onChanged }) {
   const [anim, setAnim] = useState('idle');
   const info = heroInfo(save, hero, balance);
+  const look = info.skin ?? hero.id;
   const skills = heroSkills(hero.id);
   const owned = info.owned;
   const ready = hasSprite(hero);
@@ -363,7 +410,7 @@ function Detail({ save, hero, inTeamSlot, showTeamButtons, onRemove, onAdd, onEv
     <div className="bl-detail">
       <div className={`bl-detail__stage bl-rarity--${hero.rarity}`}>
         {ready ? (
-          <SpriteView key={`${hero.id}-${anim}`} id={hero.id} anim={anim} width="100%" height={150} then={anim === 'summon' ? 'idle' : null} restartDelay={0.5} variant={owned ? info.variant : null} />
+          <SpriteView key={`${look}-${anim}`} id={look} anim={anim} width="100%" height={150} then={anim === 'summon' ? 'idle' : null} restartDelay={0.5} variant={owned ? info.variant : null} />
         ) : (
           <SpriteView id={hero.id} fallbackHero={hero} width="100%" height={150} />
         )}
@@ -394,6 +441,7 @@ function Detail({ save, hero, inTeamSlot, showTeamButtons, onRemove, onAdd, onEv
           <Bar value={owned.xp ?? 0} max={info.level >= maxLv ? 1 : heroXpToNext(info.level, balance)} color="var(--aqua)" low={-1} />
         </div>
       )}
+      {owned && <GearRow save={save} hero={hero} info={info} onWeapon={onWeapon} onStore={onStore} onChanged={onChanged} />}
       <div className="bl-detail__stats">
         {[
           ['HP', info.stats.hp],
@@ -481,7 +529,7 @@ function EvolveModal({ save, hero, onClose, onChanged, toast, onStore }) {
     <Modal title={t('heroes.evolveTitle')} onClose={onClose} width={620}>
       <div className="bl-evolve">
         <div className="bl-evolve__hero">
-          <SpriteView id={hero.id} anim={atMax ? 'victory' : 'idle'} width={170} height={150} />
+          <SpriteView id={info.skin ?? hero.id} anim={atMax ? 'victory' : 'idle'} width={170} height={150} />
           <div className="bl-detail__name" style={{ fontSize: 22 }}>
             {hero.name}
           </div>
@@ -614,13 +662,14 @@ function DetailsModal({ save, hero, onClose }) {
             <td className="bl-num">{base.spd}</td>
             <td colSpan={3} />
             <td className="bl-num">
-              <b>{base.spd}</b>
+              <b>{formatNumber(info.stats.spd)}</b>
             </td>
           </tr>
         </tbody>
       </table>
       <p className="bl-label">
-        {t('heroes.bd.extra', { crit: Math.round(base.crit * 100), range: t(`heroes.range.${base.range}`) })}
+        {t('heroes.bd.extra', { crit: Math.round(info.stats.crit * 100), range: t(`heroes.range.${base.range}`) })}
+        {info.weapon && ` · ${weaponName(info.weapon.kind)}: ${bonusLines(info.weapon).join(', ')}`}
         {info.owned && ` · ${t('heroes.bd.copies', { n: info.owned.copies ?? 1 })}`}
       </p>
     </Modal>
@@ -639,7 +688,7 @@ function CollectionGrid({ save, roster, manifestIds, selected, onSelect }) {
           const pending = !hasSprite(h) || !manifestIds.has(h.id);
           return (
             <div key={h.id} className="bl-heroes__cell" onClick={() => onSelect(h.id)}>
-              <HeroCard hero={h} width={112} locked={!owned && !pending} selected={h.id === selected} level={owned ? save.heroes[h.id].level : undefined} variant={owned ? save.heroes[h.id].variant : undefined} />
+              <HeroCard hero={h} width={112} locked={!owned && !pending} selected={h.id === selected} level={owned ? save.heroes[h.id].level : undefined} variant={owned ? save.heroes[h.id].variant : undefined} skin={wornSkin(save.heroes[h.id])} />
               <span className="bl-heroes__num bl-num">#{h.num}</span>
             </div>
           );

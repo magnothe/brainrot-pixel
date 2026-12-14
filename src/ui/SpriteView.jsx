@@ -1,14 +1,15 @@
 // Canvas que toca uma animação de um personagem, apoiada no chão do quadro.
 import { useEffect, useRef } from 'react';
-import { loadGameData, loadSheet } from '../render/assets.js';
+import { loadGameData, loadSheet, lookDef } from '../render/assets.js';
 import { animDuration, resolveAnim } from '../render/anim.js';
 import { drawAura } from '../render/aura.js';
 import { visual } from '../render/visual.js';
+import { skinDef } from '../core/skins.js';
 import { drawCharacter, drawPlaceholder } from '../render/sprites.js';
 
 /**
  * @param {object} p
- * @param {string} p.id id do personagem
+ * @param {string} p.id id do personagem ou da skin (a skin já vem com as faíscas dela)
  * @param {string} [p.anim] animação
  * @param {number} [p.scale] escala fixa da célula; se ausente, ajusta à altura do canvas
  * @param {boolean} [p.flip]
@@ -55,9 +56,10 @@ export function SpriteView({
     let loaded = false;
     let lastDraw = -1e9;
     let frozen = false;
+    const skin = skinDef(id);
 
     loadGameData().then(async ({ manifest }) => {
-      def = manifest.characters[id] ?? null;
+      def = lookDef(manifest, id);
       if (def) img = await loadSheet(def).catch(() => null);
       loaded = true;
     });
@@ -123,7 +125,8 @@ export function SpriteView({
       const flash = o.flashEvery && (now / 1000) % 1 < 1 / 12 ? 1 : a.name === 'hurt' && tt < 1 / a.fps ? 1 : 0;
       const au = o.aura ? { rarity: o.aura, x: cw / 2, y: ch - pad - 14 * dpr, h: ch * 0.68, w: Math.min(cw * 0.62, ch * 0.8), time: now / 1000 } : null;
       if (au) drawAura(ctx, au);
-      drawCharacter(ctx, { img, def, anim: a, t: tt, x: cw / 2, y: ch - pad - (au ? 14 * dpr : 0), scale: s, flip: o.flip, flash, tint: o.tint, variant: o.variant });
+      else if (skin && !o.still) drawAura(ctx, { colors: skin.aura, x: cw / 2, y: ch - pad, h: def.cellH * s, w: def.cellW * s * 0.8, time: now / 1000 });
+      drawCharacter(ctx, { img, def, anim: a, t: tt, x: cw / 2, y: ch - pad - (au ? 14 * dpr : 0), scale: s, flip: o.flip, flash, tint: o.tint, variant: skin ? null : o.variant });
     };
     raf = requestAnimationFrame(draw);
     return () => {

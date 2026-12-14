@@ -7,6 +7,7 @@ de uma cor só; não vai para o GitHub) e art/skins/prompts.html, a página com 
 """
 import base64
 import html
+import io
 import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -80,20 +81,39 @@ def model(look):
     return hero
 
 
-def prompt(look):
+CLEAN = 'Nenhum símbolo de marca, anime, jogo ou time em roupa, faixa, tênis ou arma: placas e testeiras ficam lisas.'
+
+
+def first_look(look):
+    hero = look['hero']
+    return '\n'.join([
+        f'A imagem anexa é um personagem do meu jogo: {CHARS[hero]["name"]}. Crie uma skin lendária para ele.', '',
+        f'SKIN: {look["name"].upper()}', *[f'- {p[0].upper()}{p[1:]}.' for p in look['parts']], '', 'REGRAS:',
+        '- O corpo, as proporções, a silhueta e o número de pernas e braços são os mesmos da imagem. Tem que dar para reconhecer quem é na hora.',
+        f'- Desenhe {"os TRÊS juntos, como na imagem" if hero == "los49" else "UM personagem só"}, uma vez só: corpo inteiro, parado, virado para a DIREITA, centralizado, com espaço em volta.',
+        '- Pixel art detalhada, contorno escuro, sombras marcadas. Nada de brilho borrado, partículas ou pedaços soltos.',
+        f'- {CLEAN}',
+        f'- Fundo liso {BACK[look["back"]][0]}, sem chão, sombra, texto ou moldura. Essa cor não aparece no personagem.'])
+
+
+def prompt(look, after=False):
+    """after: segunda mensagem da conversa em que o Gemini acabou de desenhar o visual."""
     hero, back = look['hero'], BACK[look['back']][0]
     n = counts(hero)
-    has_look = (SKINS / look['id'] / 'corpo.png').exists()
-    out = [f'A PRIMEIRA imagem anexa é a folha de animação do meu personagem de jogo, {CHARS[hero]["name"]}: {ROWS} linhas, {sum(n)} quadros.']
-    if has_look:
+    has_look = after or (SKINS / look['id'] / 'corpo.png').exists()
+    sheet, body = ('folha que anexei agora', 'skin que você acabou de desenhar') if after else ('PRIMEIRA', 'SEGUNDA imagem')
+    out = [f'A {"imagem que anexei agora" if after else "PRIMEIRA imagem anexa"} é a folha de animação do meu personagem de jogo, {CHARS[hero]["name"]}: {ROWS} linhas, {sum(n)} quadros.']
+    if after:
+        out[0] += ' A skin que você acabou de desenhar está aprovada.'
+    elif has_look:
         out[0] += ' A SEGUNDA imagem é o visual novo dele, já aprovado.'
     out += ['', 'Refaça a folha INTEIRA em UMA imagem só, com a skin abaixo em todos os quadros. É uma repintura: cada quadro continua na '
             'mesma posição da folha, com o mesmo tamanho e a mesma pose. Não junte, não pule e não invente quadros.',
             '', f'SKIN LENDÁRIA: {look["name"].upper()}']
     out += [f'- {p[0].upper()}{p[1:]}.' for p in look['parts']]
     if has_look:
-        out.append('- Copie corpo, rosto, cores e acessórios da SEGUNDA imagem com exatidão. O fundo dela não importa.')
-        out.append('- Use a PRIMEIRA só para a posição, a ação e o número de quadros. Se o corpo novo for diferente do antigo, '
+        out.append(f'- Copie corpo, rosto, cores e acessórios da {body} com exatidão. O fundo dela não importa.')
+        out.append(f'- Use a {sheet} só para a posição, a ação e o número de quadros. Se o corpo novo for diferente do antigo, '
                    'adapte as poses para ele.')
     else:
         out.append('- O corpo, as proporções e a silhueta continuam os mesmos: tem que dar para reconhecer quem é na hora.')
@@ -105,6 +125,8 @@ def prompt(look):
     out += ['', 'REGRAS:',
             '- O personagem é idêntico em todos os quadros: mesmas cores, mesmo tamanho e a roupa COMPLETA, com todos os acessórios. Vale para as '
             f'{ROWS} linhas, inclusive parado, andando e caindo: nunca volte ao visual antigo.',
+            '- Capa, máscara, coroa e arma aparecem em TODOS os quadros, do mesmo lado e do mesmo tamanho. Pés e mãos têm sempre o mesmo formato.',
+            f'- {CLEAN}',
             '- Pixel art detalhada, contorno escuro, sombras marcadas, sempre virado para a DIREITA.',
             '- Espaço vazio em volta de cada quadro. Nada encosta no vizinho: nem capa, nem chifre, nem arma, nem cauda.',
             '- Efeitos pequenos, grudados no corpo e com borda dura. Nenhum pedaço solto, nenhuma partícula, nenhum brilho borrado.',
@@ -113,20 +135,22 @@ def prompt(look):
     return '\n'.join(out)
 
 
-def repair(look):
+def repair(look, after=False):
     """Mensagem para mandar na mesma conversa quando a folha vier errada."""
     n, back = counts(look['hero']), BACK[look['back']][0]
+    sheet, body = ('folha de animação original', 'skin aprovada') if after else ('PRIMEIRA imagem', 'SEGUNDA imagem')
     return '\n'.join([
         'A folha que você acabou de fazer tem erros. Compare com as imagens que anexei e refaça a folha INTEIRA, em UMA imagem só, corrigindo tudo isto:',
         '', f'1. São exatamente {ROWS} linhas. Quadros por linha, de cima para baixo: {", ".join(map(str, n))}. Conte antes de terminar.',
-        '2. Cada quadro fica na mesma posição e com a mesma ação da PRIMEIRA imagem. Nenhum quadro repetido no lugar de outro.',
-        '3. O personagem é idêntico à SEGUNDA imagem em todos os quadros: mesmo corpo, rosto, cores e tamanho, com a roupa COMPLETA e todos os acessórios. '
+        f'2. Cada quadro fica na mesma posição e com a mesma ação da {sheet}. Nenhum quadro repetido no lugar de outro.',
+        f'3. O personagem é idêntico à {body} em todos os quadros: mesmo corpo, rosto, cores e tamanho, com a roupa COMPLETA e todos os acessórios. '
         'Confira as linhas 1, 2 e 6, onde eles costumam sumir.',
         '4. Sempre virado para a DIREITA e inteiro, sem partes cortadas.',
         '5. Espaço vazio em volta de cada quadro. Se algum encostar no vizinho, desenhe todos um pouco menores.',
         '6. Nenhum pedaço solto, partícula, rastro ou brilho borrado. Efeitos só grudados no corpo, com borda dura.',
         f'7. Fundo liso {back} em toda a imagem, sem chão, sombra, grade, texto, números ou logotipos.',
-        '8. Pixel art nítida, com contorno escuro, na maior resolução possível.'])
+        f'8. {CLEAN}',
+        '9. Pixel art nítida, com contorno escuro, na maior resolução possível.'])
 
 
 BODY = {
@@ -210,6 +234,58 @@ for (const b of document.querySelectorAll('[data-texto]')) b.onclick = async () 
 '''
 
 
+FIRST = ['lirili05', 'chimpanzini10', 'trulimero13', 'boneca14', 'la17', 'frigo16']  # os mais conhecidos vêm antes
+BATCH = 6
+STEPS = '''<ol><li>Abra uma conversa nova no Gemini. Copie a <b>foto 1</b>, cole (Ctrl+V), cole o <b>prompt 1</b> e envie. Sai a skin parada.</li>
+<li>Gostou? <b>Na mesma conversa</b>, cole a <b>foto 2</b> e o <b>prompt 2</b>. Sai a folha com todas as animações.</li>
+<li>Cole as <b>duas</b> imagens no chat do Claude. Se a folha vier errada, mande o <b>prompt de conserto</b> antes.</li></ol>'''
+
+
+def figure(data, title):
+    return (f'<figure><img src="data:image/png;base64,{base64.b64encode(data).decode()}" alt="{html.escape(title)}">'
+            f'<figcaption>{html.escape(title)}</figcaption><button data-foto>Copiar foto</button></figure>')
+
+
+def copy_text(title, body):
+    return f'<h3>{title}</h3><button data-texto>Copiar prompt</button><pre>{html.escape(body)}</pre>'
+
+
+def standing(look):
+    """O herói original parado, grande, para a primeira mensagem."""
+    f = frames(look['hero'])[0][0]
+    f = f.crop(f.getbbox())
+    k = max(1, round(900 / max(f.size)))
+    f = f.resize((f.width * k, f.height * k), Image.NEAREST)
+    out = Image.new('RGBA', (f.width + 240, f.height + 240), BACK[look['back']][1] + (255,))
+    out.alpha_composite(f, (120, 120))
+    buf = io.BytesIO()
+    out.convert('RGB').save(buf, 'PNG', optimize=True)
+    return buf.getvalue()
+
+
+def batch_pages(all_):
+    """As skins que ainda não têm nada, de 6 em 6, com as fotos e os prompts dos dois passos."""
+    todo = [x for x in all_ if not (SKINS / x['id'] / 'corpo.png').exists()]
+    todo.sort(key=lambda x: FIRST.index(x['hero']) if x['hero'] in FIRST else len(FIRST))
+    folder = SKINS / 'lotes'
+    folder.mkdir(exist_ok=True)
+    groups = [todo[i:i + BATCH] for i in range(0, len(todo), BATCH)]
+    for i, group in enumerate(groups, 1):
+        links = ' '.join(f'<b>Lote {j}</b>' if j == i else f'<a href="lote-{j}.html">Lote {j}</a>' for j in range(1, len(groups) + 1))
+        out = [f'<p>{links}</p>']
+        for x in group:
+            sheet = (SKINS / 'modelos' / f'{x["hero"]}.png').read_bytes()
+            out.append(f'<section id="{x["id"]}"><h2>{html.escape(x["name"])}</h2><div class="fotos">'
+                       + figure(standing(x), 'Foto 1: o original parado') + figure(sheet, 'Foto 2: animações do original') + '</div>'
+                       + copy_text('Prompt 1: a skin parada (com a foto 1)', first_look(x))
+                       + copy_text('Prompt 2: as animações (mesma conversa, com a foto 2)', prompt(x, True))
+                       + copy_text('Prompt de conserto, se a folha vier errada', repair(x, True)) + '</section>')
+        head, rest = ANIMATE.replace('%%', '%').replace('Animar as skins prontas', f'Próximas skins: lote {i}').split('<ol>', 1)
+        page = head + STEPS + rest.split('</ol>', 1)[1]
+        (folder / f'lote-{i}.html').write_text(page.replace('%s', '\n'.join(out), 1), encoding='utf8', newline='\n')
+    print(f'{len(todo)} skins em {len(groups)} lotes em {folder}')
+
+
 def animate_page(all_):
     """Só as skins que já têm o visual. As fotos vão dentro da página, porque o navegador não deixa copiar arquivo solto."""
     def photo(path, title):
@@ -239,7 +315,7 @@ def animate_page(all_):
 
 def main():
     (SKINS / 'modelos').mkdir(parents=True, exist_ok=True)
-    (SKINS / '.gitignore').write_text('modelos/\nanimar.html\n', encoding='utf8')
+    (SKINS / '.gitignore').write_text('modelos/\nanimar.html\nlotes/\n', encoding='utf8')
     all_ = looks()
     assert sorted(x['hero'] for x in all_) == sorted(CHARS), 'visuais.txt precisa ter cada brainrot uma vez'
     with ProcessPoolExecutor() as ex:
@@ -255,6 +331,7 @@ def main():
                      f'<pre>{html.escape(prompt(x))}</pre></div></article>')
     (SKINS / 'prompts.html').write_text(PAGE.replace('%s', '\n'.join(cards), 1), encoding='utf8', newline='\n')
     animate_page(all_)
+    batch_pages(all_)
     print(f'{len(all_)} prompts em {SKINS / "prompts.html"}')
 
 
