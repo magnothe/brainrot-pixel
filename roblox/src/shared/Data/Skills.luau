@@ -1,0 +1,197 @@
+-- Gerado de src/core/data/skills.json. Não edite à mão: rode node tools/roblox/gen_data.mjs
+local Skills: any = {
+	tralalero = {
+		passive = { name = "Tênis Turbo", desc = "Corre mais rápido que qualquer peixe deveria." },
+		special = { name = "Tornado de Tênis", desc = "Gira em alta velocidade e morde o alvo com força tripla." },
+	},
+	bombardiro = {
+		passive = { name = "Piloto Reptiliano", desc = "Voa sobre o caos sem perder a pose." },
+		special = { name = "Bombardeio Crocodilo", desc = "Despeja uma bomba gigante no alvo." },
+	},
+	tungtung = {
+		passive = { name = "Despertador de Madeira", desc = "Ninguém dorme quando ele está por perto." },
+		special = { name = "Tung Tung Tung!", desc = "Três pancadas de taco ritmadas, a última devastadora." },
+	},
+	ta04 = {
+		passive = { name = "Ritmo Acelerado", desc = "Cada batida acelera a próxima." },
+		special = { name = "Ta-Ta-Ta-Tempestade", desc = "Uma rajada de batidas atinge todos os inimigos." },
+	},
+	lirili05 = {
+		passive = { name = "Relógio de Areia", desc = "O tempo anda mais devagar perto dele." },
+		special = { name = "Siesta no Deserto", desc = "Protege o time com um escudo de areia quente." },
+	},
+	brr06 = {
+		passive = { name = "Pés de Raiz", desc = "Fincado no chão, quase impossível de mover." },
+		special = { name = "Patapim Patapam", desc = "Pisoteia o alvo e chama a atenção de todos." },
+	},
+	ballerina07 = {
+		passive = { name = "Pirueta Cremosa", desc = "Gira com a leveza de uma espuma de leite." },
+		special = { name = "Pas de Cappuccino", desc = "Uma dança que envolve o time em espuma protetora." },
+	},
+	cappuccino08 = {
+		passive = { name = "Cafeína Silenciosa", desc = "Chega antes do café esfriar." },
+		special = { name = "Espresso Fatal", desc = "Uma estocada rápida e concentrada como um ristretto." },
+	},
+	espressona09 = {
+		passive = { name = "Aroma Intenso", desc = "O cheiro de café torrado dá aos ataques 25% de chance de atordoar o alvo por 1,5 s." },
+		special = { name = "Chuva de Grãos", desc = "Grãos ferventes caem sobre todos os inimigos." },
+	},
+	chimpanzini10 = {
+		passive = { name = "Casca Escorregadia", desc = "Desvia como quem pisa numa banana." },
+		special = { name = "Bananada Certeira", desc = "Arremessa um cacho inteiro com mira perfeita." },
+	},
+	bananita11 = {
+		passive = { name = "Nadadeira Doce", desc = "Desliza pelo campo como no mar." },
+		special = { name = "Jato de Vitamina", desc = "Um jato de suco concentrado no alvo." },
+	},
+	a12 = {
+		passive = { name = "Escamas Peludas", desc = "Nem urso, nem peixe: só resistência." },
+		special = { name = "Abraço Marinho", desc = "Um abraço esmagador com cheiro de maresia." },
+	},
+	trulimero13 = {
+		passive = { name = "Bigode de Gato", desc = "Sente o perigo antes dele chegar." },
+		special = { name = "Trulicina Treme-Terra", desc = "Quatro patas, um golpe só." },
+	},
+	boneca14 = {
+		passive = { name = "Pneu Reforçado", desc = "Roda por cima dos golpes." },
+		special = { name = "Ambalabu Bum", desc = "Investe e prende a atenção dos inimigos." },
+	},
+	bombombini15 = {
+		passive = { name = "Penas Explosivas", desc = "Cada pena é um pavio." },
+		special = { name = "Gusini Kamikaze", desc = "Mergulha em voo rasante com uma bomba." },
+	},
+	frigo16 = {
+		passive = { name = "Corcova Gelada", desc = "Guarda frio para dias quentes." },
+		special = { name = "Porta da Geladeira", desc = "Fecha-se como um cofre e provoca os inimigos." },
+	},
+	la17 = {
+		passive = { name = "Gravidade Bovina", desc = "Puxa tudo para sua órbita." },
+		special = { name = "Anel de Saturnita", desc = "Os anéis giram e atingem todos os inimigos." },
+	},
+	glorbo18 = {
+		passive = { name = "Casca de Melancia", desc = "Dura por fora, suculento por dentro." },
+		special = { name = "Mordida Frutífera", desc = "Uma dentada que espalha sementes." },
+	},
+	burbaloni19 = {
+		passive = { name = "Bolhas Calmantes", desc = "Acalma os aliados feridos." },
+		special = { name = "Bolha Luliloli", desc = "Envolve o time em bolhas que absorvem dano." },
+	},
+	bobritto20 = {
+		passive = { name = "Dentes de Ouro", desc = "Rói qualquer cofre." },
+		special = { name = "Assalto ao Dique", desc = "Dispara toras roubadas no alvo." },
+	},
+	svinino21 = {
+		passive = { name = "Toucinho Blindado", desc = "Gordura que segura o tranco." },
+		special = { name = "Bombondino Defumado", desc = "Lança um presunto explosivo." },
+	},
+	orangutini22 = {
+		passive = { name = "Coroa de Abacaxi", desc = "Espinhos no topo, braços longos embaixo." },
+		special = { name = "Ananasini Muralha", desc = "Ergue os braços e atrai todos os golpes." },
+	},
+	rhino23 = {
+		passive = { name = "Torradeira Quente", desc = "Sempre pronta para disparar." },
+		special = { name = "Pão Torrado Supersônico", desc = "Dispara uma fatia em brasa." },
+	},
+	brri24 = {
+		passive = { name = "Capacete Imperial", desc = "Disciplina de legionário." },
+		special = { name = "Bicus Dicus Bombicus", desc = "Uma bicada militar em três tempos." },
+	},
+	il25 = {
+		passive = { name = "Espinhos de Pele Grossa", desc = "Quem bate, se espeta." },
+		special = { name = "Hipopótamo Espinhudo", desc = "Rola sobre o alvo e provoca os inimigos." },
+	},
+	blueberrinni26 = {
+		passive = { name = "Tinta de Mirtilo", desc = "Mancha tudo de azul." },
+		special = { name = "Oito Braços Roxos", desc = "Tentáculos de fruta golpeiam todos os inimigos." },
+	},
+	girafa27 = {
+		passive = { name = "Pescoço Estelar", desc = "Enxerga o campo inteiro lá de cima." },
+		special = { name = "Chuva de Meteoros", desc = "Estrelas caem sobre todos os inimigos." },
+	},
+	pot28 = {
+		passive = { name = "Sinal Fraco", desc = "Conecta e desconecta quando quer." },
+		special = { name = "Hotspot Overload", desc = "Um pulso de Wi-Fi que frita todos os inimigos." },
+	},
+	cocofanto29 = {
+		passive = { name = "Casca de Coco", desc = "Uma armadura natural." },
+		special = { name = "Tromba Tropical", desc = "Investe com tudo e chama a atenção." },
+	},
+	tigrrullini30 = {
+		passive = { name = "Listras Suculentas", desc = "Rápido e refrescante." },
+		special = { name = "Garra de Melancia", desc = "Um arranhão que espirra suco." },
+	},
+	graipussi31 = {
+		passive = { name = "Cacho Curativo", desc = "Cada uva é uma pequena poção." },
+		special = { name = "Medusa de Uvas", desc = "Protege o time com uma cortina de uvas." },
+	},
+	spioniro32 = {
+		passive = { name = "Olho de Espião", desc = "Sempre sabe onde o alvo está." },
+		special = { name = "Mensagem Secreta", desc = "Arremessa uma granada disfarçada de correspondência." },
+	},
+	zibra33 = {
+		passive = { name = "Listras Hipnóticas", desc = "Confunde quem olha demais." },
+		special = { name = "Zubra Zibralini", desc = "Um coice listrado e certeiro." },
+	},
+	strawberrelli34 = {
+		passive = { name = "Pose de Flamingo", desc = "Equilíbrio perfeito numa perna só." },
+		special = { name = "Morango Revigorante", desc = "Distribui morangos que protegem o time." },
+	},
+	penguino35 = {
+		passive = { name = "Barriga Gelada", desc = "Desliza pelo campo." },
+		special = { name = "Coco Congelado", desc = "Arremessa um coco gelado no alvo." },
+	},
+	chef36 = {
+		passive = { name = "Tempero Mágico", desc = "Uma pitada de caos em cada prato." },
+		special = { name = "Abracadabra Ensopado", desc = "Um caldeirão fervente cai sobre todos os inimigos." },
+	},
+	tim37 = {
+		passive = { name = "Queijo Curado", desc = "Quanto mais velho, mais forte." },
+		special = { name = "Fondue Fulminante", desc = "Uma rajada de balas de queijo derretido no alvo." },
+	},
+	noobini38 = {
+		passive = { name = "Massa Fina", desc = "Aprende rápido, apanha muito." },
+		special = { name = "Fatia Valente", desc = "Um golpe de pizza com toda a coragem." },
+	},
+	lionel39 = {
+		passive = { name = "Juba de Espinhos", desc = "Abraço de leão, só que pior." },
+		special = { name = "Rugido do Deserto", desc = "Um rugido seguido de patada espinhosa." },
+	},
+	avocadini40 = {
+		passive = { name = "Caroço Arcano", desc = "O poder está no centro." },
+		special = { name = "Guacamole Galáctico", desc = "Uma onda verde atinge todos os inimigos." },
+	},
+	pandaccini41 = {
+		passive = { name = "Soneca Blindada", desc = "Dorme até debaixo de pancada." },
+		special = { name = "Abraço de Bambu", desc = "Abraça o alvo e atrai a atenção de todos." },
+	},
+	talpa42 = {
+		passive = { name = "Garras de Ferro", desc = "Cava por baixo da defesa." },
+		special = { name = "Escavação Surpresa", desc = "Surge do chão com um golpe de broca." },
+	},
+	torrtuginni43 = {
+		passive = { name = "Casco de Pitaya", desc = "Espinhoso e colorido." },
+		special = { name = "Fortaleza Dragonfrutini", desc = "Recolhe-se no casco e provoca os inimigos." },
+	},
+	salamino45 = {
+		passive = { name = "Fatias Finas", desc = "Corta o vento ao nadar." },
+		special = { name = "Salame Torpedo", desc = "Dispara um salame em alta velocidade." },
+	},
+	statutino46 = {
+		passive = { name = "Tocha da Esperança", desc = "Ilumina o caminho dos aliados." },
+		special = { name = "Liberdade Brilhante", desc = "Uma luz que protege todo o time." },
+	},
+	gorillo47 = {
+		passive = { name = "Punhos de Melancia", desc = "Pesados e refrescantes." },
+		special = { name = "Pancada Watermelon", desc = "Esmaga o alvo com os dois punhos." },
+	},
+	pipi48 = {
+		passive = { name = "Dentes Afiados", desc = "Pequeno, rápido e traiçoeiro." },
+		special = { name = "Bote Kiwi", desc = "Um bote relâmpago na linha de trás." },
+	},
+	los49 = {
+		passive = { name = "Cardume", desc = "Nunca anda sozinho." },
+		special = { name = "Tralala em Coro", desc = "Uma onda de tubarões atinge o alvo." },
+	},
+}
+
+return Skills

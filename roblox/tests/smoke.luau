@@ -1,0 +1,1337 @@
+-- Liga o servidor e o cliente num Roblox de mentira (Instances do Lune, relógio e DataStore falsos).
+-- Pega erro de execução e propriedade que não existe; não substitui o teste no Studio.
+-- Uso (dentro de roblox/):  .tools/lune run tests/smoke [pasta para salvar as telas]
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local process = require("@lune/process")
+local serde = require("@lune/serde")
+local rbx = require("@lune/roblox")
+
+local OUT = process.args[1]
+local clock = 1000
+local problems = {}
+local function check(name: string, ok: any, extra: any?)
+	print(`{if ok then "ok  " else "ERRO"} {name}{if extra and not ok then `: {extra}` else ""}`)
+	if not ok then
+		table.insert(problems, name)
+	end
+end
+
+------------------------------------------------------------ relógio e tarefas
+local queue = {}
+local function resume(co, ...)
+	local ok, err = coroutine.resume(co, ...)
+	if not ok then
+		check("tarefa sem erro", false, tostring(err))
+	end
+end
+local fakeTask = {}
+function fakeTask.spawn(f, ...)
+	local co = if type(f) == "thread" then f else coroutine.create(f)
+	resume(co, ...)
+	return co
+end
+function fakeTask.delay(s, f, ...)
+	local args = table.pack(...)
+	table.insert(queue, { at = clock + s, co = coroutine.create(f), args = args })
+end
+function fakeTask.wait(s)
+	table.insert(queue, { at = clock + (s or 1 / 60), co = coroutine.running(), args = table.pack(s or 1 / 60) })
+	return coroutine.yield()
+end
+local function runQueue()
+	local due, later = {}, {}
+	for _, q in ipairs(queue) do
+		table.insert(if q.at <= clock then due else later, q)
+	end
+	queue = later
+	for _, q in ipairs(due) do
+		resume(q.co, table.unpack(q.args, 1, q.args.n))
+	end
+end
+
+------------------------------------------------------------ sinais
+local function signal()
+	local s = { list = {} }
+	function s:Connect(f)
+		table.insert(s.list, f)
+		return { Disconnect = function() end }
+	end
+	function s:Fire(...)
+		for _, f in ipairs(table.clone(s.list)) do
+			fakeTask.spawn(f, ...)
+		end
+	end
+	return s
+end
+local extra = {} -- instância → sinais e valores falsos
+local function slot(o, name, make)
+	extra[o] = extra[o] or {}
+	if extra[o][name] == nil then
+		extra[o][name] = make()
+	end
+	return extra[o][name]
+end
+for _, p in ipairs({ { "GuiButton", "Activated" }, { "GuiButton", "MouseButton1Down" }, { "GuiButton", "MouseButton1Up" }, { "GuiObject", "MouseLeave" }, { "GuiObject", "InputBegan" }, { "BindableEvent", "Event" }, { "RemoteEvent", "OnClientEvent" } }) do
+	rbx.implementProperty(p[1], p[2], function(o)
+		return slot(o, p[2], signal)
+	end)
+end
+rbx.implementMethod("Instance", "GetPropertyChangedSignal", function()
+	return signal()
+end)
+rbx.implementMethod("Instance", "WaitForChild", function(o, name)
+	return o:FindFirstChild(name)
+end)
+local played: { [string]: number } = {} -- trecho do arquivo (ou música) → vezes que tocou
+rbx.implementMethod("Sound", "Play", function(o)
+	local key = if o.Looped then o.SoundId else string.format("%.4f", o.TimePosition)
+	played[key] = (played[key] or 0) + 1
+end)
+rbx.implementMethod("Sound", "Stop", function() end)
+rbx.implementMethod("BindableEvent", "Fire", function(o, ...)
+	slot(o, "Event", signal):Fire(...)
+end)
+
+-- o que passa pelos canais perde funções e metatables, como no Roblox; tabela com chaves misturadas é erro
+local sent = { n = 0, bytes = 0 }
+local function wire(v: any, path: string): any
+	if type(v) ~= "table" then
+		assert(type(v) ~= "function" and type(v) ~= "userdata", `{path}: {type(v)} não atravessa a rede`)
+		return v
+	end
+	local out, n, strings = {}, 0, false
+	for k, x in pairs(v) do
+		if type(k) == "string" then
+			strings = true
+		else
+			n += 1
+		end
+		out[k] = wire(x, `{path}.{k}`)
+	end
+	assert(not (strings and n > 0), `{path}: chaves misturadas`)
+	assert(n == #v, `{path}: lista com buraco`)
+	return out
+end
+rbx.implementMethod("RemoteEvent", "FireClient", function(o, _player, kind, data)
+	local copy = wire(data, kind)
+	sent.n += 1
+	fakeTask.delay(0.06, function() -- atraso da internet
+		slot(o, "OnClientEvent", signal):Fire(kind, copy)
+	end)
+end)
+rbx.implementProperty("RemoteFunction", "OnServerInvoke", function(o)
+	return slot(o, "invoke", function()
+		return {}
+	end).f
+end, function(o, f)
+	slot(o, "invoke", function()
+		return {}
+	end).f = f
+end)
+
+------------------------------------------------------------ serviços
+local disk: { [string]: any } = {}
+local storeDown = false
+local kicked: string? = nil
+local isStudio = false
+local closing = {}
+local market: any = { owned = {}, prompts = {}, policyDown = false, restricted = false } -- compras em Robux de mentira
+local robuxIds = "return { gems_1 = 101, gems_2 = 102, speed3 = 201, vip = 202, op_tungtung = 103, skin_tralalero = 104 }"
+
+local function newPlayer(): any
+	local p = { UserId = 42, DisplayName = "Jogador", Parent = true }
+	local gui = rbx.Instance.new("Folder")
+	function p:Kick(msg)
+		kicked = msg
+		p.Parent = nil
+	end
+	function p:WaitForChild()
+		return gui
+	end
+	p.gui = gui
+	return p
+end
+
+-- os arquivos são lidos antes: no Lune a leitura espera, e isso bagunçaria as tarefas falsas
+local sources = {}
+local function readAll(dir: string)
+	for _, name in ipairs(fs.readDir(dir)) do
+		local path = `{dir}/{name}`
+		if fs.isDir(path) then
+			readAll(path)
+		else
+			sources[string.match(path, "^[^%.]+") :: string] = fs.readFile(path)
+		end
+	end
+end
+readAll("src")
+
+local imageIds = "return {"
+for _, name in ipairs(fs.readDir("build/images")) do
+	local id = string.match(name, "^(.+)%.png$")
+	imageIds ..= `["{id}"]="img:{id}",`
+end
+imageIds ..= "}"
+
+local caller: any = nil
+-- Shared.Core.Save → src/shared/Core/Save
+local function node(path: string): any
+	return setmetatable({ path = path }, { __index = function(_, k)
+		return node(`{path}/{k}`)
+	end })
+end
+rbx.implementMethod("Folder", "WaitForChild", function(o, name)
+	return if name == "Shared" then node("src/shared") else o:FindFirstChild(name)
+end)
+rbx.implementMethod("RemoteFunction", "InvokeServer", function(o, name, value)
+	fakeTask.wait(0.06)
+	local r = wire(slot(o, "invoke", function()
+		return {}
+	end).f(caller, name, value), "resposta")
+	fakeTask.wait(0.06)
+	return r
+end)
+
+local function newWorld(jobId: string, player: any): any
+	local replicated = rbx.Instance.new("Folder")
+	caller = player
+	local W: any = { inputChanged = signal(), inputEnded = signal(), heartbeat = signal(), render = signal(), added = signal(), removing = signal(), replicated = replicated, list = {} }
+	local services: { [string]: any } = {
+		Players = { PlayerAdded = W.added, PlayerRemoving = W.removing, LocalPlayer = player, GetPlayers = function()
+			return W.list
+		end, GetPlayerByUserId = function(_, id)
+			return if W.list[1] and W.list[1].UserId == id then W.list[1] else nil
+		end },
+		RunService = { Heartbeat = W.heartbeat, RenderStepped = W.render, IsStudio = function()
+			return isStudio
+		end },
+		PolicyService = { GetPolicyInfoForPlayerAsync = function()
+			fakeTask.wait(0.1)
+			assert(not market.policyDown, "sem resposta")
+			return { ArePaidRandomItemsRestricted = market.restricted }
+		end },
+		MarketplaceService = {
+			PromptGamePassPurchaseFinished = signal(),
+			PromptProductPurchase = function(_, _, id)
+				table.insert(market.prompts, id)
+			end,
+			PromptGamePassPurchase = function(_, _, id)
+				table.insert(market.prompts, id)
+			end,
+			UserOwnsGamePassAsync = function(_, _, id)
+				fakeTask.wait(0.1)
+				return market.owned[id] == true
+			end,
+		},
+		GuiService = { TopbarInset = rbx.Rect.new(110, 0, 1280, 58), GetPropertyChangedSignal = signal },
+		UserInputService = { InputBegan = signal(), InputChanged = W.inputChanged, InputEnded = W.inputEnded },
+		SoundService = rbx.Instance.new("Folder"),
+		StarterGui = { SetCoreGuiEnabled = function() end, SetCore = function() end },
+		ContentProvider = { PreloadAsync = function()
+			fakeTask.wait(0.3)
+		end },
+		TweenService = { Create = function(_, o, _, goal)
+			return { Play = function()
+				for k, v in pairs(goal) do
+					o[k] = v
+				end
+			end }
+		end },
+		DataStoreService = { GetDataStore = function()
+			return { UpdateAsync = function(_, key, fn)
+				fakeTask.wait(0.1)
+				if storeDown then
+					error("503 fora do ar")
+				end
+				local new = fn(if disk[key] then serde.decode("json", disk[key]) else nil)
+				if new ~= nil then
+					disk[key] = serde.encode("json", wire(new, "save"))
+				end
+			end }
+		end },
+	}
+
+	local cache = {}
+	local env: any
+	local function load(path: string): any
+		if cache[path] == nil then
+			local dir = string.match(path, "^(.*)/[^/]+$")
+			local scoped = table.clone(env)
+			scoped.require = function(what)
+				if type(what) == "string" then
+					local full = `{dir}/{string.sub(what, 1, 2) == "./" and string.sub(what, 3) or what}`
+					full = string.gsub(full, "[^/]+/%.%./", "")
+					return load(full)
+				end
+				return load(what.path)
+			end
+			local code = assert(sources[path], path)
+			if path == "src/shared/Data/ImageIds" then -- finge que todas as imagens já foram enviadas
+				code = imageIds
+			end
+			if path == "src/shared/Data/AudioIds" then
+				code = "return setmetatable({ sfx = 'som:sfx' }, { __index = function(_, k) return 'som:' .. k end })"
+			end
+			if path == "src/shared/Data/RobuxIds" then
+				code = robuxIds
+			end
+			-- o Lune não calcula o tamanho final das telas
+			code = string.gsub(code, "[%w%.]+%.AbsoluteSize", "Vector2.new(1280, 720)")
+			code = string.gsub(code, "[%w%.]+%.AbsolutePosition", "Vector2.new(0, 0)")
+			local f = luau.load(luau.compile(code), { debugName = path, environment = scoped, injectGlobals = true })
+			local r = f()
+			cache[path] = if r == nil then true else r
+		end
+		return cache[path]
+	end
+	services.ReplicatedStorage = replicated
+	W.market = services.MarketplaceService
+	env = {
+		game = { JobId = jobId, GetService = function(_, n)
+			return assert(services[n], n)
+		end, BindToClose = function(_, f)
+			table.insert(closing, f)
+		end },
+		task = fakeTask,
+		workspace = { GetServerTimeNow = function()
+			return 1.7e9 + clock
+		end },
+		os = { clock = function()
+			return clock
+		end, time = function()
+			return math.floor(1.7e9 + clock)
+		end },
+		DateTime = { now = function()
+			return { UnixTimestampMillis = math.floor((1.7e9 + clock) * 1000) }
+		end },
+		Random = { new = function()
+			return { NextInteger = function(_, a, b)
+				return math.floor(a + math.random() * (b - a))
+			end, NextNumber = function()
+				return math.random()
+			end }
+		end },
+		TweenInfo = { new = function() end },
+		warn = function(...)
+			if not storeDown then
+				print("warn", ...)
+			end
+		end,
+	}
+	for _, n in ipairs({ "Instance", "UDim2", "UDim", "Vector2", "Color3", "ColorSequence", "ColorSequenceKeypoint", "Font", "Enum", "Rect" }) do
+		env[n] = rbx[n]
+	end
+	W.load = load
+	W.join = function()
+		table.insert(W.list, player)
+		W.added:Fire(player)
+	end
+	W.leave = function()
+		player.Parent = nil
+		W.list = {}
+		W.removing:Fire(player)
+	end
+	return W
+end
+
+local function run(W: any, seconds: number, each: (() -> ())?)
+	for _ = 1, math.floor(seconds * 60) do
+		clock += 1 / 60
+		runQueue()
+		W.heartbeat:Fire(1 / 60)
+		W.render:Fire(1 / 60)
+		if each then
+			each()
+		end
+	end
+end
+
+------------------------------------------------------------ foto da tela, desenhada depois por tools/roblox/shot.py
+local function c3(c): any
+	return { c.R, c.G, c.B }
+end
+local function dump(o: any): any
+	local n: any = { class = o.ClassName, kids = {} }
+	if o:IsA("GuiObject") then
+		if not o.Visible then
+			return nil
+		end
+		local p, s = o.Position, o.Size
+		n.pos = { p.X.Scale, p.X.Offset, p.Y.Scale, p.Y.Offset }
+		n.size = { s.X.Scale, s.X.Offset, s.Y.Scale, s.Y.Offset }
+		n.anchor = { o.AnchorPoint.X, o.AnchorPoint.Y }
+		n.z, n.rot, n.clip = o.ZIndex, o.Rotation, o.ClipsDescendants
+		n.bg, n.bgT = c3(o.BackgroundColor3), o.BackgroundTransparency
+		if o:IsA("ImageLabel") then
+			n.image, n.tint, n.imgT = o.Image, c3(o.ImageColor3), o.ImageTransparency
+			n.rect = { o.ImageRectOffset.X, o.ImageRectOffset.Y, o.ImageRectSize.X, o.ImageRectSize.Y }
+		elseif o:IsA("TextLabel") then
+			n.text, n.textSize, n.textC, n.textT = o.Text, o.TextSize, c3(o.TextColor3), o.TextTransparency
+			n.align, n.wrap = o.TextXAlignment.Name, o.TextWrapped
+			if o.MaxVisibleGraphemes >= 0 then
+				n.text = string.sub(n.text, 1, (utf8.offset(n.text, o.MaxVisibleGraphemes + 1) or #n.text + 1) - 1)
+			end
+			if o.TextYAlignment == rbx.Enum.TextYAlignment.Top then
+				n.top = true
+			end
+		elseif o:IsA("TextBox") then
+			n.text, n.textSize, n.textC, n.textT = if o.Text == "" then o.PlaceholderText else o.Text, o.TextSize, c3(o.TextColor3), 0
+			n.align, n.wrap = o.TextXAlignment.Name, false
+		end
+		if o:IsA("ImageLabel") and o.ScaleType == rbx.Enum.ScaleType.Tile then
+			n.tile = o.TileSize.X.Offset
+		end
+	elseif o:IsA("UIScale") then
+		n.scale = o.Scale
+	elseif o:IsA("UICorner") then
+		n.corner = o.CornerRadius.Scale
+	elseif (o:IsA("UIStroke") or o:IsA("UIGradient")) and not o.Enabled then
+		return nil
+	elseif o:IsA("UIStroke") then
+		n.strokeT = o.Transparency
+		n.thickness, n.color = o.Thickness, c3(o.Color)
+	elseif o:IsA("UIGradient") then
+		n.keys, n.rot = {}, o.Rotation
+		for _, k in ipairs(o.Color.Keypoints) do
+			table.insert(n.keys, { k.Time, c3(k.Value) })
+		end
+	end
+	for _, k in ipairs(o:GetChildren()) do
+		local d = dump(k)
+		if d then
+			table.insert(n.kids, d)
+		end
+	end
+	return n
+end
+local function shot(player: any, name: string)
+	if OUT then
+		fs.writeFile(`{OUT}/{name}.json`, serde.encode("json", dump(player.gui:FindFirstChild("Jogo"):FindFirstChild("Palco"))))
+	end
+end
+
+------------------------------------------------------------ roteiro
+local function count(o: any): number
+	return #o:GetDescendants()
+end
+local function saved(): any
+	return serde.decode("json", disk.p_42)
+end
+
+-- 1. primeira entrada
+local p1 = newPlayer()
+local W = newWorld("servidor-1", p1)
+W.load("src/server/Main")
+W.join()
+fakeTask.spawn(W.load, "src/client/Main")
+run(W, 1.1)
+shot(p1, "1-entrada")
+run(W, 1.6)
+shot(p1, "2-luta")
+run(W, 100)
+shot(p1, "3-depois")
+local PlayerData = W.load("src/server/PlayerData")
+local save = PlayerData.get(p1)
+check("luta rendeu ondas e ouro", save.stats.wavesWon > 3 and save.wallet.gold > 1000, `{save.stats.wavesWon} ondas`)
+local folder = W.replicated:FindFirstChild("Remotes")
+local action = folder:FindFirstChild("Action")
+local function ask(name, value): any
+	local r
+	fakeTask.spawn(function()
+		r = action:InvokeServer(name, value)
+	end)
+	run(W, 0.5)
+	return r
+end
+
+-- 2. pedidos válidos e inválidos
+check("velocidade 2× é grátis", ask("speed", 2).ok)
+for _, n in ipairs({ 3, 4, 5 }) do
+	check(`velocidade {n}× sem passe é recusada`, ask("speed", n).ok == false)
+end
+for _, bad in ipairs({ 0 / 0, math.huge, -1, 1.5, "x", {}, 99 } :: { any }) do
+	check(`velocidade {tostring(bad)} é recusada`, ask("speed", bad).ok == false)
+	check(`especial {tostring(bad)} é recusado`, ask("ult", bad).ok == false)
+end
+check("pedido inexistente é recusado", ask("darGemas", 1e9).ok == false)
+check("pausa", ask("pause", true).ok)
+local before = save.stats.wavesWon
+run(W, 30)
+check("pausado não anda", save.stats.wavesWon == before)
+check("continua", ask("pause", false).ok)
+check("automática desliga", ask("auto", false).ok and save.settings.autoUlt == false)
+local ults = 0
+for _ = 1, 60 do
+	for s = 0, 2 do
+		if ask("ult", s).ok then
+			ults += 1
+			break
+		end
+	end
+end
+check("especial manual sai", ults > 0)
+shot(p1, "4-manual")
+save.store = nil
+W.load("src/shared/Core/Store").grantRobux(save, "speed3", "recibo", 0)
+local has3 = W.load("src/shared/Core/Store").maxSpeed(save) == 3
+check("passe libera 3×", has3 and ask("speed", 3).ok)
+ask("auto", true)
+
+-- 3. invocação e heróis, tocando nos botões como o jogador
+local palco = p1.gui:FindFirstChild("Jogo"):FindFirstChild("Palco")
+local function shown(o: any): boolean
+	while o and o ~= palco do
+		if o:IsA("GuiObject") and not o.Visible then
+			return false
+		end
+		o = o.Parent
+	end
+	return true
+end
+-- Todos os objetos na ordem em que aparecem na árvore (o GetDescendants do Lune não segue essa ordem)
+local function walk(o: any, out: { any }): { any }
+	for _, k in ipairs(o:GetChildren()) do
+		table.insert(out, k)
+		walk(k, out)
+	end
+	return out
+end
+-- Toca no último botão (o de cima) que tem esse texto
+local function tap(text: string, wait: number?, first: boolean?): boolean
+	local found: any = nil
+	for _, o in ipairs(walk(palco, {})) do
+		if o:IsA("TextLabel") and o.Text == text and shown(o) and not (first and found) then
+			local at = o
+			while at and at ~= palco do
+				local b = at:FindFirstChildOfClass("TextButton")
+				if b and b.Text == "" and b.ZIndex == 50 then
+					found = b
+					break
+				end
+				at = at.Parent
+			end
+		end
+	end
+	if not found then
+		check(`botão "{text}" na tela`, false)
+		return false
+	end
+	slot(found, "Activated", signal):Fire()
+	run(W, wait or 0.5)
+	return true
+end
+local function has(text: string): boolean
+	for _, o in ipairs(walk(palco, {})) do
+		if o:IsA("TextLabel") and o.Text == text and shown(o) then
+			return true
+		end
+	end
+	return false
+end
+save.wallet.gems = 100000
+save.story.tutorial = "summon"
+ask("pause", false)
+for _, bad in ipairs({
+	5, "x", {}, { banner = "x", count = 1, luck = 1 }, { banner = "featured", count = 7, luck = 1 }, { banner = "featured", count = 0 / 0, luck = 1 },
+	{ banner = "featured", count = 10, luck = 3 }, { banner = "featured", count = 10, luck = 1, free = true },
+} :: { any }) do
+	local g0, n0 = save.wallet.gems, save.stats.summons or 0
+	local r = ask("summon", bad)
+	check("invocação inválida: recusada e sem cobrar", r.ok == false and save.wallet.gems >= g0 and (save.stats.summons or 0) == n0)
+end
+run(W, 1)
+shot(p1, "a0-seta")
+tap("Invocar", 1)
+shot(p1, "a1-destaque")
+tap("Padrão", 1)
+shot(p1, "a2-padrao")
+tap("Lista completa", 1)
+shot(p1, "a3-lista")
+tap("Destaque", 1)
+tap("×5", 0.5, true)
+tap("Ver chances", 1)
+shot(p1, "a4-chances")
+tap("X")
+tap("×1", 0.5, true)
+local free0 = save.freeSummons
+tap("Grátis ×1", 1.2)
+shot(p1, "b1-caixa")
+check("invocação grátis usada", save.freeSummons == free0 - 1 and save.stats.summons == 1)
+run(W, 4)
+shot(p1, "b2-carta")
+tap("Fechar")
+local gems0 = save.wallet.gems
+-- garante um Lendário e um Mítico neste ×10, para ver as cartas raras
+save.gacha.pityLegendary, save.gacha.pityMythic = 48, 140
+tap("×10", 5)
+check("×10 cobrado uma vez", gems0 - save.wallet.gems <= 950 and gems0 - save.wallet.gems > 800, gems0 - save.wallet.gems)
+shot(p1, "b3-carta-x10")
+tap("Pular >", 1)
+shot(p1, "b4-resumo")
+tap("Fechar")
+save.gacha.pityMythic = 149
+tap("Grátis ×1", 5)
+shot(p1, "b5-mitico")
+tap("Fechar")
+tap("×50", 1)
+tap("Pular >", 1)
+shot(p1, "b6-x50")
+tap("Fechar")
+tap("Automática")
+save.gacha.pityLegendary = 5
+local n1 = save.stats.summons
+tap("×10", 60)
+shot(p1, "b7-automatica")
+check("automática juntou rodadas e parou", save.stats.summons > n1 and not has("Parar"))
+tap("Fechar")
+tap("Automática")
+save.wallet.gems = 10
+W.load("src/server/Session").sendState(p1)
+run(W, 25)
+tap("×50", 1)
+shot(p1, "b8-sem-gemas")
+tap("Agora não")
+tap("X", 1)
+check("tutorial avançou para o time", save.story.tutorial == "team")
+
+-- heróis
+save.wallet.gold = 1e6
+save.inventory.scroll_s = 500
+local gold0 = save.heroes.tralalero
+gold0.variants = { normal = true, gold = true, rainbow = true, cosmic = true }
+gold0.variant = "rainbow"
+save.heroes.tungtung.variants = { normal = true, gold = true }
+save.heroes.tungtung.variant = "gold"
+run(W, 25)
+shot(p1, "c0-seta-time")
+tap("Heróis", 1.5)
+shot(p1, "c1-herois")
+check("seletor de classe abre", tap("Todas as classes"))
+shot(p1, "c2-seletor")
+tap("Tanque")
+shot(p1, "c3-filtro")
+tap("Tanque", 0.5, true)
+tap("Todas as classes")
+tap("Time 2", 1)
+check("time 2 vazio não pode ser usado", tap("Usar este time") and save.activeTeam == 0)
+tap("Pôr no time", 1)
+check("herói entrou no time 2", save.teams[2].slots[1] ~= false)
+tap("Usar este time", 1)
+check("time 2 em uso", save.activeTeam == 1)
+tap("Remover", 1)
+check("time em uso não fica vazio", save.teams[2].slots[1] ~= false)
+tap("Time 1", 1)
+tap("Usar este time", 1)
+tap("Evoluir", 1)
+shot(p1, "c4-evoluir")
+local function levels(): number
+	local n = 0
+	for _, h in pairs(save.heroes) do
+		n += h.level
+	end
+	return n
+end
+local lv = levels()
+tap("+5", 1)
+check("evoluiu 5 níveis e cobrou", levels() == lv + 5 and save.inventory.scroll_s < 500, `{lv} {levels()} {save.inventory.scroll_s}`)
+tap("X")
+tap("Detalhes", 1)
+shot(p1, "c5-detalhes")
+tap("X")
+for _, a in ipairs({ "Ataque", "Especial", "Invocação", "Queda" }) do
+	tap(a, 0.4)
+end
+shot(p1, "c6-animacao")
+check("variante que não tem é recusada", ask("variant", { id = "tralalero", variant = "diamond" }).ok == false)
+check("variante trocada", ask("variant", { id = "tralalero", variant = "cosmic" }).ok and save.heroes.tralalero.variant == "cosmic")
+for _, bad in ipairs({ { team = 3, slot = 0, id = "tralalero" }, { team = 0, slot = 4, id = "tralalero" }, { team = 0, slot = 0, id = "naotem" }, { team = 0.5, slot = 0, id = "tralalero" }, 7 } :: { any }) do
+	check("vaga inválida é recusada", ask("assignSlot", bad).ok == false)
+end
+check("evolução inválida é recusada", ask("levelUp", { id = "tralalero", times = -5 }).ok == false and ask("levelUp", { id = "naotem", times = 1 }).ok == false)
+
+-- arrastar com o mouse da vaga 1 (frente esquerda) para a 4 (trás direita), e depois para a lista
+local UIT = rbx.Enum.UserInputType
+local function drag(id: string, fromSlot: boolean, x: number, y: number)
+	local target: any = nil
+	for o, sig in pairs(extra) do
+		if sig.InputBegan and #sig.InputBegan.list > 0 and o.Parent and shown(o) then
+			local inList = o:FindFirstAncestorWhichIsA("ScrollingFrame") ~= nil
+			for _, l in ipairs(o.Parent:GetDescendants()) do
+				if l:IsA("TextLabel") and l.Text == id and inList ~= fromSlot then
+					target = o
+				end
+			end
+		end
+	end
+	assert(target, id)
+	local function at(kind, px, py)
+		return { UserInputType = kind, Position = rbx.Vector3.new(px, py, 0) }
+	end
+	slot(target, "InputBegan", signal):Fire(at(UIT.MouseButton1, 100, 100))
+	W.inputChanged:Fire(at(UIT.MouseMovement, 140, 140))
+	W.inputChanged:Fire(at(UIT.MouseMovement, x, y))
+	run(W, 0.2)
+	shot(p1, "c7-arrastando")
+	W.inputEnded:Fire(at(UIT.MouseButton1, x, y))
+	run(W, 0.5)
+end
+local names = {}
+for _, h in ipairs(W.load("src/shared/Data/Roster")) do
+	names[h.id] = h.name
+end
+local slots = save.teams[1].slots
+local a, b = slots[1], slots[4]
+drag(names[a], true, 60, 300) -- 4ª vaga = trás direita, embaixo à esquerda na tela
+check("arrastar troca de vaga", slots[4] == a and slots[1] == b, `{slots[1]} {slots[4]}`)
+drag(names[a], true, 300, 600)
+check("arrastar para a lista tira do time", slots[4] == false)
+drag(names[a], false, 400, 180)
+check("arrastar da lista põe no time", slots[1] == a, `{slots[1]}`)
+tap("Coleção", 1)
+shot(p1, "c8-colecao")
+tap("X", 1)
+check("tutorial avançou para jogar", save.story.tutorial == "play")
+run(W, 30)
+shot(p1, "c9-luta-variantes")
+local fighting = {}
+for _, spec in ipairs(W.load("src/server/Session").teamSpecs(save)) do
+	fighting[spec.hero.id] = true
+end
+check("time novo lutando", fighting[a] == true)
+local least = math.huge
+local function openClose()
+	for _, name in ipairs({ "Invocar", "Heróis" }) do
+		tap(name, 1)
+		tap("X", 1)
+	end
+end
+for _ = 1, 3 do
+	openClose()
+	least = math.min(least, count(p1.gui))
+end
+local after3 = math.huge
+for _ = 1, 3 do
+	openClose()
+	after3 = math.min(after3, count(p1.gui))
+end
+check("abrir e fechar telas não acumula objetos", after3 < least + 60, `{least} → {after3}`)
+
+check("Loja e Missões trancadas no começo", ask("claimFree").ok == false and ask("buyOffer", "x").ok == false and ask("claimAll").ok == false)
+tap("Loja", 0.3)
+shot(p1, "c9b-trancada")
+check("tela trancada não abre", has("Bolsa"))
+
+-- 4. História: mapa, diálogo, fases, vitória, derrota, chefe e volta ao Infinito
+for _, bad in ipairs({ { chapter = 1, stage = 2 }, { chapter = 2, stage = 1 }, { chapter = 0 / 0, stage = 1 }, { chapter = 1, stage = 11 }, { chapter = 1 }, 5 } :: { any }) do
+	check("fase bloqueada ou inválida é recusada", ask("startStage", bad).ok == false)
+end
+check("sair sem estar numa fase é recusado", ask("leaveStory").ok == false)
+check("diálogo inventado é recusado", ask("dialogSeen", "x").ok == false)
+tap("Jogar", 1)
+shot(p1, "d1-jogar")
+tap("Modo História", 1.2)
+shot(p1, "d2-mundo")
+tap("Praia Tralala", 1.2)
+shot(p1, "d3-capitulo")
+tap("Lutar!", 1.3)
+shot(p1, "d4-dialogo")
+tap("Pular >>", 1)
+check("diálogo marcado como visto", save.story.seen.c1_intro == true)
+local wins0 = save.stats.wavesWon
+run(W, 3)
+shot(p1, "d5-fase")
+check("menu some durante a fase", not has("Bolsa") and has("Sair"))
+check("HUD mostra a fase", has("FASE 1-1"))
+for _ = 1, 60 do
+	if has("Próxima fase >") then
+		break
+	end
+	run(W, 2)
+end
+run(W, 2)
+shot(p1, "d6-vitoria")
+check("fase vencida, tutorial completo, Infinito parado", save.story.stages["1-1"].clears == 1 and save.story.tutorial == "done" and save.stats.wavesWon == wins0)
+tap("Próxima fase >", 3)
+check("próxima fase começou", has("FASE 1-2"))
+tap("Sair", 0.5)
+shot(p1, "d7-sair")
+tap("Sair", 1)
+check("voltou ao mapa do capítulo", has(string.upper("Capítulo 1 · Praia Tralala")))
+tap("< Mapa", 1)
+tap("< Sair", 1)
+check("Infinito continua", has("Bolsa"))
+for _ = 1, 10 do
+	if save.stats.wavesWon == wins0 then
+		run(W, 20)
+	end
+end
+check("Infinito volta a render", save.stats.wavesWon > wins0)
+local function play(stage: string)
+	tap("Jogar", 1)
+	tap("Modo História", 1)
+	tap("Praia Tralala", 1)
+	check(`fase {stage} já vem escolhida`, has(`FASE {stage}`))
+	tap("Lutar!", 1)
+end
+local function untilText(a: string, b: string)
+	for _ = 1, 120 do
+		if has(a) or has(b) then
+			return
+		end
+		run(W, 2)
+	end
+end
+for s = 1, 9 do
+	save.story.stages[`1-{s}`] = { stars = 1 + s % 3, clears = 1 }
+end
+local real = {}
+for id, h in pairs(save.heroes) do
+	real[id] = h.level
+end
+local VICTORY, DEFEAT = string.upper("Vitória!"), string.upper("Derrota…")
+for id, h in pairs(save.heroes) do
+	h.level = 30
+end
+save.inventory.scroll_s += 500
+ask("levelUp", { id = "tralalero", times = 1 })
+play("1-10")
+run(W, 6)
+shot(p1, "d8-chefe")
+untilText("Pular >>", "nada")
+tap("Pular >>", 2)
+shot(p1, "d9-resgate")
+check("chefe vencido", has(VICTORY) and save.story.stages["1-10"].clears == 1)
+tap("Próximo capítulo >", 1.5)
+shot(p1, "e3-capitulo2")
+tap("< Mapa", 1)
+shot(p1, "e4-mundo2")
+for c = 2, 5 do
+	for s = 1, if c == 5 then 9 else 10 do
+		save.story.stages[`{c}-{s}`] = { stars = 3, clears = 1 }
+	end
+end
+W.load("src/server/Session").sendState(p1)
+tap("< Sair", 1)
+for _, h in pairs(save.heroes) do
+	h.level = 1
+end
+tap("Jogar", 1)
+tap("Modo História", 1)
+tap("Céu Bombardiro", 1)
+tap("Lutar!", 1)
+untilText(DEFEAT, VICTORY)
+run(W, 1)
+shot(p1, "e5-derrota")
+check("time fraco perde do chefe e nada é entregue", has(DEFEAT) and save.story.stages["5-10"] == nil)
+tap("Tentar de novo", 3)
+check("tentar de novo recomeça", has("FASE 5-10"))
+save.story.stages["5-10"] = { stars = 3, clears = 1 }
+W.load("src/server/Session").sendState(p1)
+tap("Sair", 0.5)
+tap("Sair", 1)
+tap("< Mapa", 1)
+check("ciclo 1 continua na tela", has("Ciclo 1"))
+tap("Próximo ciclo >", 1)
+shot(p1, "e6-ciclo2")
+tap("< Ciclo anterior", 1)
+tap("< Sair", 1)
+for id, h in pairs(save.heroes) do
+	h.level = real[id] or h.level
+end
+run(W, 20)
+
+-- 4b. Bolsa, Loja, Missões, Loja Premium e Configurações
+local T = W.load("src/shared/Text").t
+local Session = W.load("src/server/Session")
+local cookies = {}
+for _, def in ipairs(W.load("src/shared/Core/Items").ITEMS) do
+	if def.use == "eat" then
+		save.inventory[def.id] = 3
+		table.insert(cookies, def.id)
+	end
+end
+save.wallet.gold, save.wallet.gems = 5e6, 100000
+Session.sendState(p1)
+run(W, 1)
+shot(p1, "f0-menu")
+tap("Bolsa", 1)
+shot(p1, "f1-bolsa")
+tap(T("bag.tab.consumable"), 0.5)
+shot(p1, "f2-consumiveis")
+check("há comida para testar", #cookies > 0)
+for _, id in ipairs(cookies) do
+	check(`comer {id}`, ask("eat", id).ok and save.inventory[id] == 2)
+end
+for _, bad in ipairs({ "gems", "gold", "scroll_s", "x", 5, {} } :: { any }) do
+	check("comer o que não é comida é recusado", ask("eat", bad).ok == false)
+end
+tap("X", 1)
+
+tap("Loja", 1)
+shot(p1, "f3-loja")
+local g1 = save.wallet.gems
+check("gemas grátis uma vez por dia", ask("claimFree").ok and ask("claimFree").ok == false and save.wallet.gems > g1)
+save.wallet.brainCoins = 1e6
+for _, o in ipairs(W.load("src/shared/Game").balance.shop.offers) do
+	local gold1 = save.wallet.gold
+	local n = 0
+	while ask("buyOffer", o.id).ok do
+		n += 1
+	end
+	check(`oferta {o.id} respeita o limite`, n == o.limit, `{n} de {o.limit}`)
+	local spent = gold1 - save.wallet.gold -- a batalha rende um pouco enquanto isso
+	check(`oferta {o.id} cobra o preço`, o.currency ~= "gold" or (spent <= n * o.price and spent > n * o.price - 2e5), spent)
+end
+check("oferta inventada é recusada", ask("buyOffer", "gemas").ok == false)
+run(W, 1)
+shot(p1, "f4-loja-comprada")
+tap("X", 1)
+
+tap("Missões", 1)
+shot(p1, "f5-missoes")
+local list = W.load("src/shared/Game").balance.missions.list
+check("missão incompleta não paga", ask("claimAll").ok == false and ask("claimMission", "x").ok == false)
+ask("pause", true)
+for _, m in ipairs(list) do
+	save.stats[m.stat] = save.missions.base[m.stat]
+	check(`missão {m.id} zerada não paga`, ask("claimMission", m.id).ok == false)
+	save.stats[m.stat] = (save.stats[m.stat] or 0) + m.goal
+end
+ask("pause", false)
+Session.sendState(p1)
+run(W, 1)
+shot(p1, "f6-missoes-prontas")
+for _, m in ipairs(list) do
+	check(`missão {m.id} paga uma vez`, ask("claimMission", m.id).gems == m.gems and ask("claimMission", m.id).ok == false)
+end
+check("baú de todas as missões uma vez", ask("claimAll").ok and ask("claimAll").ok == false)
+run(W, 1)
+shot(p1, "f7-missoes-feitas")
+tap("X", 1)
+
+-- Loja Premium com produtos criados (recibos do Roblox)
+local Decision = rbx.Enum.ProductPurchaseDecision
+local function receipt(product: number, id: string): any
+	local r
+	fakeTask.spawn(function()
+		r = W.market.ProcessReceipt({ PlayerId = 42, ProductId = product, PurchaseId = id })
+	end)
+	run(W, 12)
+	return r
+end
+tap("Loja", 1)
+tap(T("store.title"), 1)
+shot(p1, "g1-ofertas")
+tap(T("store.tab.heroes"), 1.5)
+shot(p1, "g2-herois")
+tap(T("store.tab.gems"), 1)
+shot(p1, "g3-gemas")
+check("pedir um produto abre a janela do Roblox e não entrega nada", ask("buyRobux", "gems_1").ok and market.prompts[1] == 101 and save.store.bought.gems_1 == nil)
+check("produto sem número não é vendido no jogo publicado", ask("buyRobux", "gems_3").ok == false and ask("buyRobux", "x").ok == false and ask("buyRobux", 5).ok == false)
+local g2 = save.wallet.gems
+check("recibo pago entrega", receipt(101, "r1") == Decision.PurchaseGranted and save.wallet.gems > g2)
+local g3 = save.store.bought.gems_1
+check("recibo repetido não entrega de novo", receipt(101, "r1") == Decision.PurchaseGranted and save.store.bought.gems_1 == g3)
+check("compra gravada antes de confirmar", table.find(saved().data.store.receipts, "r1") ~= nil)
+check("produto desconhecido fica pendente", receipt(999, "r2") == Decision.NotProcessedYet)
+storeDown = true
+check("sem gravar, o recibo fica pendente", receipt(102, "r3") == Decision.NotProcessedYet)
+storeDown = false
+check("e na nova tentativa entrega uma vez só", receipt(102, "r3") == Decision.PurchaseGranted and save.store.bought.gems_2 == 1)
+shot(p1, "g4-gemas-compradas")
+save.store.passes = {}
+W.market.PromptGamePassPurchaseFinished:Fire(p1, 201, true)
+run(W, 30)
+check("passe que o Roblox não confirma não é entregue", not save.store.passes.speed3)
+market.owned[201] = true
+W.market.PromptGamePassPurchaseFinished:Fire(p1, 201, true)
+run(W, 5)
+check("passe confirmado é entregue", save.store.passes.speed3 == true)
+tap(T("store.tab.gold"), 1)
+shot(p1, "g5-ouro")
+tap(T("store.tab.boost"), 1)
+shot(p1, "g6-acelerar")
+local Store = W.load("src/shared/Core/Store")
+for _, p in ipairs(Store.STORE.gems) do
+	save.wallet.gems = p.gems
+	check(`{p.id} com gemas cobra certo`, ask("buyGems", p.id).ok and save.wallet.gems < p.gems and ask("buyGems", p.id).ok == false)
+end
+check("compra com gemas inventada é recusada", ask("buyGems", "x").ok == false and ask("buyGems", {}).ok == false)
+check("Turbo ligado", Store.turboLeft(save, (1.7e9 + clock) * 1000) > 0)
+Store.grantRobux(save, "card30", "cartao", 0)
+Session.sendState(p1)
+tap(T("store.tab.offers"), 1)
+shot(p1, "g7-cartao")
+check("cartão uma vez por dia", ask("claimCard").ok and ask("claimCard").ok == false)
+PlayerData.setPaidRandomBlocked(p1, true)
+Session.sendState(p1)
+check("país que proíbe sorteio pago: gemas em Robux recusadas", ask("buyRobux", "gems_1").ok == false)
+tap("X", 1)
+tap("Loja", 1)
+tap(T("store.title"), 1)
+check("e a aba de gemas some", not has(T("store.tab.gems")))
+shot(p1, "g8-sem-gemas-robux")
+PlayerData.setPaidRandomBlocked(p1, false)
+Session.sendState(p1)
+tap("X", 1)
+shot(p1, "g9-turbo")
+
+-- passe, 5× e skins
+tap("Loja", 1)
+tap(T("store.title"), 1)
+tap(T("store.tab.vip"), 1.5)
+shot(p1, "j1-passe")
+save.store.passes = {}
+market.owned[202] = true
+W.market.PromptGamePassPurchaseFinished:Fire(p1, 202, true)
+run(W, 2)
+local boosted = Store.boostReward(save, { gold = 100, xp = 100, gems = 10 }, 4e12) -- depois de qualquer impulso
+check("Passe Brainrot: +50% e 3×", boosted.gold == 150 and boosted.xp == 150 and boosted.gems == 15 and save.settings.speed == 3, `{boosted.gold} {boosted.xp} {boosted.gems} {save.settings.speed}`)
+check("Passe não dá o 5×", ask("speed", 5).ok == false)
+PlayerData.setPaidRandomBlocked(p1, true)
+check("onde sorteio pago é proibido, o passe não rende gemas", Store.boostReward(save, { gems = 10 }, 0).gems == 10)
+PlayerData.setPaidRandomBlocked(p1, false)
+Store.grantRobux(save, "speed5", "cinco", 0)
+check("5× com o passe dele; 4× não existe", ask("speed", 5).ok and ask("speed", 4).ok == false)
+tap(T("store.tab.boost"), 1)
+shot(p1, "j2-acelerar")
+tap(T("store.tab.skins"), 1.5)
+shot(p1, "j3-skins")
+save.wallet.gems = 100
+check("skin sem gemas é recusada", ask("buySkin", "skin_tralalero").missing == 8900)
+save.wallet.gems = 9500
+for _, id in ipairs({ "skin_cappuccino", "skin_ballerina", "skin_brr" }) do
+	if not string.find(sources["src/shared/Data/Atlas"], `"{id}"`, 1, true) then
+		check("skin sem arte não é vendida", ask("buySkin", id).ok == false and ask("buyRobux", id).ok == false)
+	end
+end
+for _, bad in ipairs({ "x", 5, {} } :: { any }) do
+	check("skin inventada é recusada", ask("buySkin", bad).ok == false)
+end
+check("skin de outro não é vestida", ask("equipSkin", { hero = "tralalero", skin = "skin_tralalero" }).ok == false)
+check("skin comprada com gemas uma vez", ask("buySkin", "skin_tralalero").ok and save.wallet.gems < 2000 and ask("buySkin", "skin_tralalero").ok == false)
+check("skin comprada já vem vestida", save.heroes.tralalero.skin == "skin_tralalero")
+run(W, 1)
+shot(p1, "j4-skin-comprada")
+check("skin não entra em outro herói", ask("equipSkin", { hero = "tungtung", skin = "skin_tralalero" }).ok == false)
+check("tira e põe a skin", ask("equipSkin", { hero = "tralalero", skin = false }).ok and save.heroes.tralalero.skin == nil and ask("equipSkin", { hero = "tralalero", skin = "skin_tralalero" }).ok)
+local gems, gold = save.wallet.gems, save.wallet.gold
+for _, skin in ipairs(W.load("src/shared/Data/Skins").list) do
+	if save.heroes[skin.hero] and skin.id ~= "skin_tralalero" then
+		save.wallet.gems, save.wallet.gold = 20000, 9000000
+		check(`compra e veste {skin.id}`, ask("buySkin", skin.id).ok and save.heroes[skin.hero].skin == skin.id)
+	end
+end
+save.wallet.gems, save.wallet.gold = gems, gold
+check("recibo de skin repetida não quebra", receipt(104, "r5") == Decision.NotProcessedYet)
+tap("X", 1)
+
+-- armas
+local Weapons = W.load("src/shared/Core/Weapons")
+tap("Bolsa", 1)
+tap(T("bag.tab.weapons"), 1)
+Weapons.ensure(save).bag = {}
+for i, def in ipairs(Weapons.DATA.list) do
+	Weapons.add(save, { kind = def.id, grade = i })
+end
+Session.sendState(p1)
+run(W, 1)
+shot(p1, "k1-armas")
+local ids = {}
+for _, w in ipairs(save.weapons.bag) do
+	ids[w.kind] = w.id
+end
+local HeroRules = W.load("src/shared/Core/Heroes")
+local GameData = W.load("src/shared/Game")
+local function atkOf(id: string): number
+	return HeroRules.heroInfo(save, W.load("src/shared/Core/Util").findId(GameData.roster, id), GameData.balance).stats.atk
+end
+local atk0 = atkOf("tralalero")
+check("arma equipada aumenta o ataque", ask("equipWeapon", { hero = "tralalero", weapon = ids.martelo }).ok and math.abs(atkOf("tralalero") / atk0 - 1.4) < 0.01, atkOf("tralalero") / atk0)
+check("uma arma por herói", ask("equipWeapon", { hero = "tralalero", weapon = ids.colher }).ok and Weapons.holder(save, ids.martelo) == nil)
+check("um herói por arma", ask("equipWeapon", { hero = "tungtung", weapon = ids.colher }).ok and save.heroes.tralalero.weapon == nil)
+for _, bad in ipairs({ { hero = "tungtung", weapon = "w999" }, { hero = "naotem", weapon = ids.colher }, { hero = "tungtung", weapon = 5 }, { hero = "tungtung" }, 7 } :: { any }) do
+	check("equipar inválido é recusado", ask("equipWeapon", bad).ok == false and save.heroes.tungtung.weapon == ids.colher)
+end
+check("arma em uso não é vendida", ask("sellWeapon", ids.colher).ok == false)
+check("arma solta é vendida uma vez", ask("sellWeapon", ids.moka).gold == 1100 and ask("sellWeapon", ids.moka).ok == false)
+check("vender fracas poupa a que está em uso", ask("sellWeak").count >= 3 and Weapons.find(save, ids.colher) ~= nil and Weapons.find(save, ids.taco) ~= nil)
+ask("equipWeapon", { hero = "tralalero", weapon = ids.martelo })
+run(W, 1)
+shot(p1, "k2-equipada")
+tap(T("weapon.equipOn"), 1)
+shot(p1, "k3-quem-usa")
+tap("X", 0.5)
+tap("X", 1)
+for _ = 1, 200 do
+	Weapons.add(save, { kind = "colher", grade = 1 })
+end
+check("bolsa de armas tem limite (com o passe, 100)", #save.weapons.bag == 100 and Weapons.find(save, ids.martelo) ~= nil)
+Weapons.sellWeak(save)
+tap("Heróis", 1)
+shot(p1, "k4-herois")
+tap(T("weapon.title"), 1)
+shot(p1, "k5-escolher")
+tap("X", 0.5)
+tap("X", 1)
+local drops = { n = 0 }
+for _ = 1, 4000 do
+	local got = Weapons.tryDrop({ heroes = {}, wallet = { gold = 0 } }, math.random, "wave")
+	if got then
+		drops.n += 1
+		drops[got.kind] = (drops[got.kind] or 0) + 1
+	end
+end
+check("drop nas ondas perto de 3%, e nunca a arma do chefe", drops.n > 70 and drops.n < 180 and not drops.martelo, drops.n)
+
+-- chefe da hora
+local BossFight = W.load("src/shared/Core/BossFight")
+check("fora da hora não dá para entrar", ask("joinEvent").ok == false)
+shot(p1, "l0-contagem")
+local function toHour(before: number)
+	local left = 3600 - (1.7e9 + clock) % 3600
+	clock += left - before
+	run(W, before + 3)
+end
+toHour(5)
+shot(p1, "l1-ao-vivo")
+tap(T("event.short"), 1)
+shot(p1, "l2-janela")
+tap(T("event.fight"), 4)
+shot(p1, "l3-luta")
+check("entrou na luta do chefe", has(string.upper(T("event.name"))) and not has("Bolsa"))
+check("não entra duas vezes nem começa fase no meio", ask("joinEvent").ok == false and ask("startStage", { chapter = 1, stage = 1 }).ok == false)
+check("não dá para pausar o chefe", ask("pause", true).ok == false)
+ask("speed", 5)
+run(W, 2)
+check("no chefe todos lutam em 2×", has("2×"))
+run(W, 40)
+shot(p1, "l4-rodada")
+local waves1 = save.stats.wavesWon
+check("sair do chefe", ask("leaveEvent").ok and ask("leaveEvent").ok == false)
+run(W, 4)
+check("menu de volta, sem vencer por ter saído", has("Bolsa") and save.event == nil)
+local again = ask("joinEvent")
+check("volta para o chefe", again.ok, again.reason)
+check("Infinito parado durante o chefe", save.stats.wavesWon - waves1 <= 1)
+-- o prêmio: a luta vai até o fim do tempo ou até o chefe cair
+local wallet0, bag0 = save.wallet.gems, #save.weapons.bag
+for _ = 1, 100 do
+	if has(T("event.ok")) then
+		break
+	end
+	run(W, 5)
+end
+shot(p1, "l5-resultado")
+local won = has(string.upper(T("event.won"))) or has(T("event.won"))
+check("prêmio entregue", has(T("event.ok")) and save.event.last ~= nil and save.wallet.gems > wallet0, `{wallet0} {save.wallet.gems}`)
+check("arma garantida só na vitória", (#save.weapons.bag > bag0) == won, won)
+tap(T("event.ok"), 1)
+check("voltou ao Infinito", has("Bolsa"))
+check("uma vez por hora", ask("joinEvent").ok == false)
+W.load("src/client/EventScreen")
+-- prêmio de vitória na tela, com a arma exclusiva
+Session.notify(p1, "eventEnd", { won = true, boss = "tralalero", damage = 123456, gold = 12000, gems = 60, place = 1, of = 7, exclusive = true, weapon = { id = "w1", kind = "martelo", grade = 9 } })
+run(W, 2)
+shot(p1, "l6-exclusiva")
+tap(T("event.ok"), 1)
+local dry = { infinite = { best = 1 } }
+local wins = 0
+repeat
+	wins += 1
+until BossFight.rollExclusive(dry, function()
+	return 0.99
+end)
+check("exclusiva garantida em 20 vitórias", wins == 20, wins)
+
+-- configurações
+local visual = W.load("src/shared/Core/Visual")
+local function tapIcon(icon: string)
+	local offset = W.load("src/client/Kit").iconOffset(icon)
+	local at: any = nil
+	for _, o in ipairs(walk(palco, {})) do
+		if o:IsA("ImageLabel") and o.Image == "img:ui_icons" and o.ImageRectOffset == offset and shown(o) then
+			at = o
+		end
+	end
+	while at and at ~= palco do
+		local b = at:FindFirstChildOfClass("TextButton")
+		if b and b.ZIndex == 50 then
+			slot(b, "Activated", signal):Fire()
+			run(W, 1)
+			return
+		end
+		at = at.Parent
+	end
+	check(`botão {icon}`, false)
+end
+tapIcon("gear")
+shot(p1, "h1-config")
+for _, bad in ipairs({ 5, {}, { volume = 2, music = 0 }, { volume = 0 / 0, music = 0 }, { volume = 1 }, { volume = "1", music = 1 } } :: { any }) do
+	check("volume inválido é recusado", ask("volume", bad).ok == false)
+end
+for o, sig in pairs(extra) do -- arrasta o primeiro controle até 25% (a tela de mentira tem 1280 de largura)
+	if sig.InputBegan and #sig.InputBegan.list > 0 and o.Parent and o.Size.X.Offset == 200 and o.Position.X.Offset == 84 then
+		sig.InputBegan:Fire({ UserInputType = rbx.Enum.UserInputType.MouseButton1, Position = rbx.Vector3.new(900, 0, 0) })
+		W.inputChanged:Fire({ UserInputType = rbx.Enum.UserInputType.MouseMovement, Position = rbx.Vector3.new(320, 0, 0) })
+		W.inputEnded:Fire({ UserInputType = rbx.Enum.UserInputType.MouseButton1, Position = rbx.Vector3.new(320, 0, 0) })
+		break
+	end
+end
+run(W, 1)
+check("volume arrastado e gravado", save.settings.volume == 0.25 and save.settings.music == 0.6, save.settings.volume)
+for _, id in ipairs(visual.PRESET_ORDER) do
+	tap(T(`visual.preset.{id}`), 1)
+	check(`visual {id} gravado`, visual.presetOf(visual.visualOf(save.settings)) == id)
+end
+tap(T("visual.smooth"), 1)
+check("visual inválido é recusado", ask("visual", { numbers = true }).ok == false and ask("visual", "x").ok == false)
+check("recibo de herói entrega", receipt(103, "r4") == Decision.PurchaseGranted and save.store.bought.op_tungtung == 1)
+check("apagar sem confirmar é recusado", ask("reset").ok == false and ask("reset", true).ok == false)
+tap(T("settings.reset"), 0.5)
+shot(p1, "h2-apagar")
+tap(T("settings.resetYes"), 2)
+save = PlayerData.get(p1)
+check("recomeçou do zero, com as compras", save.stats.wavesWon < 3 and save.store.passes.vip == true and table.find(save.store.receipts, "r1") ~= nil and save.heroes.tungtung ~= nil and save.story.tutorial ~= "done")
+shot(p1, "h3-recomeco")
+run(W, 60)
+check("luta continua depois de apagar", save.stats.wavesWon > 0)
+
+-- 5. muitas ondas: sem vazar objetos e sem perder o passo
+local n0, t0 = count(p1.gui), sent.n
+run(W, 300)
+shot(p1, "5-tres-vezes")
+check("objetos na tela não crescem", count(p1.gui) < n0 + 250, `{n0} → {count(p1.gui)}`)
+print(`     {save.stats.wavesWon} ondas ganhas, recorde {save.infinite.best}, {count(p1.gui)} objetos, {(sent.n - t0) / 300} mensagens/s`)
+
+-- 5. sai, volta noutro servidor, baú do descanso
+local gold = save.wallet.gold
+W.leave()
+run(W, 3)
+check("gravou ao sair e soltou a trava", saved().data.wallet.gold >= gold and saved().lock == nil)
+clock += 3600 * 3
+local p2 = newPlayer()
+local W2 = newWorld("servidor-2", p2)
+W2.load("src/server/Main")
+W2.join()
+local pending: any
+fakeTask.spawn(function() -- o save ainda está abrindo
+	assert(W2.load("src/server/PlayerData").get(p2) == nil)
+	pending = W2.market.ProcessReceipt({ PlayerId = 42, ProductId = 101, PurchaseId = "r9" })
+end)
+fakeTask.spawn(W2.load, "src/client/Main")
+run(W2, 3)
+shot(p2, "6-bau")
+check("compra pendente que chega antes do save abrir é entregue", pending == Decision.PurchaseGranted)
+local data2 = W2.load("src/server/PlayerData")
+check("progresso voltou", data2.get(p2).stats.wavesWon >= before)
+check("baú de 3 h", data2.get(p2).idle.pending and data2.get(p2).idle.pending.minutes == 180)
+W2.load("src/client/Main")
+local got
+fakeTask.spawn(function()
+	got = W2.replicated:FindFirstChild("Remotes"):FindFirstChild("Action"):InvokeServer("collectIdle")
+end)
+run(W2, 0.5)
+check("baú coletado uma vez", got.ok and got.gold > 0 and data2.get(p2).idle.pending == nil)
+
+-- 6. entrar noutro servidor com o save ainda aberto: espera e não entra
+local p3 = newPlayer()
+local W3 = newWorld("servidor-3", p3)
+W3.load("src/server/Main")
+W3.join()
+for _ = 1, 60 do
+	run(W3, 1)
+	W2.heartbeat:Fire(1 / 60)
+end
+check("save em uso em outro servidor: não entra", kicked ~= nil and W3.load("src/server/PlayerData").get(p3) == nil)
+
+-- 6b. chefe com três jogadores no mesmo servidor, um deles saindo no meio
+local disk1 = table.clone(disk)
+local crew = { newPlayer(), newPlayer(), newPlayer() }
+local W6 = newWorld("servidor-6", crew[1])
+W6.load("src/server/Main")
+for i, p in ipairs(crew) do
+	p.UserId, p.DisplayName = 100 + i, `Amigo {i}`
+	table.insert(W6.list, p)
+	W6.added:Fire(p)
+end
+run(W6, 2)
+local Event6, Session6, Data6 = W6.load("src/server/BossEvent"), W6.load("src/server/Session"), W6.load("src/server/PlayerData")
+for _, p in ipairs(crew) do
+	Session6.begin(p)
+end
+clock += 3600 - (1.7e9 + clock) % 3600 - 2
+run(W6, 5)
+for _, p in ipairs(crew) do
+	check(`{p.DisplayName} entrou`, Event6.join(p).ok)
+end
+run(W6, 60)
+crew[3].Parent = nil
+table.remove(W6.list, 3)
+W6.removing:Fire(crew[3])
+run(W6, 440)
+for i = 1, 2 do
+	local s6 = Data6.get(crew[i])
+	check(`Amigo {i} recebeu`, s6.event ~= nil and s6.event.last ~= nil)
+	print(`     {if s6.event and s6.event.wins then "venceu" else "chefe escapou"}; armas: {#Weapons.ensure(s6).bag}`)
+end
+for _, p in ipairs({ crew[1], crew[2] }) do
+	p.Parent = nil
+	W6.removing:Fire(p)
+end
+run(W6, 2)
+disk = disk1
+
+-- 7. servidor fechando grava todo mundo
+local wins = data2.get(p2).stats.wavesWon
+for _, f in ipairs(closing) do
+	fakeTask.spawn(f)
+end
+run(W2, 3)
+check("fechamento do servidor grava", saved().lock == nil and saved().data.stats.wavesWon == wins)
+
+-- 8. DataStore fora do ar: não entra com save novo
+kicked = nil
+storeDown = true
+local disk0 = disk.p_42
+local p4 = newPlayer()
+local W4 = newWorld("servidor-4", p4)
+W4.load("src/server/Main")
+W4.join()
+run(W4, 60)
+check("DataStore fora do ar: avisa e não entra", kicked ~= nil and W4.load("src/server/PlayerData").get(p4) == nil and disk.p_42 == disk0)
+isStudio = true
+kicked = nil
+local p5 = newPlayer()
+local W5 = newWorld("", p5)
+W5.load("src/server/Main")
+W5.join()
+run(W5, 60)
+check("no Studio sem DataStore: entra sem salvar", kicked == nil and W5.load("src/server/PlayerData").get(p5) ~= nil)
+
+-- 9. no Studio, sem os produtos criados, a Loja Premium entrega de graça para testar
+fakeTask.spawn(W5.load, "src/client/Main")
+run(W5, 5)
+W, palco = W5, p5.gui:FindFirstChild("Jogo"):FindFirstChild("Palco")
+local save5 = W5.load("src/server/PlayerData").get(p5)
+local gold5 = save5.wallet.gold
+tap("+", 1, true) -- o "+" do ouro
+shot(p5, "i1-loja-studio")
+tap("299", 1)
+shot(p5, "i2-confirmar")
+tap(T("store.buy"), 1)
+shot(p5, "i3-obrigado")
+check("compra de mentira no Studio entrega", save5.store.bought.rgold_4 == 1 and save5.wallet.gold >= gold5 + 320000, save5.wallet.gold)
+
+local silent = {}
+for name, clip in pairs(W.load("src/shared/Data/Sounds").sfx) do
+	if not played[string.format("%.4f", clip[1])] then
+		table.insert(silent, name)
+	end
+end
+print(`     sons que este roteiro não tocou: {table.concat(silent, ", ")}`)
+check("músicas trocam com o cenário", played["som:music_piazza_arena"] and played["som:music_beach_tralala"] and played["som:music_sky_bombardiro"])
+
+print(if #problems == 0 then "Tudo certo." else `{#problems} problema(s).`)
+process.exit(if #problems == 0 then 0 else 1)
