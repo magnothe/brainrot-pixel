@@ -40,6 +40,8 @@ local Balance: any = {
 		tankTauntChance = 0.2,
 		tankTauntDuration = 2,
 		gaugeRate = 0.014,
+		furyAfter = 60,
+		furyEvery = 10,
 	},
 	stun = { immunity = 2, bossDurationMult = 0.5, heroes = { espressona09 = { chance = 0.25, duration = 1.5 } } },
 	timing = {

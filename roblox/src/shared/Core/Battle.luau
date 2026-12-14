@@ -248,10 +248,16 @@ local function heal(b: Battle, target: Unit, amount: number)
 	emit(b, { type = "heal", uid = target.uid, amount = amount })
 end
 
+-- Fúria: luta comprida (um time curando o outro) tem o dano de todos crescendo, para sempre acabar.
+function Battle.furyMult(b: Battle): number
+	local c = b.cfg.combat
+	return 1 + math.max(0, b.time - c.furyAfter) / c.furyEvery
+end
+
 -- Aplica dano com escudo, energia e morte. Devolve o dano causado.
 function Battle.dealDamage(b: Battle, src: Unit, target: Unit, mult: number, kind: string?): number
 	local c = b.cfg.combat
-	local amount, crit = Stats.rollDamage(b.rng, src.atk, target.def, src.crit, mult, b.cfg)
+	local amount, crit = Stats.rollDamage(b.rng, src.atk, target.def, src.crit, mult * Battle.furyMult(b), b.cfg)
 	local rest = amount
 	if target.shield > 0 then
 		local absorbed = math.min(target.shield, rest)
@@ -407,6 +413,8 @@ end
 
 ---------------------------------------------------------------- simulação
 
+local REACH_Y = 24 -- diferença de altura que ainda conta como ao alcance
+
 local function updateUnit(b: Battle, u: Unit, dt: number)
 	if Battle.isStunned(b, u) then
 		return
@@ -436,7 +444,10 @@ local function updateUnit(b: Battle, u: Unit, dt: number)
 			return
 		end
 		local gap = tm.meleeGap * (if u.side == PLAYER then -1 else 1) * math.max(1, t.scale * 0.8)
-		if moveTowards(u, t.x + gap, t.y + 4, tm.moveSpeed * dt) then
+		-- já ao alcance: bate de onde está. Dois que correm um para o outro querem distâncias diferentes
+		-- (chefe é maior) e, recuando para o ponto exato, fugiam da tela sem nunca bater.
+		local inReach = math.abs(t.x - u.x) <= math.abs(gap) + 0.01 and math.abs(t.y + 4 - u.y) <= REACH_Y
+		if inReach or moveTowards(u, t.x + gap, t.y + 4, tm.moveSpeed * dt) then
 			u.state = if u.action == "ult" then "casting" else "attacking"
 			u.timer = 0
 			u.hitDone = false
