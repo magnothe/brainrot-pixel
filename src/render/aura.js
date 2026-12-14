@@ -7,6 +7,8 @@ const STYLE = {
   Mitico: { rainbow: true, motes: 5, glow: 'rainbow' },
 };
 
+const SKIN_MOTES = 9;
+
 const PX = 4;
 const snap = (v) => Math.round(v / PX) * PX;
 const frac = (v) => v - Math.floor(v);
@@ -26,12 +28,13 @@ export function auraGlow(rarity, time) {
 /**
  * @param {CanvasRenderingContext2D} ctx
  * @param {object} o
+ * @param {string[]} [o.colors] cores da skin (hex sem #); entram no lugar das faíscas da raridade
  * @param {string} o.rarity @param {number} o.x @param {number} o.y pé do personagem
  * @param {number} o.h altura do desenho na tela @param {number} [o.w] largura da aura
  * @param {number} o.time segundos @param {number} [o.alpha] @param {number} [o.seed]
  */
-export function drawAura(ctx, { rarity, x, y, h, w = h * 0.95, time, alpha = 1, seed = 0 }) {
-  const st = STYLE[rarity];
+export function drawAura(ctx, { rarity, colors = null, x, y, h, w = h * 0.95, time, alpha = 1, seed = 0 }) {
+  const st = colors ? { motes: SKIN_MOTES } : STYLE[rarity];
   if (!st || alpha <= 0) return;
   const base = ctx.globalAlpha;
   const t = time + seed * 1.7;
@@ -40,7 +43,7 @@ export function drawAura(ctx, { rarity, x, y, h, w = h * 0.95, time, alpha = 1, 
   for (let i = 0; i < st.motes; i++) {
     const r = hash(i + seed * 13 + 1);
     const p = frac(t * (0.16 + r * 0.12) + i / st.motes);
-    ctx.fillStyle = st.rainbow ? hue(r) : st.color;
+    ctx.fillStyle = colors ? `#${colors[i % colors.length]}` : st.rainbow ? hue(r) : st.color;
     ctx.globalAlpha = base * alpha * 0.7 * Math.sin(p * Math.PI);
     ctx.fillRect(snap(x + (hash(i * 7.7 + seed) - 0.5) * w), snap(y - p * h * 0.8), PX, PX);
   }

@@ -1,6 +1,8 @@
 // Save do jogador: schema versionado, migração e operações puras.
 // Nada aqui toca em localStorage: isso fica em src/storage/.
 import { createRng, deriveSeed } from './rng.js';
+import { wornSkin } from './skins.js';
+import { applyWeaponToSpec, weaponOf } from './weapons.js';
 
 export const SAVE_VERSION = 2;
 export const TEAM_SLOTS = 4;
@@ -134,7 +136,9 @@ export function activeTeamSpecs(save, roster) {
     if (!id) return;
     const owned = save.heroes[id];
     const hero = roster.find((h) => h.id === id);
-    if (owned && hero) out.push({ hero, level: owned.level, seals: owned.seals, variant: owned.variant ?? 'normal', slot });
+    if (!owned || !hero) return;
+    const spec = { hero, level: owned.level, seals: owned.seals, variant: owned.variant ?? 'normal', skin: wornSkin(owned), slot };
+    out.push(applyWeaponToSpec(spec, weaponOf(save, id)));
   });
   return out;
 }

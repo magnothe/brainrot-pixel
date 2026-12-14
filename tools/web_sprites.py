@@ -5,6 +5,7 @@ Os fundos (art/bg/*.jpg) saem no tamanho original em public/assets/bg/. Só eles
 Os PNGs de art/ nunca são alterados (são a fonte para o Roblox).
 Uso:  python tools/web_sprites.py [id ...]
 """
+import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -56,8 +57,20 @@ def build(ids=()):
     print(f'{len(files)} arquivos: {sum(a for a, _ in sizes) / 1e6:.1f} MB -> {sum(b for _, b in sizes) / 1e6:.1f} MB')
 
 
+def build_skins():
+    """As medidas das skins (art/skins/manifest.json) vão para a parte "skins" do manifest da web."""
+    src = ART / 'skins' / 'manifest.json'
+    if not src.exists():
+        return
+    path = OUT / 'manifest.json'
+    manifest = json.loads(path.read_text(encoding='utf8'))
+    manifest['skins'] = dict(sorted(json.loads(src.read_text(encoding='utf8')).items()))
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding='utf8')
+
+
 if __name__ == '__main__':
     if sys.argv[1:] != ['bg']:
         build(sys.argv[1:])
+        build_skins()
     if not sys.argv[1:] or sys.argv[1:] == ['bg']:
         build_bg()

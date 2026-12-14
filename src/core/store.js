@@ -3,10 +3,12 @@
 // o mesmo recibo nunca entrega duas vezes.
 import store from './data/store.json';
 import { addItems } from './save.js';
+import { SKINS, canBuySkin, giveSkin, ownedSkins } from './skins.js';
 import { addVariant } from './variants.js';
 import { funds, pay } from './wallet.js';
 
 export const STORE = store;
+const SKIN_OFFERS = SKINS.map((s) => ({ id: s.id, tab: 'skins', robux: s.robux, icon: 'star', once: true, skin: true }));
 const MAX_RECEIPTS = 200;
 
 export function ensureStore(save) {
@@ -22,12 +24,13 @@ export function ensureStore(save) {
 
 export function robuxOffers(save, tab) {
   const s = ensureStore(save);
-  return STORE.robux
+  return [...STORE.robux, ...SKIN_OFFERS]
     .filter((p) => !tab || p.tab === tab)
     .map((p) => {
       let owned = !!p.once && !!s.bought[p.id];
       if (p.pass) owned = !!s.passes[p.pass] || (p.pass === 'speed3' && maxSpeed(save) >= 3); // já vem no 5× e no Passe Brainrot
       if (p.hero) owned = !!save.heroes[p.hero.id]?.variants?.[p.hero.variant];
+      if (p.skin) owned = !!ownedSkins(save)[p.id]; // também dá para comprar com moeda do jogo
       return { ...p, owned, double: !!p.firstDouble && !s.bought[p.id] };
     });
 }
@@ -70,10 +73,12 @@ export function grantRobux(save, productId, receiptId, now = 0) {
   const p = robuxOffers(save).find((x) => x.id === productId);
   if (!p) return { ok: false, reason: 'missing' };
   if (p.owned) return { ok: false, reason: 'owned' };
+  if (p.skin && !canBuySkin(save, p.id)) return { ok: false, reason: 'noHero' };
   const mult = p.double ? 2 : 1;
   give(save, p.grant, mult);
   if (p.hero) giveHero(save, p.hero, now);
   if (p.pass) s.passes[p.pass] = true;
+  if (p.skin) giveSkin(save, p.id);
   if (p.card) s.card.daysLeft += p.card.days;
   s.bought[p.id] = (s.bought[p.id] ?? 0) + 1;
   s.receipts = [...s.receipts, receiptId].slice(-MAX_RECEIPTS);

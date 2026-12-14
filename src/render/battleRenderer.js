@@ -1,11 +1,12 @@
 // Desenha o estado da batalha (core/battle.js) num canvas 1280×720. Só lê o estado.
-import { loadSheet, mountArt } from './assets.js';
+import { loadSheet, lookDef, mountArt } from './assets.js';
 import { animDuration, resolveAnim } from './anim.js';
 import { drawCharacter, drawPlaceholder } from './sprites.js';
 import { auraGlow, drawAura, hasAura } from './aura.js';
 import { visual } from './visual.js';
 import { CORRUPT_TINT, drawCorruptEyes, glitchOffset } from './corruption.js';
 import { isStunned } from '../core/battle.js';
+import { skinDef } from '../core/skins.js';
 import balance from '../core/data/balance.json';
 import { t } from '../i18n/index.js';
 
@@ -108,7 +109,7 @@ export class BattleRenderer {
   loadHero(id) {
     if (this.sheets.has(id) || this.failed.has(id)) return Promise.resolve();
     if (!this.loading.has(id)) {
-      const def = this.data.manifest.characters[id];
+      const def = lookDef(this.data.manifest, id);
       const p = (def ? loadSheet(def) : Promise.reject(new Error('sem folha')))
         .then(async (img) => {
           await img.decode?.().catch(() => {}); // decodifica fora do quadro, para não engasgar
@@ -124,20 +125,20 @@ export class BattleRenderer {
 
   /** Espera as folhas de quem está nesta batalha. */
   async load(battle) {
-    await Promise.all(battle.units.map((u) => this.loadHero(u.heroId)));
+    await Promise.all(battle.units.map((u) => this.loadHero(u.look)));
   }
 
   /** Adianta os sprites da próxima onda. */
   preload(specs) {
-    for (const s of specs ?? []) this.loadHero(s.hero.id);
+    for (const s of specs ?? []) this.loadHero(s.skin ?? s.hero.id);
   }
 
   /** Todos da batalha já podem ser desenhados? Pede o que faltar. */
   isReady(battle) {
     let ok = true;
-    for (const { heroId } of battle.units) {
-      if (this.sheets.has(heroId) || this.failed.has(heroId)) continue;
-      this.loadHero(heroId);
+    for (const { look } of battle.units) {
+      if (this.sheets.has(look) || this.failed.has(look)) continue;
+      this.loadHero(look);
       ok = false;
     }
     return ok;
@@ -254,7 +255,7 @@ export class BattleRenderer {
 
   /** Ponto no corpo da unidade (0 = pés, 1 = topo da cabeça). */
   bodyPoint(u, k) {
-    const sh = this.sheets.get(u.heroId);
+    const sh = this.sheets.get(u.look);
     const h = (sh ? sh.contentH : 160) * this.unitScale(u);
     return [u.x, u.y - h * k];
   }
@@ -383,7 +384,7 @@ export class BattleRenderer {
   addFloater(u, text, color, size, lift = 0) {
     if (!visual.numbers) return;
     const s = this.unitScale(u);
-    const sh = this.sheets.get(u.heroId);
+    const sh = this.sheets.get(u.look);
     const top = (sh ? sh.contentH : 160) * s;
     this.floaters.push({
       x: u.x + (Math.random() - 0.5) * 30,
@@ -397,7 +398,7 @@ export class BattleRenderer {
   }
 
   unitScale(u) {
-    const sh = this.sheets.get(u.heroId);
+    const sh = this.sheets.get(u.look);
     // normaliza pela altura real do desenho: todos ficam com ~160 px, independente da célula
     const base = sh ? Math.min(1, Math.max(0.4, TARGET_H / sh.contentH)) : 1;
     const [y0, y1] = balance.arena.rowsY;
@@ -426,7 +427,7 @@ export class BattleRenderer {
         return 'ultimate';
       default: {
         if (v.anim === 'hurt' || v.anim === 'summon') {
-          const sh = this.sheets.get(u.heroId);
+          const sh = this.sheets.get(u.look);
           if (sh && this.clock - v.start < animDuration(resolveAnim(sh.def, v.anim))) return v.anim;
         }
         return 'idle';
@@ -469,7 +470,7 @@ export class BattleRenderer {
     const units = [...b.units].sort((a, c) => a.y - c.y);
     const drawList = [];
     for (const u of units) {
-      if (waiting && (u.side === 'enemy' || !this.sheets.has(u.heroId))) continue;
+      if (waiting && (u.side === 'enemy' || !this.sheets.has(u.look))) continue;
       const v = this.visFor(u);
       const want = waiting ? 'idle' : this.pickAnim(u, v, run);
       if (u.state !== v.lastState) v.lastState = u.state;
@@ -518,7 +519,7 @@ export class BattleRenderer {
 
   drawUnit(u, v, run) {
     const ctx = this.ctx;
-    const sh = this.sheets.get(u.heroId);
+    const sh = this.sheets.get(u.look);
     const s = this.unitScale(u);
     // só vira de costas quem está de fato andando de volta (atordoado fica de frente para a luta)
     const back = u.state === 'returning' && v.anim !== 'stun';
@@ -531,7 +532,7 @@ export class BattleRenderer {
       if (alpha <= 0) return;
     }
     if (!sh) {
-      if (!this.failed.has(u.heroId)) return; // ainda baixando
+      if (!this.failed.has(u.look)) return; // ainda baixando
       const hero = this.data.roster.find((h) => h.id === u.heroId);
       ctx.globalAlpha = alpha;
       drawPlaceholder(ctx, { x: u.x, y: u.y, height: 150 * u.scale, name: hero?.name ?? u.heroId, rarity: u.rarity });
@@ -542,8 +543,8 @@ export class BattleRenderer {
     const flash = this.realClock < v.flashUntil ? 1 : 0;
     const tint = u.corrupted ? CORRUPT_TINT : u.side === 'enemy' ? ENEMY_TINT : null;
     // aura do seu time conforme a raridade (inimigos ficam sem, para dar para ler quem é quem)
-    const aura = visual.effects && u.side === 'player' && u.alive && hasAura(u.rarity)
-      ? { rarity: u.rarity, x: u.x, y: u.y, h: sh.contentH * s, w: Math.max(sh.contentH * 0.95, sh.contentW * 1.12) * s, time: this.realClock, alpha, seed: u.slot ?? 0 }
+    const aura = visual.effects && u.side === 'player' && u.alive && (u.skin || hasAura(u.rarity))
+      ? { rarity: u.rarity, colors: skinDef(u.skin)?.aura, x: u.x, y: u.y, h: sh.contentH * s, w: Math.max(sh.contentH * 0.95, sh.contentW * 1.12) * s, time: this.realClock, alpha, seed: u.slot ?? 0 }
       : null;
     if (aura) drawAura(ctx, aura);
     if (visual.effects && u.corrupted && u.alive) {
@@ -560,7 +561,7 @@ export class BattleRenderer {
       ctx.shadowColor = glow;
       ctx.shadowBlur = 8;
     }
-    drawCharacter(ctx, { img: sh.img, def: sh.def, anim, t: tt, x: u.x, y: u.y, scale: s, flip, flash, tint, alpha, variant: u.variant, variantFx: visual.effects });
+    drawCharacter(ctx, { img: sh.img, def: sh.def, anim, t: tt, x: u.x, y: u.y, scale: s, flip, flash, tint, alpha, variant: u.skin ? null : u.variant, variantFx: visual.effects });
     if (u.corrupted && !flash) {
       drawCorruptEyes(ctx, {
         id: u.heroId, img: sh.img, def: sh.def, anim, animName: v.anim, t: tt, x: u.x, y: u.y,
@@ -575,7 +576,7 @@ export class BattleRenderer {
   drawUnitHud(u, v, b) {
     if (u.isBoss) return; // chefe usa a barra grande no topo
     const ctx = this.ctx;
-    const sh = this.sheets.get(u.heroId);
+    const sh = this.sheets.get(u.look);
     const s = this.unitScale(u);
     const top = Math.round(u.y - (sh ? sh.contentH : 160) * s - 18);
     const w = 70;

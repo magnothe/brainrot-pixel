@@ -1,4 +1,6 @@
 // Heróis: evolução (nível com pergaminhos + ouro), time (vagas), poder e listagem. Puro.
+import { applyWeapon, weaponOf } from './weapons.js';
+import { wornSkin } from './skins.js';
 import { funds, isInfinite, pay } from './wallet.js';
 import { CLASSES, RARITIES, rarityIndex } from './roster.js';
 import { heroStats, levelUpGoldCost, power } from './stats.js';
@@ -111,8 +113,9 @@ export function heroInfo(save, hero, balance) {
   const level = owned?.level ?? 1;
   const seals = owned?.seals ?? 0;
   const variant = owned?.variant ?? 'normal';
-  const stats = heroStats(hero, level, seals, balance, variant);
-  return { hero, owned, level, seals, variant, stats, power: power(stats, balance) };
+  const weapon = weaponOf(save, hero.id);
+  const stats = applyWeapon(heroStats(hero, level, seals, balance, variant), weapon);
+  return { hero, owned, level, seals, variant, weapon, skin: wornSkin(owned), stats, power: power(stats, balance) };
 }
 
 export function teamPowerOf(save, roster, teamIdx, balance) {
