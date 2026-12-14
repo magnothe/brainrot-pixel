@@ -1,5 +1,5 @@
 {
-  "game.title": "Brainrot Legends",
+  "game.title": "Brainrot Pixel",
   "rarity.Comum": "Comum",
   "rarity.Raro": "Raro",
   "rarity.Epico": "Épico",
@@ -122,7 +122,7 @@
   "settings.fullscreen": "Tela cheia",
   "settings.exitFullscreen": "Sair da tela cheia",
   "rotate.title": "Gire o celular",
-  "rotate.text": "Brainrot Legends é jogado na horizontal.",
+  "rotate.text": "Brainrot Pixel é jogado na horizontal.",
   "rotate.fullscreen": "Jogar em tela cheia",
   "settings.reset": "Apagar progresso",
   "settings.resetConfirm": "Tem certeza? Todo o progresso será apagado.",
@@ -524,5 +524,7 @@
   "store.speed2.desc": "Batalhas 2× mais rápidas, para sempre",
   "store.speed3": "Velocidade 3×",
   "store.speed3.desc": "Batalhas 3× mais rápidas, para sempre. Já inclui o 2×",
-  "battle.speedLocked": "Velocidade 2× e 3×: libere na Loja Premium"
+  "battle.speedLocked": "Velocidade 2× e 3×: libere na Loja Premium",
+  "luck.title": "Sorte",
+  "luck.oddsTitle": "Chances com Sorte ×{n}"
 }

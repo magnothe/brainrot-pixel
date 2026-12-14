@@ -1,4 +1,4 @@
-// Mapa-múndi da História: usa public/assets/bg/worldmap.png se existir; senão, desenha em código
+// Mapa-múndi da História: usa public/assets/bg/worldmap.webp se existir; senão, desenha em código
 // (320×180 ampliado ×4): mar, 5 ilhas (uma por bioma) e névoa por cima das bloqueadas.
 import { loadOptionalImage } from './assets.js';
 import { LOW_H, LOW_W, lowCanvas, rect } from './biomes.js';
@@ -127,7 +127,7 @@ function fogCanvas(seed) {
  * @returns {Promise<{draw(ctx, t:number, locked:boolean[]):void}>}
  */
 export async function createWorldMap(nodes) {
-  const art = await loadOptionalImage('bg/worldmap.png');
+  const art = await loadOptionalImage('bg/worldmap.webp');
   const base = lowCanvas();
   if (!art) {
     drawSea(base.ctx);

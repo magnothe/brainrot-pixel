@@ -7,6 +7,7 @@ import { t } from '../../i18n/index.js';
 import { Button, RarityStars } from '../kit.jsx';
 import { PixelIcon } from '../PixelIcon.jsx';
 import { SpriteView } from '../SpriteView.jsx';
+import { loadGameData, loadSheet } from '../../render/assets.js';
 import { sfx, sfxOpen } from '../../audio/audio.js';
 import { VariantTag } from '../VariantArt.jsx';
 
@@ -39,6 +40,11 @@ export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClo
   const singles = useMemo(() => featuredResults(results, count), [results, count]);
   const [phase, setPhase] = useState(auto ? 'summary' : 'drop'); // drop | shake | open | card | summary
   const [idx, setIdx] = useState(0);
+
+  // a caixa treme enquanto os sprites das cartas baixam
+  useEffect(() => {
+    loadGameData().then(({ manifest }) => singles.forEach((r) => manifest.characters[r.heroId] && loadSheet(manifest.characters[r.heroId]).catch(() => {})));
+  }, [singles]);
 
   // sons de cada fase
   useEffect(() => {

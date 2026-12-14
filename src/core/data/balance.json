@@ -124,6 +124,8 @@
   "gacha": {
     "rates": { "Comum": 55, "Raro": 30, "Epico": 11, "Lendario": 3.5, "Mitico": 0.5 },
     "costs": { "1": 100, "10": 950, "50": 4500 },
+    "_luckNota": "Sorte: mult multiplica as chances de Lendário e Mítico; cost multiplica o preço em gemas.",
+    "luck": [{ "mult": 1, "cost": 1 }, { "mult": 2, "cost": 2 }, { "mult": 5, "cost": 4.5 }, { "mult": 10, "cost": 8 }],
     "pityMythic": 150,
     "pityLegendary": 50,
     "tenPullMinRarity": "Epico",

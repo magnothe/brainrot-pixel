@@ -67,7 +67,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/tralalero.png"
+   "portrait": "portraits/tralalero.webp"
   },
   "bombardiro": {
    "name": "Bombardiro Crocodilo",
@@ -192,7 +192,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/tungtung.png"
+   "portrait": "portraits/tungtung.webp"
   },
   "ta04": {
    "name": "Ta Ta Ta Ta Sahur",
@@ -259,7 +259,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/ta04.png"
+   "portrait": "portraits/ta04.webp"
   },
   "lirili05": {
    "name": "Lirili Larila",
@@ -326,7 +326,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/lirili05.png"
+   "portrait": "portraits/lirili05.webp"
   },
   "brr06": {
    "name": "Brr Brr Patapim",
@@ -393,7 +393,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/brr06.png"
+   "portrait": "portraits/brr06.webp"
   },
   "ballerina07": {
    "name": "Ballerina Cappuccina",
@@ -460,7 +460,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/ballerina07.png"
+   "portrait": "portraits/ballerina07.webp"
   },
   "cappuccino08": {
    "name": "Cappuccino Assassino",
@@ -527,7 +527,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/cappuccino08.png"
+   "portrait": "portraits/cappuccino08.webp"
   },
   "espressona09": {
    "name": "Espressona Signora",
@@ -594,7 +594,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/espressona09.png"
+   "portrait": "portraits/espressona09.webp"
   },
   "chimpanzini10": {
    "name": "Chimpanzini Bananini",
@@ -661,7 +661,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/chimpanzini10.png"
+   "portrait": "portraits/chimpanzini10.webp"
   },
   "bananita11": {
    "name": "Bananita Dolphinita",
@@ -728,7 +728,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/bananita11.png"
+   "portrait": "portraits/bananita11.webp"
   },
   "a12": {
    "name": "Urso Peixe",
@@ -795,7 +795,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/a12.png"
+   "portrait": "portraits/a12.webp"
   },
   "trulimero13": {
    "name": "Trulimero Trulicina",
@@ -862,7 +862,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/trulimero13.png"
+   "portrait": "portraits/trulimero13.webp"
   },
   "boneca14": {
    "name": "Boneca Ambalabu",
@@ -929,7 +929,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/boneca14.png"
+   "portrait": "portraits/boneca14.webp"
   },
   "bombombini15": {
    "name": "Bombombini Gusini",
@@ -996,7 +996,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/bombombini15.png"
+   "portrait": "portraits/bombombini15.webp"
   },
   "frigo16": {
    "name": "Frigo Camelo",
@@ -1063,7 +1063,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/frigo16.png"
+   "portrait": "portraits/frigo16.webp"
   },
   "la17": {
    "name": "La Vaca Saturno Saturnita",
@@ -1130,7 +1130,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/la17.png"
+   "portrait": "portraits/la17.webp"
   },
   "glorbo18": {
    "name": "Glorbo Fruttodrillo",
@@ -1197,7 +1197,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/glorbo18.png"
+   "portrait": "portraits/glorbo18.webp"
   },
   "burbaloni19": {
    "name": "Burbaloni Luliloli",
@@ -1264,7 +1264,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/burbaloni19.png"
+   "portrait": "portraits/burbaloni19.webp"
   },
   "bobritto20": {
    "name": "Bobritto Bandito",
@@ -1331,7 +1331,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/bobritto20.png"
+   "portrait": "portraits/bobritto20.webp"
   },
   "svinino21": {
    "name": "Svinino Bombondino",
@@ -1398,7 +1398,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/svinino21.png"
+   "portrait": "portraits/svinino21.webp"
   },
   "orangutini22": {
    "name": "Orangutini Ananasini",
@@ -1465,7 +1465,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/orangutini22.png"
+   "portrait": "portraits/orangutini22.webp"
   },
   "rhino23": {
    "name": "Rhino Toasterino",
@@ -1532,7 +1532,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/rhino23.png"
+   "portrait": "portraits/rhino23.webp"
   },
   "brri24": {
    "name": "Brri Brri Bicus Dicus Bombicus",
@@ -1599,7 +1599,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/brri24.png"
+   "portrait": "portraits/brri24.webp"
   },
   "il25": {
    "name": "Il Cacto Hipopotamo",
@@ -1666,7 +1666,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/il25.png"
+   "portrait": "portraits/il25.webp"
   },
   "blueberrinni26": {
    "name": "Blueberrinni Octopussini",
@@ -1733,7 +1733,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/blueberrinni26.png"
+   "portrait": "portraits/blueberrinni26.webp"
   },
   "girafa27": {
    "name": "Girafa Celestre",
@@ -1800,7 +1800,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/girafa27.png"
+   "portrait": "portraits/girafa27.webp"
   },
   "pot28": {
    "name": "Pot Hotspot",
@@ -1867,7 +1867,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/pot28.png"
+   "portrait": "portraits/pot28.webp"
   },
   "cocofanto29": {
    "name": "Cocofanto Elefanto",
@@ -1934,7 +1934,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/cocofanto29.png"
+   "portrait": "portraits/cocofanto29.webp"
   },
   "tigrrullini30": {
    "name": "Tigrrullini Watermellini",
@@ -2001,7 +2001,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/tigrrullini30.png"
+   "portrait": "portraits/tigrrullini30.webp"
   },
   "graipussi31": {
    "name": "Graipussi Medussi",
@@ -2068,7 +2068,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/graipussi31.png"
+   "portrait": "portraits/graipussi31.webp"
   },
   "spioniro32": {
    "name": "Spioniro Golubiro",
@@ -2135,7 +2135,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/spioniro32.png"
+   "portrait": "portraits/spioniro32.webp"
   },
   "zibra33": {
    "name": "Zibra Zubra Zibralini",
@@ -2202,7 +2202,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/zibra33.png"
+   "portrait": "portraits/zibra33.webp"
   },
   "strawberrelli34": {
    "name": "Strawberrelli Flamingelli",
@@ -2269,7 +2269,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/strawberrelli34.png"
+   "portrait": "portraits/strawberrelli34.webp"
   },
   "penguino35": {
    "name": "Penguino Cocosino",
@@ -2336,7 +2336,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/penguino35.png"
+   "portrait": "portraits/penguino35.webp"
   },
   "chef36": {
    "name": "Chef Crabracadabra",
@@ -2403,7 +2403,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/chef36.png"
+   "portrait": "portraits/chef36.webp"
   },
   "tim37": {
    "name": "Tim Cheese",
@@ -2470,7 +2470,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/tim37.png"
+   "portrait": "portraits/tim37.webp"
   },
   "noobini38": {
    "name": "Noobini Pizzanini",
@@ -2537,7 +2537,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/noobini38.png"
+   "portrait": "portraits/noobini38.webp"
   },
   "lionel39": {
    "name": "Lionel Cactuseli",
@@ -2604,7 +2604,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/lionel39.png"
+   "portrait": "portraits/lionel39.webp"
   },
   "avocadini40": {
    "name": "Avocadini Guffo",
@@ -2671,7 +2671,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/avocadini40.png"
+   "portrait": "portraits/avocadini40.webp"
   },
   "pandaccini41": {
    "name": "Pandaccini Bananini",
@@ -2738,7 +2738,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/pandaccini41.png"
+   "portrait": "portraits/pandaccini41.webp"
   },
   "talpa42": {
    "name": "Talpa di Fero",
@@ -2805,7 +2805,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/talpa42.png"
+   "portrait": "portraits/talpa42.webp"
   },
   "torrtuginni43": {
    "name": "Torrtuginni Dragonfrutini",
@@ -2872,7 +2872,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/torrtuginni43.png"
+   "portrait": "portraits/torrtuginni43.webp"
   },
   "salamino45": {
    "name": "Salamino Penguino",
@@ -2939,7 +2939,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/salamino45.png"
+   "portrait": "portraits/salamino45.webp"
   },
   "statutino46": {
    "name": "Statutino Libertino",
@@ -3006,7 +3006,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/statutino46.png"
+   "portrait": "portraits/statutino46.webp"
   },
   "gorillo47": {
    "name": "Gorillo Watermelondrillo",
@@ -3073,7 +3073,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/gorillo47.png"
+   "portrait": "portraits/gorillo47.webp"
   },
   "pipi48": {
    "name": "Pipi Kiwi",
@@ -3140,7 +3140,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/pipi48.png"
+   "portrait": "portraits/pipi48.webp"
   },
   "los49": {
    "name": "Los Tralaleritos",
@@ -3207,7 +3207,7 @@
     }
    },
    "missing": [],
-   "portrait": "portraits/los49.png"
+   "portrait": "portraits/los49.webp"
   }
  }
 }

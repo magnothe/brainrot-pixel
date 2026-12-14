@@ -74,7 +74,9 @@ export class BattleRenderer {
     this.ctx = canvas.getContext('2d');
     this.data = data;
     this.bg = background;
-    this.sheets = new Map(); // id → {img, def, contentH}
+    this.sheets = new Map(); // id → {img, def, contentH, contentW}
+    this.loading = new Map(); // id → promessa da folha que está baixando
+    this.failed = new Set(); // sem folha: usa placeholder
     this.vis = new Map(); // uid → estado visual
     this.battle = null;
     this.clock = 0; // tempo de animação (acompanha a velocidade do jogo)
@@ -89,18 +91,34 @@ export class BattleRenderer {
     canvas.height = VIEW_H;
   }
 
-  async load() {
-    const { manifest } = this.data;
-    await Promise.all(
-      Object.entries(manifest.characters).map(async ([id, def]) => {
-        try {
-          const img = await loadSheet(def);
-          this.sheets.set(id, { img, def, contentH: measureContent(img, def), contentW: measureWidth(img, def) });
-        } catch {
-          /* sem folha: vai usar placeholder */
-        }
-      }),
-    );
+  /** Baixa só a folha deste herói (uma vez). */
+  loadHero(id) {
+    if (this.sheets.has(id) || this.failed.has(id)) return Promise.resolve();
+    if (!this.loading.has(id)) {
+      const def = this.data.manifest.characters[id];
+      const p = (def ? loadSheet(def) : Promise.reject(new Error('sem folha')))
+        .then((img) => this.sheets.set(id, { img, def, contentH: measureContent(img, def), contentW: measureWidth(img, def) }))
+        .catch(() => this.failed.add(id))
+        .finally(() => this.loading.delete(id));
+      this.loading.set(id, p);
+    }
+    return this.loading.get(id);
+  }
+
+  /** Espera as folhas de quem está nesta batalha. */
+  async load(battle) {
+    await Promise.all(battle.units.map((u) => this.loadHero(u.heroId)));
+  }
+
+  /** Todos da batalha já podem ser desenhados? Pede o que faltar. */
+  isReady(battle) {
+    let ok = true;
+    for (const { heroId } of battle.units) {
+      if (this.sheets.has(heroId) || this.failed.has(heroId)) continue;
+      this.loadHero(heroId);
+      ok = false;
+    }
+    return ok;
   }
 
   /** Eventos do core (dano, morte, ultimate…) viram efeitos visuais. */
@@ -469,6 +487,7 @@ export class BattleRenderer {
       if (alpha <= 0) return;
     }
     if (!sh) {
+      if (!this.failed.has(u.heroId)) return; // ainda baixando
       const hero = this.data.roster.find((h) => h.id === u.heroId);
       ctx.globalAlpha = alpha;
       drawPlaceholder(ctx, { x: u.x, y: u.y, height: 150 * u.scale, name: hero?.name ?? u.heroId, rarity: u.rarity });

@@ -190,7 +190,7 @@ export function BattleScreen({ account } = {}) {
       const renderer = new BattleRenderer(canvasRef.current, data, bg);
       renderer.quality.parallax = save.settings.quality !== 'low';
       rendererRef.current = renderer;
-      await renderer.load();
+      await renderer.load(run.battle);
       if (!alive) return;
 
       const onRunEvents = (events) => {
@@ -223,6 +223,7 @@ export function BattleScreen({ account } = {}) {
 
       const STEP = balance.timing.step;
       let acc = 0;
+      let waiting = 0;
       let last = performance.now();
       let hudTimer = 0;
       const frame = (now) => {
@@ -230,10 +231,13 @@ export function BattleScreen({ account } = {}) {
         raf = requestAnimationFrame(frame);
         const realDt = Math.min(0.1, (now - last) / 1000);
         last = now;
-        const simDt = ctl.current.paused ? 0 : realDt * ctl.current.speed;
+        const st = storyRef.current;
+        // inimigo novo: a onda espera o sprite dele baixar (no máximo 8 s)
+        waiting = renderer.isReady((st ? st.run : run).battle) ? 0 : waiting + realDt;
+        const hold = waiting > 0 && waiting < 8;
+        const simDt = ctl.current.paused || hold ? 0 : realDt * ctl.current.speed;
         acc += simDt;
         let guard = 0;
-        const st = storyRef.current;
         while (acc >= STEP && guard++ < 40) {
           if (st) {
             stepStoryRun(st.run, STEP);

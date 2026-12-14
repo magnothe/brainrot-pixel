@@ -35,6 +35,18 @@ export function rollRarity(rng, rates, minRarity = null) {
 }
 
 /**
+ * Chances com Sorte: Lendário e Mítico × luck; o que eles ganham sai de Comum e Raro (Épico não muda).
+ */
+export function luckyRates(rates, luck = 1) {
+  if (luck === 1) return rates;
+  const Lendario = rates.Lendario * luck;
+  const Mitico = rates.Mitico * luck;
+  const low = rates.Comum + rates.Raro;
+  const left = Math.max(0, 100 - rates.Epico - Lendario - Mitico);
+  return { ...rates, Comum: (rates.Comum / low) * left, Raro: (rates.Raro / low) * left, Lendario, Mitico };
+}
+
+/**
  * Banner em destaque: 2 Lendários/Míticos que trocam a cada N dias.
  * @returns {{heroes: object[], startsAt:number, endsAt:number}}
  */
@@ -118,15 +130,17 @@ function grantFallback(save, rarity, cfg) {
   return { items: { ...(fb.items ?? {}) }, coins: fb.brainCoins ?? 0 };
 }
 
-export function pullCost(count, balance) {
-  return balance.gacha.costs[String(count)];
+/** Preço em gemas. Com Sorte, o preço é multiplicado (balance.gacha.luck). */
+export function pullCost(count, balance, luck = 1) {
+  const opt = balance.gacha.luck.find((l) => l.mult === luck);
+  return opt ? Math.round(balance.gacha.costs[String(count)] * opt.cost) : Infinity;
 }
 
 /** Pode invocar? Retorna null se sim, ou o motivo. */
-export function canSummon(save, count, { free = false } = {}, balance) {
-  if (!PULL_COUNTS.includes(count)) return 'invalid';
-  if (free) return count === 1 && save.freeSummons > 0 ? null : 'noFree';
-  return funds(save, 'gems', balance) >= pullCost(count, balance) ? null : 'noGems';
+export function canSummon(save, count, { free = false, luck = 1 } = {}, balance) {
+  if (!PULL_COUNTS.includes(count) || !balance.gacha.luck.some((l) => l.mult === luck)) return 'invalid';
+  if (free) return count === 1 && luck === 1 && save.freeSummons > 0 ? null : 'noFree';
+  return funds(save, 'gems', balance) >= pullCost(count, balance, luck) ? null : 'noGems';
 }
 
 /**
@@ -134,10 +148,10 @@ export function canSummon(save, count, { free = false } = {}, balance) {
  * ×10 garante pelo menos 1 Épico (ou melhor); ×50 = 5 blocos de ×10, cada um com a garantia.
  * @returns {{ok:boolean, error?:string, cost:number, results:object[]}}
  */
-export function summon(save, { banner = 'standard', count = 1, free = false }, { roster, manifestIds, balance, now }) {
-  const cfg = balance.gacha;
-  const err = canSummon(save, count, { free }, balance);
+export function summon(save, { banner = 'standard', count = 1, free = false, luck = 1 }, { roster, manifestIds, balance, now }) {
+  const err = canSummon(save, count, { free, luck }, balance);
   if (err) return { ok: false, error: err, cost: 0, results: [] };
+  const cfg = { ...balance.gacha, rates: luckyRates(balance.gacha.rates, luck) };
 
   const g = ensureGachaState(save);
   const rng = g.rng;
@@ -145,7 +159,7 @@ export function summon(save, { banner = 'standard', count = 1, free = false }, {
   const featured = banner === 'featured' ? featuredBanner(pool, now, balance).heroes : [];
   const rarityHas = new Set(pool.map((h) => h.rarity));
   const hasHeroes = (r) => rarityHas.has(r);
-  const cost = free ? 0 : pullCost(count, balance);
+  const cost = free ? 0 : pullCost(count, balance, luck);
   if (free) save.freeSummons -= 1;
   else pay(save, 'gems', cost, balance);
 
@@ -176,19 +190,20 @@ export function bestRarity(results) {
 }
 
 /** A invocação automática para quando sai Lendário ou melhor (de herói) ou faltam gemas. */
-export function shouldStopAuto(save, lastResults, balance) {
+export function shouldStopAuto(save, lastResults, balance, luck = 1) {
   const stopIdx = rarityIndex(balance.gacha.autoStopAt);
   if (lastResults.some((r) => r.heroId && rarityIndex(r.rarity) >= stopIdx)) return 'gotRare';
-  if (funds(save, 'gems', balance) < pullCost(10, balance)) return 'noGems';
+  if (funds(save, 'gems', balance) < pullCost(10, balance, luck)) return 'noGems';
   return null;
 }
 
 /** Tabela de chances para "Ver chances": por raridade e por herói. */
-export function oddsTable(pool, balance, banner = 'standard', now = 0) {
+export function oddsTable(pool, balance, banner = 'standard', now = 0, luck = 1) {
   const cfg = balance.gacha;
+  const rates = luckyRates(cfg.rates, luck);
   const featured = banner === 'featured' ? featuredBanner(pool, now, balance).heroes : [];
   return RARITIES.map((rarity) => {
-    const rate = cfg.rates[rarity];
+    const rate = rates[rarity];
     const heroes = pool.filter((h) => h.rarity === rarity);
     const feat = featured.filter((h) => h.rarity === rarity);
     const per = heroes.map((h) => {

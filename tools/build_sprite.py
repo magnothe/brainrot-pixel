@@ -15,7 +15,7 @@ O JSON de configuração diz de qual imagem e de qual linha sai cada animação:
 
 Detecta sozinho as linhas e os quadros (pelos espaços vazios), iguala a escala das imagens pela altura
 "de pé", alinha os quadros pelo centro do corpo (para não tremer) e apoia os pés no chão da célula.
-Gera public/assets/sprites/<id>.png/.webp, public/assets/portraits/<id>.png e imprime a entrada do manifest.
+Gera art/sprites/<id>.png e art/portraits/<id>.png (originais), as versões .webp da web em public/assets e imprime a entrada do manifest.
 Requer: pip install pillow numpy
 """
 import json
@@ -25,8 +25,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import web_sprites
+
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'public' / 'assets'
+ART = ROOT / 'art'
 STAND = 300  # altura de pé no sheet final (px)
 PORTRAIT_H = 476
 ALPHA_MIN = 100
@@ -293,10 +296,9 @@ def main(cfg_path):
             sheet.alpha_composite(Image.fromarray(a), (x, y))
         anims[name] = {'row': ri, 'frames': len(frs), 'fps': fps, 'loop': loop}
 
-    (ASSETS / 'sprites').mkdir(parents=True, exist_ok=True)
-    (ASSETS / 'portraits').mkdir(parents=True, exist_ok=True)
-    sheet.save(ASSETS / 'sprites' / f'{sid}.png')
-    sheet.save(ASSETS / 'sprites' / f'{sid}.webp', lossless=True)
+    (ART / 'sprites').mkdir(parents=True, exist_ok=True)
+    (ART / 'portraits').mkdir(parents=True, exist_ok=True)
+    sheet.save(ART / 'sprites' / f'{sid}.png')
 
     pk, pr, pf = cfg.get('portrait') or [cfg['anims'][0][1], cfg['anims'][0][2], 0]
     if pk not in src:
@@ -308,7 +310,8 @@ def main(cfg_path):
         p = p[t:-t, t:-t]
     if cfg.get('portraitFlip'):  # close de referência virado para a esquerda
         p = p[:, ::-1]
-    Image.fromarray(scaled(p, PORTRAIT_H / p.shape[0])).save(ASSETS / 'portraits' / f'{sid}.png')
+    Image.fromarray(scaled(p, PORTRAIT_H / p.shape[0])).save(ART / 'portraits' / f'{sid}.png')
+    web_sprites.build([sid])
 
     # animações que faltam também entram no manifest (apontando para o idle) e ficam em "missing"
     missing = cfg.get('missing', [])
@@ -316,7 +319,7 @@ def main(cfg_path):
         anims.setdefault(m, dict(anims['idle']))
     entry = {
         'cellW': cell_w, 'cellH': cell_h, 'anims': anims, 'missing': missing,
-        'sheet': f'sprites/{sid}.webp', 'portrait': f'portraits/{sid}.png',
+        'sheet': f'sprites/{sid}.webp', 'portrait': f'portraits/{sid}.webp',
     }
     print('célula', cell_w, cell_h, 'sheet', sheet.size)
     print(json.dumps(entry))

@@ -23,7 +23,8 @@ export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrai
   const data = useGameData();
   const def = data?.manifest.characters[hero.id];
   const pending = !hasSprite(hero) || (data && !def);
-  const portrait = def?.portrait ? assetUrl(def.portrait) : null;
+  // Míticos aparecem em movimento; os outros, com o retrato parado
+  const portrait = def?.portrait && hero.rarity !== 'Mitico' ? assetUrl(def.portrait) : null;
   const ready = energy != null && energy >= 100 && !dead;
 
   const cls = [

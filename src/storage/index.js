@@ -4,6 +4,7 @@ import { createNewSave, migrateSave } from '../core/save.js';
 import { createCloudAdapter } from './cloudAdapter.js';
 import { createLocalAdapter } from './localAdapter.js';
 
+// chave com o nome antigo do jogo: trocar apagaria o progresso de quem já joga
 export const SAVE_KEY = 'brainrot-legends.save';
 const BACKUP_KEY = 'brainrot-legends.save.backup';
 

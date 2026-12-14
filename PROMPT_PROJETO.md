@@ -1,11 +1,11 @@
-# PROMPT — Brainrot Legends (versão web)
+# PROMPT — Brainrot Pixel (versão web)
 
 > Cole este arquivo inteiro no Claude Code, numa pasta nova, junto com a pasta `brainrot-legends-assets/` (sprites, retratos, `manifest.json` e `roster.json`).
-> "Brainrot Legends" é um nome provisório.
+> "Brainrot Pixel" é um nome provisório.
 
 ---
 
-Você vai criar do zero um jogo web chamado **Brainrot Legends**: um RPG idle/gacha de invocação com batalha automática e personagens pixel art de "Italian brainrot". O jogador invoca personagens, monta um time de 4 e vê o time lutar sozinho contra ondas de inimigos em dois modos: **História** (capítulos com mapas que mudam e enredo) e **Infinito** (farm automático num cenário fixo, com recompensas até offline). O gênero é comum (idle auto-battler gacha); a identidade visual, os nomes, os textos e o layout deste jogo têm que ser **próprios**, seguindo a direção de arte da seção 7. Não imite telas, logos nem textos de nenhum jogo existente.
+Você vai criar do zero um jogo web chamado **Brainrot Pixel**: um RPG idle/gacha de invocação com batalha automática e personagens pixel art de "Italian brainrot". O jogador invoca personagens, monta um time de 4 e vê o time lutar sozinho contra ondas de inimigos em dois modos: **História** (capítulos com mapas que mudam e enredo) e **Infinito** (farm automático num cenário fixo, com recompensas até offline). O gênero é comum (idle auto-battler gacha); a identidade visual, os nomes, os textos e o layout deste jogo têm que ser **próprios**, seguindo a direção de arte da seção 7. Não imite telas, logos nem textos de nenhum jogo existente.
 
 ## 0. Regras do projeto
 

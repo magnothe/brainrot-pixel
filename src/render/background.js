@@ -1,4 +1,4 @@
-// Fundos de arena. Usa as camadas em public/assets/bg/<id>/ (sky/back/ground.png) se existirem;
+// Fundos de arena. Usa public/assets/bg/<id>.webp se existir;
 // senão, gera um fundo procedural em baixa resolução (320×180) ampliado sem suavização.
 import { loadOptionalImage } from './assets.js';
 import { createRng, next, int } from '../core/rng.js';
@@ -236,20 +236,17 @@ function buildClouds(seed = 3) {
  * @returns {Promise<{draw(ctx:CanvasRenderingContext2D, t:number, opts?:{parallax?:boolean}):void}>}
  */
 export async function createBackground(id = 'piazza_arena') {
-  const [sky, back, ground] = await Promise.all(
-    ['sky', 'back', 'ground'].map((layer) => loadOptionalImage(`bg/${id}/${layer}.png`)),
-  );
-  const hasArt = sky || back || ground;
-  if (!hasArt && BIOMES[id]) return biomeBackground(BIOMES[id]());
-  const proc = hasArt ? null : buildPiazza();
-  const procSky = hasArt ? null : buildSky();
+  const art = await loadOptionalImage(`bg/${id}.webp`);
+  if (!art && BIOMES[id]) return biomeBackground(BIOMES[id]());
+  const proc = art ? null : buildPiazza();
+  const procSky = art ? null : buildSky();
   const clouds = buildClouds();
 
   return {
     draw(ctx, t, { parallax = true } = {}) {
       ctx.imageSmoothingEnabled = false;
-      if (hasArt) {
-        for (const img of [sky, back, ground]) if (img) ctx.drawImage(img, 0, 0, 1280, 720);
+      if (art) {
+        ctx.drawImage(art, 0, 0, 1280, 720);
         return;
       }
       ctx.drawImage(procSky, 0, 0, LOW_W * PX, LOW_H * PX);

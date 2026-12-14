@@ -42,15 +42,14 @@ export function loadImage(...paths) {
       Promise.reject(new Error('start')),
     );
     imageCache.set(key, p);
+    p.catch(() => imageCache.delete(key)); // falhou (rede): a próxima chamada tenta de novo
   }
   return imageCache.get(key);
 }
 
-/** Folha de sprites do personagem (webp, com fallback para png). */
+/** Folha de sprites do personagem. */
 export function loadSheet(def) {
-  const webp = def.sheet;
-  const png = webp.replace(/\.webp$/i, '.png');
-  return loadImage(webp, png);
+  return loadImage(def.sheet);
 }
 
 /** Imagem opcional: resolve null se não existir (para fundos procedurais). */

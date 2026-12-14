@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rollRarity, summon, featuredBanner, ensureGachaState, shouldStopAuto, oddsTable, canSummon } from './gacha.js';
+import { rollRarity, summon, featuredBanner, ensureGachaState, shouldStopAuto, oddsTable, canSummon, luckyRates, pullCost } from './gacha.js';
 import { createNewSave } from './save.js';
 import { createRng } from './rng.js';
 import { rarityIndex } from './roster.js';
@@ -162,5 +162,41 @@ describe('gacha', () => {
     const a = richSave(77);
     const b = richSave(77);
     expect(summon(a, { count: 50 }, ctxFull).results).toEqual(summon(b, { count: 50 }, ctxFull).results);
+  });
+
+  it('Sorte multiplica Lendário e Mítico, soma 100 e não mexe no Épico', () => {
+    const base = balance.gacha.rates;
+    expect(luckyRates(base, 1)).toEqual(base);
+    for (const { mult } of balance.gacha.luck) {
+      const r = luckyRates(base, mult);
+      expect(r.Mitico).toBeCloseTo(base.Mitico * mult);
+      expect(r.Lendario).toBeCloseTo(base.Lendario * mult);
+      expect(r.Epico).toBe(base.Epico);
+      expect(Object.values(r).reduce((a, b) => a + b, 0)).toBeCloseTo(100);
+      expect(Math.min(...Object.values(r))).toBeGreaterThan(0);
+      const listed = oddsTable(fullRoster, balance, 'standard', NOW, mult);
+      for (const o of listed) expect(o.rate).toBeCloseTo(r[o.rarity]);
+    }
+  });
+
+  it('Sorte cobra mais gemas e recusa valores que não existem', () => {
+    expect([1, 2, 5, 10].map((l) => pullCost(10, balance, l))).toEqual([950, 1900, 4275, 7600]);
+    const s = richSave(5);
+    const before = s.wallet.gems;
+    expect(summon(s, { count: 10, luck: 10 }, ctxFull).cost).toBe(7600);
+    expect(before - s.wallet.gems).toBe(7600);
+    expect(summon(s, { count: 1, luck: 1000 }, ctxFull).ok).toBe(false);
+    s.wallet.gems = 7599;
+    expect(canSummon(s, 10, { luck: 10 }, balance)).toBe('noGems');
+    s.freeSummons = 1;
+    expect(summon(s, { count: 1, free: true, luck: 10 }, ctxFull).ok).toBe(false);
+  });
+
+  it('Sorte ×10 rende a chance anunciada de Lendário+', () => {
+    const rng = createRng(99);
+    const rates = luckyRates(balance.gacha.rates, 10);
+    let hits = 0;
+    for (let i = 0; i < 50_000; i++) if (rarityIndex(rollRarity(rng, rates)) >= rarityIndex('Lendario')) hits++;
+    expect(hits / 50_000).toBeCloseTo(0.4, 1);
   });
 });
