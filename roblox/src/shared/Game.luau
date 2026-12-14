@@ -16,6 +16,7 @@ local function pickBalance(): any
 	return if RunService:IsStudio() then Balance else Util.merge(Balance, { infiniteWallet = {} })
 end
 
+Game.studio = RunService:IsStudio()
 Game.balance = pickBalance()
 Game.story = Story
 Game.roster = Util.filter(AllHeroes, function(h)

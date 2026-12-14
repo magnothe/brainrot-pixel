@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Actions = require("./Actions")
+local Payments = require("./Payments")
 local PlayerData = require("./PlayerData")
 local Session = require("./Session")
 
@@ -14,9 +15,12 @@ local action, feed = Net.create()
 PlayerData.init()
 Session.init(feed)
 Actions.init(action)
+Payments.init()
 
 local function onPlayer(player: Player)
-	PlayerData.load(player)
+	if PlayerData.load(player) then
+		Payments.join(player)
+	end
 end
 
 Players.PlayerAdded:Connect(onPlayer)

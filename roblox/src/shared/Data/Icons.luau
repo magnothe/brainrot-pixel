@@ -30,7 +30,10 @@ local Icons = {
 		star3 = 23,
 		star4 = 24,
 		star5 = 25,
+		scroll_m = 26,
+		scroll_l = 27,
 	} :: { [string]: number },
+	speakers = { nonna = 0, illag = 1, algoritmo = 2 } :: { [string]: number }, -- células de 260 px em ui_speakers
 }
 
 return Icons

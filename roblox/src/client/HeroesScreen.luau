@@ -17,6 +17,7 @@ local HeroCard = require("./HeroCard")
 local HeroModals = require("./HeroModals")
 local Images = require("./Images")
 local Kit = require("./Kit")
+local ScreenFrame = require("./ScreenFrame")
 local Sprite = require("./Sprite")
 local Stage = require("./Stage")
 local Theme = require("./Theme")
@@ -28,7 +29,7 @@ local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 local balance = Game.balance
 
 local LEFT_W, DETAIL_W = 862, 380
-local TOP = 86
+local TOP = ScreenFrame.TOP
 local SLOT_W, SLOT_H = 305, 90
 -- na tela como na arena: trás à esquerda, frente à direita
 local SLOT_AT = { [2] = { 0, 0 }, [0] = { 1, 0 }, [3] = { 0, 1 }, [1] = { 1, 1 } }
@@ -58,44 +59,24 @@ function HeroesScreen.open(ctx: any): any
 		self.selected = self.selected or (heroOf(id) and id) or nil
 	end
 
-	local screen = Kit.make("TextButton", { -- segura o toque para não passar para o jogo atrás
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Theme.back,
-		AutoButtonColor = false,
-		Text = "",
-		ZIndex = 400,
-		Parent = ctx.root,
+	local frame = ScreenFrame.new(ctx.root, {
+		title = t("menu.heroes"),
+		tabs = { { id = "team", text = t("heroes.tab.team") }, { id = "collection", text = t("heroes.tab.collection") } },
+		onTab = function(id)
+			if id ~= self.tab then
+				self.tab = id
+				self.placing = nil
+				self:buildLeft()
+				self:refresh()
+			end
+		end,
+		onClose = function()
+			self:close()
+		end,
 	})
-	self.screen = screen
-	Kit.make("ImageLabel", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Image = Images.get("ui_cloth"),
-		ScaleType = Enum.ScaleType.Tile,
-		TileSize = UDim2.fromOffset(64, 64),
-		Parent = screen,
-	})
-
-	-- topo
-	local head = Kit.panel(screen, 14, 12, 1188, 64)
-	local left = math.max(0, Stage.topbarRight() - 25) -- os botões do Roblox ficam neste canto
-	for i = 1, 3 do
-		Kit.frame(head, left + (i - 1) * 90, -8, 90, 58, Theme.flag[i])
-	end
-	Kit.text(head, string.upper(t("menu.heroes")), left, -8, 270, 58, { size = 24, color = Theme.white, outline = 2, bold = true })
-	local tabs = { { id = "team", text = t("heroes.tab.team") }, { id = "collection", text = t("heroes.tab.collection") } }
-	self.setTab = Kit.tabs(head, tabs, left + 290, 2, 160, 48, 17, function(id)
-		if id ~= self.tab then
-			self.tab = id
-			self.placing = nil
-			self:buildLeft()
-			self:refresh()
-		end
-	end)
-	self.owned = Kit.text(head, "", 800, 4, 360, 34, { size = 14, color = Theme.inkSoft, align = RIGHT })
-	Kit.button(screen, "X", 1212, 12, 54, 64, "danger", function()
-		self:close()
-	end)
+	local screen = frame.screen
+	self.screen, self.setTab = screen, frame.setTab
+	self.owned = Kit.text(frame.head, "", 800, 4, 360, 34, { size = 14, color = Theme.inkSoft, align = RIGHT })
 
 	self.leftRoot = Kit.frame(screen, 0, 0, 1280, 720)
 	self.detail = Kit.panel(screen, 886, TOP, DETAIL_W, 620)
@@ -113,6 +94,9 @@ function HeroesScreen.open(ctx: any): any
 end
 
 function HeroesScreen:close()
+	if self.evolve then
+		self.evolve.close()
+	end
 	for _, c in ipairs(self.connections) do
 		c:Disconnect()
 	end

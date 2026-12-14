@@ -11,6 +11,7 @@ local Wallet = require("./Wallet")
 local Daily = {}
 
 local DAY = 86400000
+local BRASILIA = 180 -- minutos: o dia vira à meia-noite de Brasília para todos
 
 -- Número do dia local (tzOffsetMin em minutos; 180 = horário de Brasília)
 function Daily.dayKey(now: number, tzOffsetMin: number?): number
@@ -20,6 +21,14 @@ end
 -- Milissegundos até o próximo dia
 function Daily.msToNextDay(now: number, tzOffsetMin: number?): number
 	return DAY - ((now - (tzOffsetMin or 0) * 60000) % DAY)
+end
+
+function Daily.today(now: number): number
+	return Daily.dayKey(now, BRASILIA)
+end
+
+function Daily.msToReset(now: number): number
+	return Daily.msToNextDay(now, BRASILIA)
 end
 
 ------------------------------------------------------------ Loja
@@ -33,6 +42,9 @@ end
 
 -- Herói do dia para a oferta de Selo: sorteado entre os seus que ainda não estão no +5. nil se todos estiverem.
 function Daily.featuredSealHero(save: any, roster: { any }, day: number, balance: any): any
+	if save.dailySeal then -- save visto pelo cliente: o servidor já mandou quem é
+		return Roster.findHero(roster, save.dailySeal)
+	end
 	local ids = {}
 	for id, owned in pairs(save.heroes) do
 		if owned.seals < balance.gacha.maxSeals and Roster.findHero(roster, id) then

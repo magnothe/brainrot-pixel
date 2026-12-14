@@ -23,6 +23,8 @@ Theme.wood = hex("9a6234")
 Theme.flag = { hex("2f8a3f"), hex("f7f2e6"), hex("c8372d") }
 Theme.gold = hex("ffd23a")
 Theme.white = hex("ffffff")
+Theme.corrupt = Color3.new(0.72, 0.6, 0.85) -- tinta dos inimigos corrompidos
+Theme.starOff = hex("5c5c5c")
 Theme.back = hex("2b1512")
 
 Theme.rarity = {

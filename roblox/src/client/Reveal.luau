@@ -12,6 +12,7 @@ local Text = require(Shared.Text)
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Sprite = require("./Sprite")
+local Sfx = require("./Sfx")
 local Theme = require("./Theme")
 local Variant = require("./Variant")
 
@@ -480,12 +481,36 @@ function Reveal:setPhase(phase: string)
 		self.skip = nil
 	end
 
+	if phase == "drop" then
+		Sfx.play("summonDrop")
+	elseif phase == "open" then
+		Sfx.open(self.best)
+	elseif phase == "summary" then
+		Sfx.play("claim")
+	elseif shown then
+		Sfx.play("star")
+		if shown.heroId and Variant.special(shown.variant) then
+			local layerNow = layer
+			task.delay(0.35, function()
+				if self.layer == layerNow and layerNow.Parent then
+					Sfx.play("star")
+				end
+			end)
+		end
+	end
 	if phase == "drop" or phase == "shake" or phase == "open" then
 		local box = pizzaBox(layer, self.best)
 		table.insert(self.ticks, function(k)
 			box(phase, k)
 		end)
 		if phase == "shake" then
+			local nextShake = 0
+			table.insert(self.ticks, function(k)
+				if k >= nextShake then
+					nextShake += 0.8
+					Sfx.play("summonShake")
+				end
+			end)
 			self:hint(t("summon.tapOpen"))
 		end
 	elseif shown then

@@ -9,6 +9,7 @@ local Roster = require(Shared.Core.Roster)
 local Util = require(Shared.Core.Util)
 local Wallet = require(Shared.Core.Wallet)
 local Text = require(Shared.Text)
+local Clock = require("./Clock")
 local HeroCard = require("./HeroCard")
 local Images = require("./Images")
 local Kit = require("./Kit")
@@ -26,11 +27,6 @@ local AUTO_WAIT = 0.7
 
 local Summon = {}
 Summon.__index = Summon
-
--- Hora do servidor: o relógio do aparelho pode estar errado e mostrar o destaque de outra semana
-local function now(): number
-	return workspace:GetServerTimeNow() * 1000
-end
 
 -- 3.5 → "3,5"
 local function pct(n: number): string
@@ -124,7 +120,7 @@ function Summon:buildBanner(parent: Frame, w: number, h: number)
 	Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = arch })
 	Kit.make("UIStroke", { Color = hex("3c140a"), Transparency = 0.55, Thickness = 14, Parent = arch })
 
-	local banner = if featured then Gacha.featuredBanner(self.pool, now(), Game.balance) else nil
+	local banner = if featured then Gacha.featuredBanner(self.pool, Clock.now(), Game.balance) else nil
 	local heroes = if banner then banner.heroes else { unpack(self.pool, 1, 4) }
 	local cell = left / math.max(1, #heroes)
 	for i, hero in ipairs(heroes) do
@@ -254,7 +250,7 @@ function Summon:buildList(parent: Frame, w: number, h: number)
 	local y = 30 + math.ceil(#heroes / cols) * 178 + 8
 	Kit.text(area, t("summon.listRates"), 0, y, 900, 26, { size = 18, align = LEFT, bold = true })
 	y += 34
-	local odds = Gacha.oddsTable(self.pool, Game.balance, "standard", now())
+	local odds = Gacha.oddsTable(self.pool, Game.balance, "standard", Clock.now())
 	for i = #odds, 1, -1 do
 		local o = odds[i]
 		Kit.rarityTag(area, 0, y, o.rarity, 96)
@@ -278,7 +274,7 @@ function Summon:openOdds()
 	Kit.text(body, t("summon.oddsRate"), 120, 0, 100, 22, { size = 14, align = LEFT, bold = true })
 	Kit.frame(body, 0, 24, 600, 3, Theme.ink)
 	local area, setHeight = Kit.scroll(body, 0, 30, 600, 440)
-	local odds = Gacha.oddsTable(self.pool, Game.balance, self.tab, now(), self.luck)
+	local odds = Gacha.oddsTable(self.pool, Game.balance, self.tab, Clock.now(), self.luck)
 	local y = 4
 	for i = #odds, 1, -1 do
 		local o = odds[i]
@@ -317,7 +313,7 @@ function Summon:needGems(missing: number)
 	Kit.button(body, t("need.later"), 45, 200, 180, 46, "neutral", close)
 	Kit.button(body, t("need.get"), 245, 200, 180, 46, "primary", function()
 		close()
-		self.ctx.shop()
+		self.ctx.shop("gems")
 	end)
 end
 
@@ -459,7 +455,7 @@ function Summon:tick(dt: number)
 	end
 	self.pityRainbow.Offset = Vector2.new((time / 1.6) % 1 - 0.5, 0)
 	if self.timer then
-		local left = self.endsAt - now()
+		local left = self.endsAt - Clock.now()
 		self.timer.Text = countdown(left)
 		if left <= 0 then
 			self:buildTab()

@@ -9,7 +9,10 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
+local Daily = require(Shared.Core.Daily)
 local Save = require(Shared.Core.Save)
+local Store = require(Shared.Core.Store)
+local Story = require(Shared.Core.Story)
 local Util = require(Shared.Core.Util)
 
 local STORE_NAME = "BrainrotPixel_v1"
@@ -24,7 +27,15 @@ local IS_STUDIO = RunService:IsStudio()
 
 local PlayerData = {}
 
-type Profile = { save: any, memoryOnly: boolean, saving: boolean, again: boolean, released: boolean }
+type Profile = {
+	save: any,
+	memoryOnly: boolean,
+	saving: boolean,
+	again: boolean,
+	saved: boolean, -- a última gravação deu certo?
+	released: boolean,
+	paidRandomBlocked: boolean,
+}
 local profiles: { [Player]: Profile } = {}
 local store: DataStore? = nil
 
@@ -129,22 +140,27 @@ local function write(player: Player, profile: Profile, release: boolean): boolea
 	return ok
 end
 
--- Grava agora, sem duas gravações ao mesmo tempo; um pedido no meio de outra gravação fica para logo depois dela
-function PlayerData.save(player: Player)
+-- Grava agora e devolve se deu certo. Nunca há duas gravações ao mesmo tempo: um pedido no meio de outra
+-- gravação espera e vai junto na seguinte.
+function PlayerData.save(player: Player): boolean
 	local p = profiles[player]
 	if not p or p.released then
-		return
+		return false
 	end
 	if p.saving then
 		p.again = true
-		return
+		while p.saving do
+			task.wait()
+		end
+		return p.saved
 	end
 	p.saving = true
 	repeat
 		p.again = false
-		write(player, p, false)
+		p.saved = write(player, p, false)
 	until not p.again or p.released
 	p.saving = false
+	return p.saved
 end
 
 function PlayerData.get(player: Player): any
@@ -186,7 +202,7 @@ function PlayerData.load(player: Player): any
 		save = result
 	end
 
-	local profile: Profile = { save = save, memoryOnly = memoryOnly, saving = false, again = false, released = false }
+	local profile: Profile = { save = save, memoryOnly = memoryOnly, saving = false, again = false, saved = false, released = false, paidRandomBlocked = true }
 	if not player.Parent then -- saiu enquanto carregava
 		if data ~= nil then
 			profile.save = data
@@ -219,12 +235,46 @@ function PlayerData.release(player: Player)
 	profiles[player] = nil
 end
 
+-- Em alguns países não se pode vender nada que vire sorteio pago (Payments.join confere)
+function PlayerData.paidRandomBlocked(player: Player): boolean
+	local p = profiles[player]
+	return p == nil or p.paidRandomBlocked
+end
+
+function PlayerData.setPaidRandomBlocked(player: Player, on: boolean)
+	local p = profiles[player]
+	if p then
+		p.paidRandomBlocked = on
+	end
+end
+
+-- Apaga o progresso. O que foi comprado em Robux continua: passes, cartão e heróis pagos.
+function PlayerData.reset(player: Player)
+	local save = PlayerData.get(player)
+	local store = save.store
+	local fresh = newSave(player)
+	table.clear(save)
+	for k, v in pairs(fresh) do
+		save[k] = v
+	end
+	save.store = store
+	Store.restoreHeroes(save, PlayerData.now())
+end
+
 -- O que o cliente pode ver. A semente e o estado do sorteio ficam de fora: com eles daria para prever a invocação.
-function PlayerData.public(save: any): any
+function PlayerData.public(player: Player): any
+	local save = PlayerData.get(player)
+	local today = Daily.today(PlayerData.now())
+	if Story.featureUnlocked(save, "missions", Game.story) then
+		Daily.ensureMissions(save, today, Game.balance)
+	end
+	local seal = Daily.featuredSealHero(save, Game.roster, today, Game.balance)
 	local gacha = table.clone(save.gacha)
 	gacha.rng = nil
 	local out = table.clone(save)
 	out.seed = nil
+	out.dailySeal = if seal then seal.id else "" -- o cliente não tem a semente para sortear
+	out.paidRandomBlocked = PlayerData.paidRandomBlocked(player)
 	out.gacha = gacha
 	if save.store then
 		out.store = table.clone(save.store)

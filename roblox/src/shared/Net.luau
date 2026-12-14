@@ -11,7 +11,11 @@ Net.FOLDER = "Remotes"
 export type ActionName =
 	"ready" | "pause" | "speed" | "auto" | "ult" | "collectIdle"
 	| "summon" | "levelUp" | "assignSlot" | "clearSlot" | "useTeam" | "variant" | "tutorial"
-export type FeedName = "state" | "wave" | "waveEnd" | "command" | "clock"
+	| "startStage" | "leaveStory" | "dialogSeen"
+	| "eat" | "buyOffer" | "claimFree" | "claimMission" | "claimAll"
+	| "claimCard" | "buyGems" | "buyRobux" | "visual"
+	| "volume" | "reset"
+export type FeedName = "state" | "wave" | "waveEnd" | "command" | "clock" | "bought"
 
 function Net.create(): (RemoteFunction, RemoteEvent)
 	local folder = Instance.new("Folder")

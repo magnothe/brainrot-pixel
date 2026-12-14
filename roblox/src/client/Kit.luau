@@ -2,11 +2,14 @@
 -- Peças de interface da web (painel, botão, texto com contorno, ícone, janela, avisos) em medidas do palco.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Icons = require(Shared.Data.Icons)
+local ItemsData = require(Shared.Data.Items)
 local Text = require(Shared.Text)
 local Images = require("./Images")
+local Sfx = require("./Sfx")
 local Stage = require("./Stage")
 local Theme = require("./Theme")
 
@@ -162,6 +165,16 @@ function Kit.setPizza(label: ImageLabel, energy: number)
 	label.ImageRectOffset = cellOffset(q) + Vector2.new(10, 10)
 end
 
+-- Fileira de 3 estrelas com n acesas (fases da História)
+function Kit.starRow(parent: Instance?, x: number, y: number, n: number, size: number)
+	for i = 1, 3 do
+		local star = Kit.icon(parent, "star", x + (i - 1) * (size + 1), y, size)
+		if i > n then
+			star.ImageColor3 = Theme.starOff
+		end
+	end
+end
+
 -- Estrelas da raridade (1 a 5), coloridas no Mítico. Devolve a largura.
 function Kit.stars(parent: Instance?, x: number, y: number, rarity: string, size: number): number
 	local n = table.find(Theme.rarityOrder, rarity) or 1
@@ -225,7 +238,10 @@ function Kit.click(target: GuiObject, onClick: () -> ()): TextButton
 	button.MouseLeave:Connect(function()
 		set(false)
 	end)
-	button.Activated:Connect(onClick)
+	button.Activated:Connect(function()
+		Sfx.play("click")
+		onClick()
+	end)
 	return button
 end
 
@@ -284,6 +300,47 @@ function Kit.tabs(parent: Instance?, items: { { id: string, text: string } }, x:
 	end
 end
 
+-- Controle deslizante de 0 a 1, de 5 em 5%. onChange(valor, soltou?)
+function Kit.slider(parent: Instance?, x: number, y: number, w: number, value: number, onChange: (number, boolean) -> ())
+	local area = Kit.frame(parent, x, y, w, 28, Theme.ink, 1)
+	area.Active = true
+	local track = Kit.frame(area, 0, 8, w, 12, Theme.ink)
+	local fill = Kit.frame(track, 2, 2, 0, 8, Theme.basil)
+	local knob = Kit.box(area, 0, 0, 18, 28, 3, Theme.gold)
+	local function draw()
+		fill.Size = UDim2.fromOffset((w - 4) * value, 8)
+		knob.Position = UDim2.fromOffset((w - 18) * value, 0)
+	end
+	draw()
+	local function at(input: InputObject)
+		local k = (input.Position.X - area.AbsolutePosition.X) / area.AbsoluteSize.X
+		value = math.clamp(math.floor(k * 20 + 0.5) / 20, 0, 1)
+		draw()
+	end
+	area.InputBegan:Connect(function(input)
+		local touch = input.UserInputType == Enum.UserInputType.Touch
+		if not touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+			return
+		end
+		at(input)
+		onChange(value, false)
+		local moved: RBXScriptConnection, ended: RBXScriptConnection
+		moved = UserInputService.InputChanged:Connect(function(m)
+			if m == input or (not touch and m.UserInputType == Enum.UserInputType.MouseMovement) then
+				at(m)
+				onChange(value, false)
+			end
+		end)
+		ended = UserInputService.InputEnded:Connect(function(e)
+			if e == input or (not touch and e.UserInputType == Enum.UserInputType.MouseButton1) then
+				moved:Disconnect()
+				ended:Disconnect()
+				onChange(value, true)
+			end
+		end)
+	end)
+end
+
 -- Área com rolagem. Devolve a área e a função que define a altura do conteúdo.
 function Kit.scroll(parent: Instance?, x: number, y: number, w: number, h: number): (ScrollingFrame, (number) -> ())
 	local area = Kit.make("ScrollingFrame", {
@@ -309,6 +366,88 @@ function Kit.panel(parent: Instance?, x: number, y: number, w: number, h: number
 	local cream = Kit.frame(outer, 3, 3, w - 6, h - 6, Theme.cream)
 	Kit.frame(cream, 0, h - 9, w - 6, 3, Theme.hex("78461e"), 0.82)
 	return Kit.frame(cream, 8, 8, w - 22, h - 22)
+end
+
+-- Faixa tricolor com título
+function Kit.band(parent: Instance?, title: string, x: number, y: number, w: number, h: number, size: number): Frame
+	local band = Kit.frame(parent, x, y, w, h)
+	for i = 1, 3 do
+		local x0 = w * (i - 1) // 3
+		Kit.frame(band, x0, 0, w * i // 3 - x0, h, Theme.flag[i])
+	end
+	Kit.text(band, string.upper(title), 4, 0, w - 8, h, { size = Kit.fit(title, size, w - 16), color = Theme.white, outline = 2, bold = true })
+	return band
+end
+
+-- Faixa escura com ícone e número (moedas no topo das telas). Devolve o texto.
+function Kit.chip(parent: Instance?, icon: string, x: number, y: number, w: number): TextLabel
+	local _, inner = Kit.box(parent, x, y, w, 36, 3, Theme.wood)
+	Kit.frame(inner, 2, 2, w - 10, 26, Theme.hex("1e0e08"))
+	Kit.icon(inner, icon, 5, 3, 24)
+	return Kit.text(inner, "", 33, 2, w - 42, 26, { size = 14, color = Theme.white, align = Enum.TextXAlignment.Left })
+end
+
+-- Etiquetas do que se ganha, quebrando linha na largura w. r = { gold, xp, gems, freeSummons, items }. Devolve a altura.
+function Kit.rewards(parent: Instance?, x: number, y: number, w: number, r: any): number
+	local px, py = 0, 0
+	local function add(icon: string?, text: string)
+		local cw = Kit.textWidth(text, 12) + (if icon then 36 else 14)
+		if px > 0 and px + cw > w then
+			px, py = 0, py + 30
+		end
+		local _, inner = Kit.box(parent, x + px, y + py, cw, 26, 2, Theme.hex("fff6e0"))
+		if icon then
+			Kit.icon(inner, icon, 3, 2, 18)
+		end
+		Kit.text(inner, text, if icon then 24 else 4, 0, cw - (if icon then 28 else 12), 22, { size = 12, align = Enum.TextXAlignment.Left })
+		px += cw + 5
+	end
+	if (r.gold or 0) > 0 then
+		add("coin", Text.number(r.gold))
+	end
+	if (r.xp or 0) > 0 then
+		add(nil, `XP {Text.number(r.xp)}`)
+	end
+	if (r.gems or 0) > 0 then
+		add("gem", Text.number(r.gems))
+	end
+	if (r.freeSummons or 0) > 0 then
+		add("pizza", `+{r.freeSummons}`)
+	end
+	for _, def in ipairs(ItemsData.items) do -- sempre na mesma ordem
+		local n = (r.items or {})[def.id]
+		if n then
+			add(Kit.itemIcon(def), `{Text.t(`itemShort.{def.id}`)}{if n > 1 then ` ×{n}` else ""}`)
+		end
+	end
+	return py + 26
+end
+
+-- Desenho do item: os pergaminhos maiores têm cores próprias
+function Kit.itemIcon(def: any): string
+	return if Icons.names[def.id] then def.id else def.icon
+end
+
+-- Balão do tutorial com a seta apontando para (tipX, tipY). right = de lado; senão, de cima.
+function Kit.arrow(parent: Instance?, text: string, w: number, tipX: number, tipY: number, right: boolean, x: number?): Frame
+	local group = Kit.frame(parent, 0, 0, 1280, 720)
+	group.ZIndex = 40
+	local shown = string.gsub(text, "→", ">")
+	local h = Kit.lines(shown, 13, w - 24) * 16 + 18
+	local bx = x or (if right then tipX - 26 - w else tipX - w / 2)
+	local by = if right then tipY - h / 2 else tipY - 25 - h
+	Kit.frame(group, bx, by + 4, w, h, Theme.ink, 0.6)
+	local _, inner = Kit.box(group, bx, by, w, h, 3, Theme.hex("fff6e0"))
+	Kit.text(inner, shown, 8, 0, w - 22, h - 6, { size = 13, wrap = true })
+	for i = 0, 10 do -- triângulo em degraus
+		local s = 3 * (11 - i)
+		if right then
+			Kit.frame(group, tipX - 22 + i * 2, tipY - s / 2, 2, s, Theme.gold)
+		else
+			Kit.frame(group, tipX - s / 2, tipY - 22 + i * 2, s, 2, Theme.gold)
+		end
+	end
+	return group
 end
 
 -- Campo de escolha: mostra a opção atual e abre a lista por cima de tudo (em `root`)
@@ -344,29 +483,30 @@ end
 
 ------------------------------------------------------------ janela
 
--- Janela com a faixa tricolor. Devolve o corpo (w × h) e a função de fechar.
-function Kit.modal(root: GuiObject, title: string, w: number, h: number, onClose: (() -> ())?): (Frame, () -> ())
-	local veil = Kit.make("TextButton", { -- TextButton para o toque não passar para o jogo atrás
+-- Cobre a tela inteira. É um TextButton para o toque não passar para o que está atrás.
+function Kit.veil(root: Instance, z: number, color: Color3, transparency: number): TextButton
+	return Kit.make("TextButton", {
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Theme.hex("180a06"),
-		BackgroundTransparency = 0.38,
+		BackgroundColor3 = color,
+		BackgroundTransparency = transparency,
 		AutoButtonColor = false,
 		Text = "",
-		ZIndex = 500,
+		ZIndex = z,
 		Parent = root,
 	})
+end
+
+-- Janela com a faixa tricolor. Devolve o corpo (w × h) e a função de fechar. fixed = sem o X.
+function Kit.modal(root: Instance, title: string, w: number, h: number, onClose: (() -> ())?, fixed: boolean?): (Frame, () -> ())
+	local veil = Kit.veil(root, 500, Theme.hex("180a06"), 0.38)
 	local band = 43
 	local frameW, frameH = w + 34, h + band + 34
 	local x, y = (1280 - frameW) // 2, (720 - frameH) // 2
 	Kit.frame(veil, x, y + 4, frameW, frameH, Theme.ink, 0.45)
 	local panel = Kit.frame(veil, x, y, frameW, frameH, Theme.terracotta)
 	local body = Kit.frame(panel, 3, 3, frameW - 6, frameH - 6, Theme.cream)
-	for i = 1, 3 do
-		local x0 = (frameW - 6) * (i - 1) // 3
-		Kit.frame(body, x0, 0, (frameW - 6) * i // 3 - x0, 40, Theme.flag[i])
-	end
+	Kit.band(body, title, 0, 0, frameW - 6, 40, 22)
 	Kit.frame(body, 0, 40, frameW - 6, 3, Theme.ink)
-	Kit.text(body, string.upper(title), 0, 0, frameW - 6, 40, { size = 22, color = Theme.white, outline = 2, bold = true })
 	local content = Kit.frame(body, 14, band + 14, w, h)
 
 	local function close()
@@ -375,7 +515,9 @@ function Kit.modal(root: GuiObject, title: string, w: number, h: number, onClose
 			onClose()
 		end
 	end
-	Kit.button(body, "X", frameW - 48, 5, 34, 31, "danger", close)
+	if not fixed then
+		Kit.button(body, "X", frameW - 48, 5, 34, 31, "danger", close)
+	end
 	return content, close
 end
 

@@ -78,6 +78,21 @@ local function giveHero(save: any, h: any, now: number)
 	Variants.addVariant(owned, h.variant)
 end
 
+-- Devolve os heróis comprados em Robux a um save recomeçado
+function Store.restoreHeroes(save: any, now: number)
+	local s = Store.ensureStore(save)
+	for _, p in ipairs(STORE.robux) do
+		if p.hero and (s.bought[p.id] or 0) > 0 then
+			giveHero(save, p.hero, now)
+		end
+	end
+end
+
+-- O pacote dá algo que pode ser gasto em invocação (gemas ou invocações grátis)?
+function Store.feedsSummon(p: any): boolean
+	return p.card ~= nil or (p.grant ~= nil and ((p.grant.gems or 0) > 0 or (p.grant.freeSummons or 0) > 0))
+end
+
 -- Maior velocidade de batalha liberada: 1× grátis, 2× e 3× com passe
 function Store.maxSpeed(save: any): number
 	local passes = Store.ensureStore(save).passes

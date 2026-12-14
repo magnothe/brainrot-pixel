@@ -6,13 +6,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
+local Daily = require(Shared.Core.Daily)
 local Gacha = require(Shared.Core.Gacha)
 local Heroes = require(Shared.Core.Heroes)
+local Items = require(Shared.Core.Items)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
 local Store = require(Shared.Core.Store)
 local Story = require(Shared.Core.Story)
 local Variants = require(Shared.Core.Variants)
+local Visual = require(Shared.Core.Visual)
+local Payments = require("./Payments")
 local PlayerData = require("./PlayerData")
 local Session = require("./Session")
 
@@ -197,6 +201,148 @@ function handlers.tutorial(player, value)
 		Session.sendState(player)
 	end
 	return { ok = ok }
+end
+
+-- { chapter, stage }: entra numa fase já liberada da História
+function handlers.startStage(player, value)
+	local v = fields(value)
+	local chapter, stage = int(v.chapter, 1, 1e6), int(v.stage, 1, Story.STAGES_PER_CHAPTER)
+	if not chapter or not stage or not Story.isStageUnlocked(PlayerData.get(player), chapter, stage) then
+		return { ok = false }
+	end
+	return { ok = Session.startStage(player, Story.chapterById(Game.story, chapter), stage) }
+end
+
+function handlers.leaveStory(player)
+	return { ok = Session.leaveStory(player) }
+end
+
+-- Diálogo já visto, para não aparecer de novo
+function handlers.dialogSeen(player, value)
+	if type(value) ~= "string" or not Game.story.dialogs[value] then
+		return { ok = false }
+	end
+	Story.markDialogSeen(PlayerData.get(player), value)
+	Session.sendState(player)
+	return { ok = true }
+end
+
+------------------------------------------------------------ bolsa, loja e missões
+
+local function unlocked(save: any, feature: string): boolean
+	return Story.featureUnlocked(save, feature, Game.story)
+end
+
+local function today(): number
+	return Daily.today(PlayerData.now())
+end
+
+-- Resposta de um "pegar": quantas gemas vieram (0 = não havia nada)
+local function claimed(player: Player, gems: number): any
+	if gems <= 0 then
+		return { ok = false }
+	end
+	Session.sendState(player)
+	return { ok = true, gems = gems }
+end
+
+function handlers.eat(player, value)
+	if type(value) ~= "string" or not Items.eatItem(PlayerData.get(player), value) then
+		return { ok = false }
+	end
+	Session.sendState(player)
+	return { ok = true }
+end
+
+function handlers.buyOffer(player, value)
+	local save = PlayerData.get(player)
+	if type(value) ~= "string" or not unlocked(save, "shop") then
+		return { ok = false, reason = "missing" }
+	end
+	local r = Daily.buyOffer(save, value, Game.roster, today(), Game.balance, PlayerData.now())
+	if r.ok then
+		changed(player)
+	end
+	return r
+end
+
+function handlers.claimFree(player)
+	local save = PlayerData.get(player)
+	return claimed(player, if unlocked(save, "shop") then Daily.claimFreeGems(save, today(), Game.balance) else 0)
+end
+
+function handlers.claimMission(player, value)
+	local save = PlayerData.get(player)
+	if type(value) ~= "string" or not unlocked(save, "missions") then
+		return { ok = false }
+	end
+	return claimed(player, Daily.claimMission(save, value, today(), Game.balance))
+end
+
+function handlers.claimAll(player)
+	local save = PlayerData.get(player)
+	local bonus = if unlocked(save, "missions") then Daily.claimAllBonus(save, today(), Game.balance) else nil
+	return claimed(player, if bonus then bonus.gems else 0)
+end
+
+function handlers.claimCard(player)
+	return claimed(player, Store.claimCard(PlayerData.get(player), today()))
+end
+
+function handlers.buyGems(player, value)
+	if type(value) ~= "string" then
+		return { ok = false }
+	end
+	local r = Store.buyWithGems(PlayerData.get(player), value, Game.balance, PlayerData.now())
+	if r.ok then
+		Session.sendState(player)
+	end
+	return r
+end
+
+function handlers.buyRobux(player, value)
+	return if type(value) == "string" then Payments.prompt(player, value) else { ok = false }
+end
+
+------------------------------------------------------------ configurações
+
+-- { numbers, effects, shake, motion, notices, smooth }: só liga e desliga
+function handlers.visual(player, value)
+	local v = fields(value)
+	local out = {}
+	for _, k in ipairs(Visual.VISUAL_KEYS) do
+		if type(v[k]) ~= "boolean" then
+			return { ok = false }
+		end
+		out[k] = v[k]
+	end
+	PlayerData.get(player).settings.visual = out
+	Session.sendState(player)
+	return { ok = true }
+end
+
+-- { volume, music }: de 0 a 1
+function handlers.volume(player, value)
+	local v = fields(value)
+	local all, music = v.volume, v.music
+	for _, n in ipairs({ all or false, music or false }) do
+		if type(n) ~= "number" or not (n >= 0 and n <= 1) then -- NaN também cai aqui
+			return { ok = false }
+		end
+	end
+	local settings = PlayerData.get(player).settings
+	settings.volume, settings.music = all, music
+	return { ok = true }
+end
+
+function handlers.reset(player, value)
+	if value ~= "apagar" then
+		return { ok = false }
+	end
+	PlayerData.reset(player)
+	Session.restart(player)
+	task.spawn(PlayerData.save, player)
+	return { ok = true }
 end
 
 function Actions.init(action: RemoteFunction)

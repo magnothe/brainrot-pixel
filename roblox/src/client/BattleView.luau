@@ -12,6 +12,7 @@ local Arena = require("./Arena")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Sprite = require("./Sprite")
+local Sfx = require("./Sfx")
 local Theme = require("./Theme")
 local Variant = require("./Variant")
 
@@ -21,7 +22,7 @@ local hex = Theme.hex
 local TARGET_H = 160 -- altura de cada personagem na arena
 local MAX_PARTICLES = 160
 local ENEMY_TINT = Color3.new(0.79, 0.77, 0.83)
-local CORRUPT_TINT = Color3.new(0.72, 0.6, 0.85)
+local CORRUPT_TINT = Theme.corrupt
 local HIT_TINT = Color3.new(1, 0.62, 0.55)
 local PROJECTILE: { [string]: { Color3 } } = {
 	Ranged = { hex("f08a2c"), hex("ffd36a") },
@@ -107,6 +108,17 @@ function BattleView:clearUnits()
 		v.bar:Destroy()
 	end
 	self.units = {}
+end
+
+-- Tira da tela tudo o que sobrou da luta anterior
+function BattleView:clear()
+	self:clearUnits()
+	for _, f in ipairs(self.floaters) do
+		f.label:Destroy()
+	end
+	self.floaters = {}
+	self.particles = {}
+	self.bannerFx = nil
 end
 
 function BattleView:unitScale(u: any): number
@@ -381,16 +393,15 @@ end
 ------------------------------------------------------------ eventos da luta → efeitos
 
 function BattleView:onEvent(ev: any, battle: any)
+	Sfx.event(ev, battle)
 	local kind = ev.type
 	if kind == "waveStart" then
-		self:clearUnits()
-		for _, f in ipairs(self.floaters) do
-			f.label:Destroy()
-		end
-		self.floaters = {}
-		self.particles = {}
+		self:clear()
+		local text = if ev.of
+			then (if ev.boss then "story.bossWave" else "story.waveOf")
+			else (if ev.boss then "battle.bossWave" else "battle.wave")
 		self:showBanner(
-			t(if ev.boss then "battle.bossWave" else "battle.wave", { n = ev.wave }),
+			t(text, { n = ev.wave, of = ev.of }),
 			if ev.boss then hex("ff6a4a") else Theme.white,
 			1.3
 		)
@@ -398,11 +409,18 @@ function BattleView:onEvent(ev: any, battle: any)
 			self.shake = 0.4
 		end
 		return
-	elseif kind == "waveWin" then
+	elseif kind == "waveWin" or kind == "storyWaveWin" then
 		self:coinShower(battle)
 		if ev.newRecord then
 			self:showBanner(t("battle.newRecord"), Theme.gold, 1.2)
 		end
+		return
+	elseif kind == "stageWin" then
+		self:coinShower(battle)
+		self:showBanner(t("story.victory"), Theme.gold, 1.6)
+		return
+	elseif kind == "stageLose" then
+		self:showBanner(t("story.defeat"), hex("f7b97a"), 1.6)
 		return
 	elseif kind == "waveLose" then
 		self:showBanner(t("battle.retreat"), hex("f7b97a"), 1.2)

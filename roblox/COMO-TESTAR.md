@@ -21,14 +21,16 @@ Quando abrir, entre com a sua conta do Roblox.
 
 O `.env` fica só no seu PC e não vai para o GitHub. Não mande a chave para ninguém, nem no chat.
 
-## 3. Enviar as imagens
+## 3. Enviar as imagens e os sons
 
     python tools/roblox/upload_art.py --max 1
     python tools/roblox/upload_art.py
 
 O primeiro envia uma imagem só, para conferir a chave. O segundo envia o resto. Pode parar e rodar de novo:
-ele continua de onde parou. São cerca de 590 imagens; as `gray_...`, usadas nas variantes, vão por último, e o jogo
-já abre sem elas. O Roblox analisa cada imagem, e algumas podem demorar a aparecer.
+ele continua de onde parou. São 7 sons e 592 imagens; as `gray_...`, usadas nas variantes, vão por último, e o jogo
+já abre sem elas. O Roblox analisa cada arquivo, e alguns podem demorar a aparecer.
+
+Conta sem identidade verificada envia só 10 áudios por mês, e cada reenvio conta. Não refaça os sons à toa.
 
 ## 4. Montar e abrir o jogo
 
@@ -38,12 +40,17 @@ Abra `roblox/build/BrainrotPixel.rbxlx` com dois cliques e aperte **F5** para jo
 Se algo der errado, abra **View → Output** e me mande o que estiver em vermelho.
 
 Um arquivo aberto assim ainda não salva o progresso, porque o salvamento do Roblox só funciona com o jogo
-publicado. O aviso "Sem acesso ao DataStore no Studio" é normal nesta etapa.
+publicado (veja [PUBLICAR.md](PUBLICAR.md)). O aviso "Sem acesso ao DataStore no Studio" é normal nesta etapa.
 
 ## 5. O que conferir
 
 - **Luta:** pausar, velocidade, automática e baú de quem ficou fora.
 - **Invocar** (caixa de pizza): destaque, padrão e lista; Sorte; Ver chances; ×1, ×10, ×50; Automática; Pular.
+- **Jogar > Modo História:** mapa, diálogo, fase, vitória, derrota, sair no meio e voltar ao Infinito.
+- **Bolsa, Loja e Missões:** a Loja e as Missões abrem ao avançar na História. Pegar as gemas do dia e os prêmios.
+- **Loja Premium** ("+" do ouro ou das gemas): no Studio a compra é de mentira e entrega na hora.
+- **Engrenagem:** volumes, opções visuais e Apagar progresso.
+- **Som:** música do cenário, golpes, botões e invocação; nenhum som cortado ou emendado em outro.
 - **Heróis:** arrastar um herói para uma vaga (no celular, segure o card um instante antes de arrastar), trocar de
   time, filtros, Evoluir, Detalhes, variantes e Coleção. O time novo entra na próxima onda.
 

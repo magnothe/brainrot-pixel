@@ -85,7 +85,9 @@ def draw(canvas, n, x0, y0, w0, h0, clip):
             layer = ImageChops.multiply(layer, gradient(size, grad, 1))
         if round_:
             layer.putalpha(ImageChops.multiply(layer.getchannel('A'), corner(size, round_)))
-        put(layer, box[:2])
+        if n['rot']:
+            layer = layer.rotate(-n['rot'], expand=True, resample=Image.BICUBIC)
+        put(layer, (round(x + w / 2 - layer.width / 2), round(y + h / 2 - layer.height / 2)))
     if n.get('image') and min(size) > 0 and n['imgT'] < 1:
         im = art(n['image'].removeprefix('img:'))
         if n.get('tile'):

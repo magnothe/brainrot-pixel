@@ -11,6 +11,7 @@ local Wallet = require(Shared.Core.Wallet)
 local Text = require(Shared.Text)
 local Kit = require("./Kit")
 local Sprite = require("./Sprite")
+local Sfx = require("./Sfx")
 local Theme = require("./Theme")
 local Variant = require("./Variant")
 
@@ -38,9 +39,9 @@ local statRow = HeroModals.statRow
 
 -- screen = a tela de Heróis. Devolve { refresh, tick }.
 function HeroModals.evolve(screen: any, hero: any, onClose: () -> ()): any
-	local body = Kit.modal(screen.ctx.root, t("heroes.evolveTitle"), 620, 376, onClose)
+	local body, close = Kit.modal(screen.ctx.root, t("heroes.evolveTitle"), 620, 376, onClose)
 	local zone = Kit.frame(body, 0, 0, 620, 376)
-	local modal: any = { tick = function(_: number) end }
+	local modal: any = { tick = function(_: number) end, close = close }
 	local lastKey: string? = nil
 	local warn: TextLabel? = nil
 
@@ -48,6 +49,7 @@ function HeroModals.evolve(screen: any, hero: any, onClose: () -> ()): any
 		return function()
 			local r = screen:ask("levelUp", { id = hero.id, times = times })
 			if r.ok then
+				Sfx.play("levelUp")
 				Kit.toast(t("heroes.leveled", { name = hero.name, n = r.level }), true)
 			elseif r.reason then
 				Kit.toast(t(`heroes.reason.{r.reason}`))
@@ -123,7 +125,9 @@ function HeroModals.evolve(screen: any, hero: any, onClose: () -> ()): any
 		if not q.ok then
 			local text = if q.reason == "noGold" then short else t(`heroes.reason.{q.reason}`)
 			warn = Kit.text(zone, text, x, 266, 250, 34, { size = 13, color = Theme.tomatoDark, align = LEFT, wrap = true })
-			Kit.button(zone, t("need.get"), x + w - 160, 266, 160, 34, "primary", screen.ctx.shop)
+			Kit.button(zone, t("need.get"), x + w - 160, 266, 160, 34, "primary", function()
+				screen.ctx.shop(if q.reason == "noGold" then "gold" else "boost")
+			end)
 		end
 		for i, b in ipairs({ { "+1", 1, "primary" }, { "+5", 5, "primary" }, { t("heroes.plusMax"), 1000, "neutral" } }) do
 			Kit.button(zone, b[1], x + (i - 1) * 144, 320, 136, 46, if q.ok then b[3] else "off", level(b[2]))

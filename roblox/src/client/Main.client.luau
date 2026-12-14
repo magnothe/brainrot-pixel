@@ -8,15 +8,21 @@ local Game = require(Shared.Game)
 local Net = require(Shared.Net)
 local Replay = require(Shared.Core.Replay)
 local Store = require(Shared.Core.Store)
+local Story = require(Shared.Core.Story)
 local Visual = require(Shared.Core.Visual)
 local Text = require(Shared.Text)
 local Arena = require("./Arena")
 local BattleView = require("./BattleView")
+local Economy = require("./Economy")
 local HeroesScreen = require("./HeroesScreen")
 local Hud = require("./Hud")
 local Images = require("./Images")
 local Kit = require("./Kit")
+local Settings = require("./Settings")
+local Sfx = require("./Sfx")
 local Stage = require("./Stage")
+local StoreScreen = require("./StoreScreen")
+local StoryFlow = require("./StoryFlow")
 local Summon = require("./Summon")
 local Theme = require("./Theme")
 
@@ -37,8 +43,10 @@ local action, feed = Net.wait()
 -- opções visuais: uma tabela só, lida por todos
 local visual = Visual.visualOf(nil)
 local view = BattleView.new(root, visual)
-Arena.set(view.arena, "piazza_arena")
-Images.load("ui", { "ui_icons", "ui_pizza", "ui_cloth", "ui_glow", "ui_rays", "ui_rays_mythic" })
+local INFINITE_SCENE = "piazza_arena"
+local scene = INFINITE_SCENE
+Arena.set(view.arena, scene)
+Images.load("ui", { "ui_icons", "ui_pizza", "ui_cloth", "ui_glow", "ui_rays", "ui_rays_mythic", "ui_speakers", "ui_fog" })
 
 type Wave = {
 	info: any,
@@ -66,10 +74,13 @@ local function ask(name: Net.ActionName, value: any): any
 	return if ok and type(result) == "table" then result else { ok = false }
 end
 
--- Uma tela por vez por cima da batalha (Invocação ou Heróis). done = passo do tutorial que ela conclui ao fechar.
+-- Uma tela por vez por cima da batalha. done = passo do tutorial que ela conclui ao fechar; arg = aba inicial.
 local open: any = nil
+local flow: any -- telas da História
+local openStore, openHeroes
+local covered = false -- um mapa da História cobre a tela inteira
 
-local function openScreen(module: any, done: string)
+local function openScreen(module: any, done: string?, arg: string?)
 	if open or not save then
 		return
 	end
@@ -80,17 +91,57 @@ local function openScreen(module: any, done: string)
 			return save
 		end,
 		ask = ask,
-		shop = function()
-			Kit.toast(t("menu.soonStage", { name = t("menu.shop") }))
-		end,
+		shop = openStore,
+		heroes = openHeroes,
 		onClose = function()
 			open = nil
-			hud.layer.Visible = true
-			ask("tutorial", done)
+			hud.layer.Visible = not covered
+			if done then
+				task.spawn(ask, "tutorial", done)
+			end
 		end,
-	})
-	hud.layer.Visible = module ~= HeroesScreen -- a tela de Heróis cobre tudo
+	}, arg)
+	hud.layer.Visible = not covered and (module == Summon or module == Settings) -- as outras cobrem tudo
 end
+
+local function closeOpen()
+	if open then
+		open:close()
+	end
+end
+
+function openStore(tab: string?)
+	closeOpen()
+	openScreen(StoreScreen, nil, tab)
+end
+
+function openHeroes()
+	closeOpen()
+	openScreen(HeroesScreen, "teamDone")
+end
+
+-- Tela que a História libera: abre, ou avisa em que capítulo ela libera
+local function openGated(feature: string, module: any)
+	if save and not Story.featureUnlocked(save, feature, Game.story) then
+		Kit.toast(t("story.lockedFeature", { name = t(`menu.{feature}`), n = Story.featureChapter(feature, Game.story) }))
+	else
+		openScreen(module)
+	end
+end
+
+flow = StoryFlow.new({
+	root = root,
+	visual = visual,
+	save = function()
+		return save
+	end,
+	ask = ask,
+	openTeam = openHeroes,
+	onCover = function(on: boolean)
+		covered = on
+		hud.layer.Visible = not on
+	end,
+})
 
 local function refreshControls()
 	hud:setControls(control.speed, control.paused, control.auto)
@@ -104,6 +155,7 @@ hud = Hud.new(root, visual, {
 		local max = if save then Store.maxSpeed(save) else 1
 		if max == 1 then
 			Kit.toast(t("battle.speedLocked"))
+			openStore("boost")
 		else
 			ask("speed", control.speed % max + 1)
 		end
@@ -123,8 +175,27 @@ hud = Hud.new(root, visual, {
 	summon = function()
 		openScreen(Summon, "summoned")
 	end,
-	heroes = function()
-		openScreen(HeroesScreen, "teamDone")
+	heroes = openHeroes,
+	bag = function()
+		openScreen(Economy.Bag)
+	end,
+	shop = function()
+		openGated("shop", Economy.Shop)
+	end,
+	missions = function()
+		openGated("missions", Economy.Missions)
+	end,
+	store = openStore,
+	settings = function()
+		openScreen(Settings)
+	end,
+	play = function()
+		flow:openPlay()
+	end,
+	leave = function()
+		if current and current.info.mode == "story" then
+			flow:confirmLeave(current.info.chapter)
+		end
 	end,
 } :: Hud.Callbacks)
 hud.layer.Visible = false
@@ -144,10 +215,18 @@ local function showFinish(w: Wave)
 	end
 	w.finish = nil
 	view:onEvent(f, w.replay.battle)
-	if f.type ~= "waveWin" then
+	if f.type == "stageWin" or f.type == "stageLose" then
+		flow:finished(f)
+		if f.reward and f.reward.levelUps > 0 then
+			Sfx.play("levelUp")
+			Kit.toast(t("hud.levelUp", { n = save.player.level }), true)
+		end
+		return
+	elseif f.type ~= "waveWin" then
 		return
 	end
 	if f.levelUps > 0 then
+		Sfx.play("levelUp")
 		note(t("hud.levelUp", { n = save.player.level }), true)
 	end
 	if f.boss then
@@ -168,10 +247,15 @@ function handlers.state(data)
 	for k, v in pairs(Visual.visualOf(save.settings)) do
 		visual[k] = v
 	end
+	Sfx.volumes(save.settings.volume or 0.8, save.settings.music or 0.6)
+	if first then
+		Sfx.music(scene)
+	end
 	hud:setState(save)
 	if open then
 		open:refresh()
 	end
+	flow:refresh()
 	if first then
 		control.auto = save.settings.autoUlt ~= false
 		refreshControls()
@@ -181,6 +265,11 @@ function handlers.state(data)
 	end
 end
 
+function handlers.bought(data)
+	Sfx.play("buy")
+	Kit.toast(t("store.thanks", { name = StoreScreen.offerName(data.id) }), true)
+end
+
 function handlers.wave(info)
 	for _, id in ipairs(info.nextHeroes) do
 		Images.loadHero(id)
@@ -188,11 +277,14 @@ function handlers.wave(info)
 	control.speed = info.speed
 	control.paused = info.paused
 	refreshControls()
+	local replay = Replay.new(info, Game.roster, Game.balance)
+	replay.commands = info.commands
+	Replay.advance(replay, info.tick, true) -- onda do Infinito retomada depois da História: segue do meio
 	upcoming = {
 		info = info,
-		replay = Replay.new(info, Game.roster, Game.balance),
-		tickF = 0,
-		clockTick = 0,
+		replay = replay,
+		tickF = info.tick,
+		clockTick = info.tick,
 		clockAt = os.clock(),
 		finish = nil,
 		waited = 0,
@@ -254,13 +346,19 @@ end
 
 local function startUpcoming()
 	local old = current
-	if old then
+	local w = upcoming :: Wave
+	if old and old.info.mode == w.info.mode then
 		showFinish(old)
 	end
-	local w = upcoming :: Wave
 	current = w
 	upcoming = nil
-	view:clearUnits() -- os números das unidades recomeçam a cada onda
+	view:clear() -- os números das unidades recomeçam a cada onda
+	local wanted = if w.info.mode == "story" then Story.chapterById(Game.story, w.info.chapter).bg else INFINITE_SCENE
+	if wanted ~= scene then
+		scene = wanted
+		Arena.set(view.arena, scene)
+		Sfx.music(scene)
+	end
 	hud:setWave(w.info)
 end
 
@@ -269,7 +367,7 @@ local function frame(dt: number)
 	if nextWave then
 		local old = current
 		-- deixa a tela terminar a comemoração; se ela ficou muito para trás, troca assim mesmo
-		if not old or Replay.isOver(old.replay) or os.clock() - nextWave.clockAt > 1 then
+		if not old or old.info.mode ~= nextWave.info.mode or Replay.isOver(old.replay) or os.clock() - nextWave.clockAt > 1 then
 			startUpcoming()
 		end
 	end
@@ -282,10 +380,12 @@ local function frame(dt: number)
 	local waiting = false
 	if not w.started then
 		w.waited += dt
-		waiting = not view:isReady(r.battle) and w.waited < MAX_WAIT
+		waiting = not (view:isReady(r.battle) and Images.isReady(`scene:{scene}`)) and w.waited < MAX_WAIT
 		if not waiting then
 			w.started = true
-			view:onEvent({ type = "waveStart", wave = w.info.wave, boss = w.info.boss }, r.battle)
+			if w.info.tick == 0 then
+				view:onEvent({ type = "waveStart", wave = w.info.wave, of = w.info.of, boss = w.info.boss }, r.battle)
+			end
 		end
 	end
 
@@ -314,11 +414,20 @@ local function frame(dt: number)
 	hud:update(r.battle, view.real)
 end
 
+local skipped = 0
 RunService.RenderStepped:Connect(function(dt)
+	if not visual.smooth then -- economia: uns 30 quadros por segundo
+		skipped += dt
+		if skipped < 0.03 then
+			return
+		end
+		dt, skipped = skipped, 0
+	end
 	frame(math.min(dt, 0.1))
 	if open then
 		open:tick(math.min(dt, 0.1))
 	end
+	flow:tick(math.min(dt, 0.1))
 end)
 
 ask("ready", nil)

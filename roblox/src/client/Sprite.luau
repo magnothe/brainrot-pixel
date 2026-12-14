@@ -63,7 +63,7 @@ function Sprite.draw(label: ImageLabel, heroId: string, anim: any, t: number, x:
 	label.ImageTransparency = 1 - alpha * a
 end
 
-export type ViewOptions = { anim: string?, next: string?, variant: string?, loopAfter: number?, pad: number? }
+export type ViewOptions = { anim: string?, next: string?, variant: string?, loopAfter: number?, pad: number?, flip: boolean?, tint: Color3? }
 
 -- Herói tocando uma animação dentro de uma caixa w × h, sem passar das bordas. next = animação que entra quando
 -- a primeira acaba; loopAfter = repete depois de X segundos. Devolve a função que anda o tempo (a partir de 0).
@@ -74,6 +74,9 @@ function Sprite.view(parent: Instance, heroId: string, w: number, h: number, o: 
 	end
 	local opt: ViewOptions = o or {}
 	local label = Sprite.new(parent, heroId, opt.variant)
+	if opt.tint then
+		label.ImageColor3 = opt.tint
+	end
 	local anim = Anim.resolve(def, opt.anim or "idle")
 	local after = if opt.next then Anim.resolve(def, opt.next) else nil
 	local halfW, top = 1, 1
@@ -104,7 +107,7 @@ function Sprite.view(parent: Instance, heroId: string, w: number, h: number, o: 
 				tt = math.min(dur, t % (dur + opt.loopAfter))
 			end
 		end
-		Sprite.draw(label, heroId, a, tt, w / 2, h - pad, scale, false, 1)
+		Sprite.draw(label, heroId, a, tt, w / 2, h - pad, scale, opt.flip == true, 1)
 		if sparkle then
 			sparkle(t)
 		end

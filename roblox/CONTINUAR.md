@@ -12,14 +12,15 @@ Precisa de Git, Node 20 ou mais novo, Python 3.12 ou mais novo e Roblox Studio. 
     python tools/roblox/slice_art.py
     python tools/roblox/extra_art.py
     node tools/roblox/icons.mjs
+    python tools/roblox/audio.py
 
 Se o projeto já estiver no PC, troque as duas primeiras linhas por `git fetch` e `git checkout roblox`.
 
-Os três últimos comandos recriam as imagens (cerca de 300 MB), que não vão para o GitHub.
-Depois siga o [COMO-TESTAR.md](COMO-TESTAR.md) a partir do passo 2 (chave, envio das imagens, montar e F5).
+Os quatro últimos comandos recriam as imagens e os sons (cerca de 300 MB), que não vão para o GitHub.
+Depois siga o [COMO-TESTAR.md](COMO-TESTAR.md) a partir do passo 2 (chave, envio, montar e F5).
 
-Depois do envio, guarde no GitHub `roblox/assets/image-ids.json` e `roblox/src/shared/Data/ImageIds.luau`: eles
-dizem quais imagens já estão no Roblox e evitam enviar tudo de novo. O `roblox/.env` (a chave) nunca vai.
+Depois do envio, guarde no GitHub a pasta `roblox/assets` e, em `roblox/src/shared/Data`, `ImageIds.luau` e
+`AudioIds.luau`: eles dizem o que já está no Roblox e evitam enviar tudo de novo. O `roblox/.env` (a chave) nunca vai.
 
 ## Onde paramos
 
@@ -27,9 +28,11 @@ dizem quais imagens já estão no Roblox e evitam enviar tudo de novo. O `roblox
 |---|---|---|
 | R1 | Modo infinito, HUD, save, baú do descanso | Código pronto, falta testar no Studio |
 | R2 | Invocação, revelação, tela de Heróis, variantes | Código pronto, falta testar no Studio |
-| R3 | História: mapa, fases, diálogos, seta de Jogar | A fazer |
-| R4 | Loja e Robux, missões, Bolsa, configurações | A fazer |
-| R5 | Som, segunda fonte, publicação | A fazer |
+| R3 | História: mapa, fases, diálogos, seta de Jogar | Código pronto, falta testar no Studio |
+| R4 | Loja e Robux, missões, Bolsa, configurações | Código pronto, falta testar no Studio e criar os produtos |
+| R5 | Som | Código pronto, falta enviar e ouvir no Studio |
+| R5 | Segunda fonte | No Studio, procurar "Pixelify Sans" no seletor de fontes; se existir, trocar em `client/Theme.luau` |
+| R5 | Publicação | Passo a passo em [PUBLICAR.md](PUBLICAR.md) |
 
 ## Decisões
 
@@ -38,7 +41,10 @@ dizem quais imagens já estão no Roblox e evitam enviar tudo de novo. O `roblox
 - O servidor decide tudo (luta, sorteio, preço, save). O cliente recebe a semente da onda e repete a mesma luta.
 - Pedidos do jogador ficam em `src/server/Actions.luau`, sempre conferidos. Regras em `src/shared/Core`, iguais às de
   `src/core` da web. Os arquivos gerados em `src/shared/Data` dizem no topo qual comando os refaz.
-- Itens aleatórios pagos: antes de vender gemas por Robux (R4), conferir a PolicyService e manter as chances visíveis.
+- Itens aleatórios pagos: onde a lei proíbe, `server/Payments.luau` (PolicyService) não vende gemas nem invocações.
+- Compra em Robux só é confirmada depois de gravada no save; o mesmo recibo nunca entrega duas vezes.
+- Sons: os mesmos da web, gerados por `tools/roblox/audio.py`. Todos os efeitos ficam num arquivo só por causa do
+  limite de envios de áudio.
 
 ## Testes sem o Studio (opcional)
 
