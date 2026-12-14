@@ -7,9 +7,10 @@ import { t } from '../../i18n/index.js';
 import { Button, RarityStars } from '../kit.jsx';
 import { PixelIcon } from '../PixelIcon.jsx';
 import { SpriteView } from '../SpriteView.jsx';
-import { loadGameData, loadSheet } from '../../render/assets.js';
+import { assetUrl, loadGameData, loadSheet } from '../../render/assets.js';
 import { sfx, sfxOpen } from '../../audio/audio.js';
-import { VariantTag } from '../VariantArt.jsx';
+import { VariantImg, VariantTag } from '../VariantArt.jsx';
+import { useGameData } from '../useGameData.js';
 
 const GEM = { Lendario: { a: '#d98a12', A: '#ffd84a' }, Mitico: { a: '#b32a9a', A: '#ff8af0' } };
 const ITEM_ICON = { scroll_s: 'scroll', scroll_m: 'scroll', scroll_l: 'scroll' };
@@ -41,10 +42,11 @@ export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClo
   const [phase, setPhase] = useState(auto ? 'summary' : 'drop'); // drop | shake | open | card | summary
   const [idx, setIdx] = useState(0);
 
-  // a caixa treme enquanto os sprites das cartas baixam
+  // adianta só a carta atual e a próxima: as folhas são grandes e todas juntas travam o jogo
   useEffect(() => {
-    loadGameData().then(({ manifest }) => singles.forEach((r) => manifest.characters[r.heroId] && loadSheet(manifest.characters[r.heroId]).catch(() => {})));
-  }, [singles]);
+    if (phase === 'summary') return;
+    loadGameData().then(({ manifest }) => singles.slice(idx, idx + 2).forEach((r) => manifest.characters[r.heroId] && loadSheet(manifest.characters[r.heroId]).catch(() => {})));
+  }, [singles, idx, phase]);
 
   // sons de cada fase
   useEffect(() => {
@@ -88,6 +90,9 @@ export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClo
   const heroOf = (r) => (r.heroId ? roster.find((h) => h.id === r.heroId) : null);
   const shown = phase === 'done' ? results[0] : phase === 'card' ? singles[idx] : null;
   const finished = phase === 'summary' || phase === 'done';
+  const dense = results.length > 10;
+  // muitos resultados: os melhores primeiro
+  const listed = useMemo(() => (dense ? [...results].sort((a, b) => rarityIndex(b.rarity) - rarityIndex(a.rarity)) : results), [results, dense]);
 
   return (
     <div className={`bl-reveal bl-rarity--${shown?.rarity ?? best}`} onClick={advance}>
@@ -142,9 +147,9 @@ export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClo
           <div className="bl-reveal__summary-title bl-outline">
             {auto ? (autoRunning ? t('summon.autoRunning', { n: reveal.rounds ?? 0 }) : t('summon.summary')) : t('summon.summary')}
           </div>
-          <div className={`bl-reveal__grid ${results.length > 10 ? 'is-dense' : ''}`}>
-            {results.map((r, i) => (
-              <MiniCard key={i} result={r} hero={heroOf(r)} delay={auto ? 0 : Math.min(i, 20) * 45} />
+          <div className={`bl-reveal__grid ${dense ? 'is-dense' : ''}`}>
+            {listed.map((r, i) => (
+              <MiniCard key={i} result={r} hero={heroOf(r)} still={dense} delay={dense ? 0 : i * 45} />
             ))}
           </div>
         </div>
@@ -270,17 +275,32 @@ function BigCard({ result, hero }) {
   );
 }
 
-function MiniCard({ result, hero, delay }) {
+/** Retrato parado (leve): usado quando há muitas cartas na tela. */
+function StillArt({ id, variant }) {
+  const data = useGameData();
+  if (!data) return null;
+  const portrait = data.manifest.characters[id]?.portrait;
+  if (!portrait) return <SpriteView id={id} anim="idle" still width="100%" height="100%" variant={variant} />;
+  if (variant) return <VariantImg src={assetUrl(portrait)} variant={variant} />;
+  return <img src={assetUrl(portrait)} alt="" draggable={false} />;
+}
+
+function MiniCard({ result, hero, delay, still }) {
+  const variant = result.variant !== 'normal' ? result.variant : null;
   return (
     <div className={`bl-minicard bl-rarity--${result.rarity}`} style={{ animationDelay: `${delay}ms` }}>
       <div className="bl-minicard__art">
         {hero ? (
-          <SpriteView id={hero.id} anim="idle" width="100%" height="100%" variant={result.variant !== 'normal' ? result.variant : null} />
+          still ? (
+            <StillArt id={hero.id} variant={variant} />
+          ) : (
+            <SpriteView id={hero.id} anim="idle" width="100%" height="100%" variant={variant} />
+          )
         ) : (
           <PixelIcon name={result.fallback?.coins ? 'brainCoin' : 'scroll'} size={40} />
         )}
       </div>
-      <div className="bl-minicard__name">{hero ? hero.name : shortFallback(result.fallback)}</div>
+      <div className={`bl-minicard__name ${hero?.name.length > 20 ? 'is-long' : ''}`}>{hero ? hero.name : shortFallback(result.fallback)}</div>
       <RarityStars rarity={result.rarity} size={9} />
       {hero && <VariantTag variant={result.variant} className="bl-minicard__vtag" />}
       {hero && result.isNew && <span className="bl-minicard__tag is-new">{t('summon.new')}</span>}

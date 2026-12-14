@@ -1,5 +1,6 @@
 // Card de herói com moldura por raridade, estrelas, HP e energia em pizza.
 import { assetUrl } from '../render/assets.js';
+import { visual } from '../render/visual.js';
 import { hasSprite } from '../core/roster.js';
 import { t } from '../i18n/index.js';
 import { Bar, PizzaEnergy, RarityStars } from './kit.jsx';
@@ -23,8 +24,8 @@ export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrai
   const data = useGameData();
   const def = data?.manifest.characters[hero.id];
   const pending = !hasSprite(hero) || (data && !def);
-  // Míticos aparecem em movimento; os outros, com o retrato parado
-  const portrait = def?.portrait && hero.rarity !== 'Mitico' ? assetUrl(def.portrait) : null;
+  // Míticos aparecem em movimento (se o jogador não desligou); os outros, com o retrato parado
+  const portrait = def?.portrait && !(hero.rarity === 'Mitico' && visual.motion) ? assetUrl(def.portrait) : null;
   const ready = energy != null && energy >= 100 && !dead;
 
   const cls = [
@@ -62,7 +63,7 @@ export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrai
                   <img src={portrait} alt="" draggable={false} />
                 )
               ) : (
-                <SpriteView id={hero.id} anim="idle" width="100%" height="100%" variant={showVariant ? variant : null} />
+                <SpriteView id={hero.id} anim="idle" still={!visual.motion} width="100%" height="100%" variant={showVariant ? variant : null} />
               ))}
             {showVariant && <VariantTag variant={variant} className="bl-card__vtag" />}
             {pending && <span className="bl-card__soon bl-outline">{t('common.soon')}</span>}

@@ -3,6 +3,7 @@ import { loadSheet } from './assets.js';
 import { animDuration, resolveAnim } from './anim.js';
 import { drawCharacter, drawPlaceholder } from './sprites.js';
 import { auraGlow, drawAura, hasAura } from './aura.js';
+import { visual } from './visual.js';
 import { CORRUPT_TINT, drawCorruptEyes, glitchOffset } from './corruption.js';
 import { isStunned } from '../core/battle.js';
 import balance from '../core/data/balance.json';
@@ -86,7 +87,6 @@ export class BattleRenderer {
     this.shake = 0;
     this.banner = null;
     this.particles = [];
-    this.quality = { parallax: true };
     canvas.width = VIEW_W;
     canvas.height = VIEW_H;
   }
@@ -130,7 +130,7 @@ export class BattleRenderer {
       const v = u ? this.visFor(u) : null;
       switch (ev.type) {
         case 'damage': {
-          v.flashUntil = this.realClock + 0.06;
+          if (visual.effects) v.flashUntil = this.realClock + 0.06;
           if (u.alive && u.state === 'idle' && !isStunned(b, u)) this.setAnim(v, 'hurt');
           this.addFloater(u, ev.crit ? `${ev.amount}!` : `${ev.amount}`, ev.crit ? '#ffd23a' : '#ffffff', ev.crit ? 34 : 24);
           const src = b.units.find((x) => x.uid === ev.src);
@@ -153,9 +153,10 @@ export class BattleRenderer {
           break;
         }
         case 'shield': {
-          v.shieldFxUntil = this.clock + 0.7;
-          const [px, py] = this.bodyPoint(u, 0.5);
-          this.ring(px, py, '#7fd0f0', 0.4, 90);
+          // o escudo que resta aparece na barrinha azul embaixo do HP
+          const [px, py] = this.bodyPoint(u, 0.4);
+          for (let i = 0; i < 5; i++)
+            this.spawn({ x: px + (Math.random() - 0.5) * 70, y: py + Math.random() * 40, vx: 0, vy: -60 - Math.random() * 40, g: 0, life: 0.7, size: 4, color: '#7fd0f0' });
           break;
         }
         case 'death': {
@@ -236,9 +237,19 @@ export class BattleRenderer {
     return [u.x, u.y - h * k];
   }
 
-  // ---------- partículas (quadradinhos de pixel; desligadas na qualidade baixa)
+  /** Esquece os efeitos em andamento (ao voltar para a aba depois de jogar escondido). */
+  resetFx() {
+    this.vis.clear();
+    this.floaters = [];
+    this.particles = [];
+    this.banner = null;
+    this.flashFx = null;
+    this.shake = 0;
+  }
+
+  // ---------- partículas (quadradinhos de pixel; o jogador pode desligar)
   spawn(p) {
-    if (!this.quality.parallax || this.particles.length > 500) return;
+    if (!visual.effects || this.particles.length > 500) return;
     p.born = this.realClock;
     p.g ??= 600;
     this.particles.push(p);
@@ -335,7 +346,7 @@ export class BattleRenderer {
   visFor(u) {
     let v = this.vis.get(u.uid);
     if (!v) {
-      v = { anim: 'summon', start: this.clock, lastState: u.state, flashUntil: -1, shieldFxUntil: -1, hpShown: u.hp };
+      v = { anim: 'summon', start: this.clock, lastState: u.state, flashUntil: -1, hpShown: u.hp };
       this.vis.set(u.uid, v);
     }
     return v;
@@ -348,6 +359,7 @@ export class BattleRenderer {
   }
 
   addFloater(u, text, color, size, lift = 0) {
+    if (!visual.numbers) return;
     const s = this.unitScale(u);
     const sh = this.sheets.get(u.heroId);
     const top = (sh ? sh.contentH : 160) * s;
@@ -413,6 +425,10 @@ export class BattleRenderer {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
 
+    if (!visual.shake) {
+      this.shake = 0;
+      this.flashFx = null;
+    }
     // tremida de tela
     if (this.shake > 0) {
       this.shake = Math.max(0, this.shake - realDt);
@@ -420,7 +436,7 @@ export class BattleRenderer {
       ctx.translate(Math.round((Math.random() - 0.5) * m), Math.round((Math.random() - 0.5) * m));
     }
 
-    this.bg.draw(ctx, this.realClock, { parallax: this.quality.parallax });
+    this.bg.draw(ctx, this.realClock, { parallax: visual.motion });
 
     // unidades ordenadas por profundidade
     const units = [...b.units].sort((a, c) => a.y - c.y);
@@ -498,11 +514,11 @@ export class BattleRenderer {
     const flash = this.realClock < v.flashUntil ? 1 : 0;
     const tint = u.corrupted ? CORRUPT_TINT : u.side === 'enemy' ? ENEMY_TINT : null;
     // aura do seu time conforme a raridade (inimigos ficam sem, para dar para ler quem é quem)
-    const aura = u.side === 'player' && u.alive && hasAura(u.rarity)
-      ? { rarity: u.rarity, x: u.x, y: u.y, h: sh.contentH * s, w: Math.max(sh.contentH * 0.95, sh.contentW * 1.12) * s, time: this.realClock, alpha, seed: u.slot ?? 0, lite: !this.quality.parallax }
+    const aura = visual.effects && u.side === 'player' && u.alive && hasAura(u.rarity)
+      ? { rarity: u.rarity, x: u.x, y: u.y, h: sh.contentH * s, w: Math.max(sh.contentH * 0.95, sh.contentW * 1.12) * s, time: this.realClock, alpha, seed: u.slot ?? 0 }
       : null;
     if (aura) drawAura(ctx, aura);
-    if (u.corrupted && u.alive) {
+    if (visual.effects && u.corrupted && u.alive) {
       const g = glitchOffset(this.realClock, u.uid);
       if (g) {
         ctx.save();
@@ -511,12 +527,12 @@ export class BattleRenderer {
         ctx.restore();
       }
     }
-    const glow = aura && !aura.lite ? auraGlow(u.rarity, this.realClock) : null;
+    const glow = aura ? auraGlow(u.rarity, this.realClock) : null;
     if (glow) {
       ctx.shadowColor = glow;
       ctx.shadowBlur = 8;
     }
-    drawCharacter(ctx, { img: sh.img, def: sh.def, anim, t: tt, x: u.x, y: u.y, scale: s, flip, flash, tint, alpha, variant: u.variant, variantFx: this.quality.parallax });
+    drawCharacter(ctx, { img: sh.img, def: sh.def, anim, t: tt, x: u.x, y: u.y, scale: s, flip, flash, tint, alpha, variant: u.variant, variantFx: visual.effects });
     if (u.corrupted && !flash) {
       drawCorruptEyes(ctx, {
         id: u.heroId, img: sh.img, def: sh.def, anim, animName: v.anim, t: tt, x: u.x, y: u.y,
@@ -526,18 +542,6 @@ export class BattleRenderer {
 
     ctx.shadowBlur = 0;
     ctx.shadowColor = 'transparent';
-
-    // bolha de escudo
-    if (this.clock < v.shieldFxUntil || u.shield > 0) {
-      const r = Math.round(sh.contentH * s * 0.6);
-      ctx.strokeStyle = 'rgba(120, 210, 255, 0.75)';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath();
-      ctx.ellipse(u.x, u.y - r * 0.9, r * 0.85, r, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
   }
 
   drawUnitHud(u, v, b) {
@@ -566,10 +570,12 @@ export class BattleRenderer {
       ctx.fillRect(x, top + 6, Math.round(w * Math.min(1, u.shield / u.maxHp)), 2);
     }
     // número pequeno de HP
-    ctx.font = '400 11px "Silkscreen", monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    outlineText(ctx, String(Math.ceil(u.hp)), u.x, top - 3, '#fff', 2);
+    if (visual.numbers) {
+      ctx.font = '400 11px "Silkscreen", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      outlineText(ctx, String(Math.ceil(u.hp)), u.x, top - 3, '#fff', 2);
+    }
     // provocação ativa
     if (u.tauntUntil > b.time) {
       ctx.fillStyle = '#d8402f';
@@ -656,6 +662,7 @@ export class BattleRenderer {
   }
 
   drawBanner() {
+    if (!visual.notices) this.banner = null;
     const bn = this.banner;
     if (!bn) return;
     const p = (this.realClock - bn.start) / bn.dur;

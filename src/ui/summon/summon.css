@@ -600,11 +600,12 @@
   gap: 10px;
 }
 .bl-reveal__grid.is-dense {
-  grid-template-columns: repeat(10, 92px);
-  gap: 6px;
-  max-height: 470px;
-  overflow: auto;
-  padding: 4px;
+  grid-template-columns: repeat(10, 100px);
+  gap: 9px 8px;
+  max-height: 520px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 10px;
 }
 .bl-minicard {
   position: relative;
@@ -627,8 +628,24 @@
   background: var(--cream);
   border: 2px solid var(--ink);
 }
+.is-dense .bl-minicard {
+  animation: none;
+}
 .is-dense .bl-minicard__art {
-  height: 44px;
+  height: 58px;
+  overflow: hidden;
+}
+.is-dense .bl-minicard__art > img,
+.is-dense .bl-minicard__art > canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  image-rendering: pixelated;
+}
+/* a cor da moldura já diz a raridade */
+.is-dense .bl-minicard .bl-stars {
+  display: none;
 }
 .is-dense .bl-minicard__art svg {
   width: 30px;
@@ -648,7 +665,16 @@
 }
 .is-dense .bl-minicard__name {
   font-size: 11px;
+  height: 29px;
   min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.is-dense .bl-minicard__name.is-long {
+  font-size: 10px;
+  letter-spacing: -0.3px;
 }
 .bl-minicard .bl-stars {
   margin: 2px 0;

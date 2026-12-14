@@ -14,6 +14,8 @@ import { activeTeamSpecs, accrueIdle, applyReward, collectIdle, recordWave, xpTo
 import { deleteGame, flushGame, loadGame, saveGame } from '../storage/index.js';
 import { createBackground } from '../render/background.js';
 import { BattleRenderer } from '../render/battleRenderer.js';
+import { setVisual, visual } from '../render/visual.js';
+import { VISUAL_KEYS, VISUAL_PRESETS, presetOf, visualOf } from '../core/visual.js';
 import { formatNumber, t } from '../i18n/index.js';
 import { Button, CurrencyChip } from '../ui/kit.jsx';
 import { HeroCard } from '../ui/HeroCard.jsx';
@@ -34,6 +36,8 @@ import { playMusic, setVolumes, sfx, sfxForEvents } from '../audio/audio.js';
 
 const SPEEDS = [1, 2, 3];
 const AUTOSAVE_MS = 3000;
+const HIDDEN_TICK_MS = 1000; // com a aba escondida, o jogo anda por este relógio
+const HIDDEN_MAX_S = 70; // o navegador pode segurar o relógio por até 1 min
 
 function snapshot(run, save) {
   const every = run.cfg.waves.bossEvery;
@@ -146,6 +150,8 @@ export function BattleScreen({ account } = {}) {
     let alive = true;
     let raf = 0;
     let autosave = 0;
+    let background = 0;
+    let onShow = () => {};
 
     (async () => {
       let loaded;
@@ -162,6 +168,7 @@ export function BattleScreen({ account } = {}) {
       accrueIdle(save, Date.now(), balance);
       saveRef.current = save;
       setVolumes(save.settings);
+      setVisual(visualOf(save.settings));
       playMusic('piazza_arena');
       ctl.current.speed = Math.min(maxSpeed(save), SPEEDS.includes(save.settings.speed) ? save.settings.speed : 1);
       ctl.current.autoUlt = save.settings.autoUlt !== false;
@@ -188,30 +195,35 @@ export function BattleScreen({ account } = {}) {
       if (!alive) return;
       infBgRef.current = bg;
       const renderer = new BattleRenderer(canvasRef.current, data, bg);
-      renderer.quality.parallax = save.settings.quality !== 'low';
       rendererRef.current = renderer;
       await renderer.load(run.battle);
       if (!alive) return;
 
+      // com a aba escondida ou os avisos desligados, as recompensas entram em silêncio
+      const note = (...args) => {
+        if (visual.notices && !document.hidden) toast(...args);
+      };
       const onRunEvents = (events) => {
-        renderer.handleEvents(events, run);
-        sfxForEvents(events, run.battle);
+        if (!document.hidden) {
+          renderer.handleEvents(events, run);
+          sfxForEvents(events, run.battle);
+        }
         for (const ev of events) {
           if (ev.type === 'waveWin') {
             const ups = applyReward(save, boostReward(save, ev.reward, Date.now()), balance);
             recordWave(save, { wave: ev.wave, nextWave: Math.min(ev.wave + 1, run.maxWave), best: run.best, won: true });
             dirty.current = true;
             if (ups) {
-              toast(t('hud.levelUp', { n: save.player.level }), 'good');
-              sfx('levelUp');
+              note(t('hud.levelUp', { n: save.player.level }), 'good');
+              if (!document.hidden) sfx('levelUp');
             }
-            if (ev.boss) toast(t('hud.bossReward', { gems: ev.reward.gems }), 'good');
+            if (ev.boss) note(t('hud.bossReward', { gems: ev.reward.gems }), 'good');
             for (const id of Object.keys(ev.reward.items))
-              if (!ev.boss || id !== balance.rewards.bossItem) toast(t('hud.item', { name: t(`item.${id}`) }));
+              if (!ev.boss || id !== balance.rewards.bossItem) note(t('hud.item', { name: t(`item.${id}`) }));
           } else if (ev.type === 'waveCap') {
             if (performance.now() - capToastAt.current > 60000) {
               capToastAt.current = performance.now();
-              toast(t('story.infiniteCap', { n: ev.wave }));
+              note(t('story.infiniteCap', { n: ev.wave }));
             }
           } else if (ev.type === 'waveLose') {
             recordWave(save, { wave: ev.wave, nextWave: Math.max(1, ev.wave - balance.waves.loseStepBack), best: run.best, won: false });
@@ -226,25 +238,24 @@ export function BattleScreen({ account } = {}) {
       let waiting = 0;
       let last = performance.now();
       let hudTimer = 0;
-      const frame = (now) => {
-        if (!alive) return;
-        raf = requestAnimationFrame(frame);
-        const realDt = Math.min(0.1, (now - last) / 1000);
-        last = now;
+      const advance = (realDt) => {
+        const hidden = document.hidden;
         const st = storyRef.current;
         // inimigo novo: a onda espera o sprite dele baixar (no máximo 8 s)
         waiting = renderer.isReady((st ? st.run : run).battle) ? 0 : waiting + realDt;
-        const hold = waiting > 0 && waiting < 8;
+        const hold = !hidden && waiting > 0 && waiting < 8;
         const simDt = ctl.current.paused || hold ? 0 : realDt * ctl.current.speed;
         acc += simDt;
-        let guard = 0;
-        while (acc >= STEP && guard++ < 40) {
+        let guard = hidden ? 20000 : 40;
+        while (acc >= STEP && guard-- > 0) {
           if (st) {
             stepStoryRun(st.run, STEP);
             if (st.run.events.length) {
               const evs = drainRunEvents(st.run);
-              renderer.handleEvents(evs, st.run);
-              sfxForEvents(evs, st.run.battle);
+              if (!hidden) {
+                renderer.handleEvents(evs, st.run);
+                sfxForEvents(evs, st.run.battle);
+              }
               storyEventsRef.current(evs);
             }
           } else {
@@ -253,14 +264,37 @@ export function BattleScreen({ account } = {}) {
           }
           acc -= STEP;
         }
-        renderer.render(st ? st.run : run, simDt, realDt);
+        if (!hidden) renderer.render(st ? st.run : run, simDt, realDt);
         hudTimer += realDt;
-        if (hudTimer > 0.1) {
+        if (hudTimer > (visual.smooth ? 0.1 : 0.25)) {
           hudTimer = 0;
           setHud(st ? snapshotStory(st, save) : snapshot(run, save));
         }
       };
+      const frame = (now) => {
+        if (!alive) return;
+        raf = requestAnimationFrame(frame);
+        if (!visual.smooth && now - last < 30) return; // economia: ~30 quadros por segundo
+        const realDt = Math.min(0.1, Math.max(0, now - last) / 1000);
+        last = now;
+        advance(realDt);
+      };
       raf = requestAnimationFrame(frame);
+      // aba escondida: o navegador para o requestAnimationFrame, então a luta segue por aqui, sem desenhar
+      let wasHidden = false;
+      background = setInterval(() => {
+        if (document.hidden) {
+          wasHidden = true;
+          const now = performance.now();
+          const dt = Math.min(HIDDEN_MAX_S, Math.max(0, now - last) / 1000);
+          last = now;
+          advance(dt);
+        }
+      }, HIDDEN_TICK_MS);
+      onShow = () => {
+        if (wasHidden) renderer.resetFx();
+        wasHidden = false;
+      };
       // salva quando algo mudou; e a cada 30 s mesmo sem mudança, para o "visto por último"
       // não contar tempo de jogo aberto como tempo fora (idle)
       let ticks = 0;
@@ -272,6 +306,7 @@ export function BattleScreen({ account } = {}) {
 
     const onHide = () => {
       if (document.visibilityState === 'hidden') persistNow();
+      else onShow();
     };
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('pagehide', persistNow);
@@ -279,6 +314,7 @@ export function BattleScreen({ account } = {}) {
       alive = false;
       cancelAnimationFrame(raf);
       clearInterval(autosave);
+      clearInterval(background);
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', persistNow);
       persistNow();
@@ -349,7 +385,7 @@ export function BattleScreen({ account } = {}) {
 
   const onSettingChange = (key, value) => {
     setSetting(key, value);
-    if (key === 'quality' && rendererRef.current) rendererRef.current.quality.parallax = value !== 'low';
+    if (key === 'visual') setVisual(value);
     if (key === 'volume' || key === 'music') setVolumes({ [key]: value });
     setHud((h) => (h ? { ...h } : h));
   };
@@ -891,8 +927,11 @@ export function BattleScreen({ account } = {}) {
 function SettingsModal({ settings, lastSaved, account, onLogout, onChange, onReset, onClose }) {
   const [confirm, setConfirm] = useState(false);
   const [infinite, setInfiniteUi] = useState(infiniteOn);
+  const look = visualOf(settings);
+  const preset = presetOf(look);
   return (
-    <Modal title={t('settings.title')} onClose={onClose} width={560}>
+    <Modal title={t('settings.title')} onClose={onClose} width={640}>
+      <div className="bl-settings">
       <div className="bl-form">
         <label htmlFor="vol">{t('settings.volume')}</label>
         <input id="vol" type="range" min="0" max="1" step="0.05" defaultValue={settings.volume} onChange={(e) => onChange('volume', Number(e.target.value))} />
@@ -902,19 +941,23 @@ function SettingsModal({ settings, lastSaved, account, onLogout, onChange, onRes
         <select id="lang" value={settings.lang} onChange={(e) => onChange('lang', e.target.value)} style={{ fontFamily: 'inherit', fontSize: 16, padding: 4 }}>
           <option value="pt">Português (Brasil)</option>
         </select>
-        <label>{t('settings.quality')}</label>
+        <label>{t('visual.title')}</label>
         <div>
           <div className="bl-seg">
-            <Button small variant={settings.quality !== 'low' ? 'primary' : 'neutral'} onClick={() => onChange('quality', 'high')}>
-              {t('settings.high')}
-            </Button>
-            <Button small variant={settings.quality === 'low' ? 'primary' : 'neutral'} onClick={() => onChange('quality', 'low')}>
-              {t('settings.low')}
-            </Button>
+            {Object.keys(VISUAL_PRESETS).map((id) => (
+              <Button key={id} small variant={preset === id ? 'primary' : 'neutral'} onClick={() => onChange('visual', { ...VISUAL_PRESETS[id] })}>
+                {t(`visual.preset.${id}`)}
+              </Button>
+            ))}
           </div>
-          <div className="bl-label" style={{ marginTop: 4 }}>
-            {t('settings.qualityHint')}
+          <div className="bl-settings__checks">
+            {VISUAL_KEYS.map((k) => (
+              <label key={k} className="bl-control">
+                <input type="checkbox" checked={look[k]} onChange={(e) => onChange('visual', { ...look, [k]: e.target.checked })} /> {t(`visual.${k}`)}
+              </label>
+            ))}
           </div>
+          <div className="bl-label">{t('visual.hint')}</div>
         </div>
         {document.fullscreenEnabled && (
           <>
@@ -961,6 +1004,7 @@ function SettingsModal({ settings, lastSaved, account, onLogout, onChange, onRes
           <a href="/debug">/debug</a>
           <a href="/ui-kit">/ui-kit</a>
         </div>
+      </div>
       </div>
       <hr style={{ border: 0, borderTop: '2px dashed var(--cream-deep)', margin: '18px 0 14px' }} />
       {!confirm ? (

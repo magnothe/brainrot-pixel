@@ -114,10 +114,6 @@
   "settings.volume": "Efeitos",
   "settings.music": "Música",
   "settings.lang": "Idioma",
-  "settings.quality": "Qualidade",
-  "settings.high": "Alta",
-  "settings.low": "Leve",
-  "settings.qualityHint": "Leve desliga nuvens em movimento e partículas.",
   "settings.screen": "Tela",
   "settings.fullscreen": "Tela cheia",
   "settings.exitFullscreen": "Sair da tela cheia",
@@ -526,5 +522,16 @@
   "store.speed3.desc": "Batalhas 3× mais rápidas, para sempre. Já inclui o 2×",
   "battle.speedLocked": "Velocidade 2× e 3×: libere na Loja Premium",
   "luck.title": "Sorte",
-  "luck.oddsTitle": "Chances com Sorte ×{n}"
+  "luck.oddsTitle": "Chances com Sorte ×{n}",
+  "visual.title": "Visual",
+  "visual.preset.full": "Completo",
+  "visual.preset.light": "Leve",
+  "visual.preset.minimal": "Minimalista",
+  "visual.numbers": "Números de dano e vida",
+  "visual.effects": "Efeitos e brilhos",
+  "visual.shake": "Tremida e clarões",
+  "visual.motion": "Cenário e cards animados",
+  "visual.notices": "Avisos de onda e prêmios",
+  "visual.smooth": "Mais quadros (gasta mais)",
+  "visual.hint": "Só muda o que aparece. A luta e os prêmios são os mesmos."
 }

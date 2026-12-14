@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { loadGameData, loadSheet } from '../render/assets.js';
 import { animDuration, resolveAnim } from '../render/anim.js';
 import { drawAura } from '../render/aura.js';
+import { visual } from '../render/visual.js';
 import { drawCharacter, drawPlaceholder } from '../render/sprites.js';
 
 /**
@@ -17,6 +18,7 @@ import { drawCharacter, drawPlaceholder } from '../render/sprites.js';
  * @param {string} [p.then] animação para tocar depois que uma sem loop terminar (ex.: summon → idle)
  * @param {object} [p.fallbackHero] entrada do roster para o placeholder se não houver sprite
  * @param {string} [p.aura] raridade da aura atrás do personagem
+ * @param {boolean} [p.still] desenha só o primeiro quadro (modo minimalista)
  * @param {string} [p.variant] variante (gold, diamond, rainbow, cosmic)
  */
 export function SpriteView({
@@ -36,10 +38,11 @@ export function SpriteView({
   groundPad = 4,
   variant = null,
   aura = null,
+  still = false,
 }) {
   const ref = useRef(null);
   const opts = useRef({});
-  opts.current = { anim, scale, flip, flashEvery, tint, restartDelay, then, fallbackHero, groundPad, variant, aura };
+  opts.current = { anim, scale, flip, flashEvery, tint, restartDelay, then, fallbackHero, groundPad, variant, aura, still };
 
   useEffect(() => {
     let raf = 0;
@@ -50,6 +53,8 @@ export function SpriteView({
     let current = null;
     let lastAnimKey = null;
     let loaded = false;
+    let lastDraw = -1e9;
+    let frozen = false;
 
     loadGameData().then(async ({ manifest }) => {
       def = manifest.characters[id] ?? null;
@@ -62,9 +67,13 @@ export function SpriteView({
       raf = requestAnimationFrame(draw);
       const canvas = ref.current;
       if (!canvas) return;
+      if (!visual.smooth && now - lastDraw < 80) return; // economia: ~12 quadros por segundo
+      lastDraw = now;
       const dpr = window.devicePixelRatio || 1;
       const cw = Math.round(canvas.clientWidth * dpr);
       const ch = Math.round(canvas.clientHeight * dpr);
+      if (!opts.current.still) frozen = false;
+      else if (frozen && canvas.width === cw && canvas.height === ch) return;
       if (canvas.width !== cw || canvas.height !== ch) {
         canvas.width = cw;
         canvas.height = ch;
@@ -94,7 +103,8 @@ export function SpriteView({
         start = now;
       }
       let a = resolveAnim(def, current);
-      let tt = (now - start) / 1000;
+      let tt = o.still ? 0 : (now - start) / 1000;
+      frozen = o.still;
       const dur = animDuration(a);
       if (Number.isFinite(dur) && tt > dur) {
         if (o.then && current !== o.then) {
