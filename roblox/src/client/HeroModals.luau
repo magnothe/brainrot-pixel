@@ -14,6 +14,7 @@ local Sprite = require("./Sprite")
 local Sfx = require("./Sfx")
 local Theme = require("./Theme")
 local Variant = require("./Variant")
+local WeaponView = require("./WeaponView")
 
 local t = Text.t
 local hex = Theme.hex
@@ -162,7 +163,7 @@ function HeroModals.details(screen: any, hero: any)
 		{ "HP", base.hp, rarity, level, seals, variant, Text.number(info.stats.hp) },
 		{ "ATK", base.atk, rarity, level, seals, variant, Text.number(info.stats.atk) },
 		{ "DEF", base.def, rarity, level, "-", variant, Text.number(info.stats.def) },
-		{ "VEL", base.spd, "", "", "", "", base.spd },
+		{ "VEL", base.spd, "", "", "", "", Text.number(Util.round(info.stats.spd)) },
 	}
 	local xs, ws = { 0, 50, 132, 236, 316, 424, 532 }, { 46, 78, 100, 76, 104, 104, 104 }
 	for i, row in ipairs(rows) do
@@ -177,9 +178,12 @@ function HeroModals.details(screen: any, hero: any)
 		end
 		Kit.frame(body, 0, y + 26, 640, if i == 1 then 3 else 2, if i == 1 then Theme.ink else Theme.creamDeep)
 	end
-	local extra = t("heroes.bd.extra", { crit = Util.round(base.crit * 100), range = t(`heroes.range.{base.range}`) })
+	local extra = t("heroes.bd.extra", { crit = Util.round(info.stats.crit * 100), range = t(`heroes.range.{base.range}`) })
 	if info.owned then
 		extra ..= ` · {t("heroes.bd.copies", { n = info.owned.copies or 1 })}`
+	end
+	if info.weapon then
+		extra ..= ` · {WeaponView.name(info.weapon.kind)}: {table.concat(WeaponView.bonusLines(info.weapon), ", ")}`
 	end
 	Kit.text(body, extra, 0, 214, 640, 40, { size = 12, color = Theme.inkSoft, align = LEFT, wrap = true })
 end

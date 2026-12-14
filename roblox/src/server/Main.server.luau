@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Actions = require("./Actions")
+local BossEvent = require("./BossEvent")
 local Payments = require("./Payments")
 local PlayerData = require("./PlayerData")
 local Session = require("./Session")
@@ -28,9 +29,11 @@ for _, player in ipairs(Players:GetPlayers()) do
 	task.spawn(onPlayer, player)
 end
 Players.PlayerRemoving:Connect(function(player)
+	BossEvent.leave(player)
 	Session.stop(player)
 	PlayerData.release(player)
 end)
 
 Session.start()
+task.spawn(BossEvent.start)
 task.spawn(PlayerData.start)

@@ -76,6 +76,16 @@ function Stage.init(): Frame
 	for _, kind in ipairs({ Enum.CoreGuiType.Health, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.EmotesMenu, Enum.CoreGuiType.PlayerList }) do
 		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, kind, false)
 	end
+	GuiService.TouchControlsEnabled = false -- sem boneco: nada de direcional e botão de pulo no celular
+	-- a janela do chat abriria por cima do HUD; fica fechada, e o botão dela continua na barra
+	task.spawn(function()
+		for _ = 1, 10 do
+			if pcall(StarterGui.SetCore, StarterGui, "ChatActive", false) then
+				return
+			end
+			task.wait(1)
+		end
+	end)
 	return root
 end
 

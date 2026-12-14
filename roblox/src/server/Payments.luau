@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RobuxIds = require(Shared.Data.RobuxIds)
+local Skins = require(Shared.Core.Skins)
 local Store = require(Shared.Core.Store)
 local Util = require(Shared.Core.Util)
 local PlayerData = require("./PlayerData")
@@ -16,10 +17,11 @@ local Session = require("./Session")
 local Payments = {}
 
 local IS_STUDIO = RunService:IsStudio()
+local LOAD_WAIT = 60 -- segundos esperando o save abrir para entregar uma compra
 local PASS_TRIES, PASS_WAIT = 8, 3 -- a resposta "não tem o passe" fica guardada no Roblox por alguns segundos
 
 local offerOf: { [number]: any } = {} -- id do Roblox → oferta
-for _, p in ipairs(Store.STORE.robux) do
+for _, p in ipairs(Store.ROBUX) do
 	local id = RobuxIds[p.id] or 0
 	if id > 0 then
 		offerOf[id] = p
@@ -34,7 +36,7 @@ local function deliver(player: Player, offer: any, receiptId: string): boolean
 	end
 	local r = Store.grantRobux(save, offer.id, receiptId, PlayerData.now())
 	if r.ok and not r.duplicate then
-		if string.sub(offer.id, 1, 5) == "speed" then
+		if offer.id == "vip" or string.sub(offer.id, 1, 5) == "speed" then
 			Session.setSpeed(player, Store.maxSpeed(save))
 		end
 		Session.refreshTeam(player)
@@ -50,6 +52,9 @@ function Payments.prompt(player: Player, offerId: string): any
 	local offer = Util.findId(Store.robuxOffers(save), offerId)
 	if not offer or offer.owned or (PlayerData.paidRandomBlocked(player) and Store.feedsSummon(offer)) then
 		return { ok = false }
+	end
+	if offer.skin and not Skins.canBuy(save, offerId) then
+		return { ok = false, reason = "noHero" }
 	end
 	local id = RobuxIds[offerId] or 0
 	if id == 0 then
@@ -98,6 +103,11 @@ function Payments.init()
 		local offer = offerOf[info.ProductId]
 		if not player or not offer then
 			return later
+		end
+		-- compra pendente chega logo que o jogador entra; recusada aqui, o Roblox só tentaria de novo na próxima visita
+		local deadline = os.clock() + LOAD_WAIT
+		while not PlayerData.get(player) and player.Parent and os.clock() < deadline do
+			task.wait(0.5)
 		end
 		if not deliver(player, offer, info.PurchaseId) or not PlayerData.save(player) then
 			return later

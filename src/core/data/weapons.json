@@ -1,0 +1,23 @@
+{
+  "_doc": "Armas (utensílios). bonus = quanto dá na nota 10: atk, hp, def e spd em fração; crit em chance somada. boss = só cai do chefe da hora.",
+  "max": 60,
+  "gradeMin": 0.4,
+  "list": [
+    {"id": "colher", "name": "Colher de Pau da Nonna", "rarity": "Comum", "bonus": {"atk": 0.08}},
+    {"id": "tampa", "name": "Tampa de Panela", "rarity": "Comum", "bonus": {"def": 0.14}},
+    {"id": "rolo", "name": "Rolo de Macarrão", "rarity": "Raro", "bonus": {"atk": 0.1, "hp": 0.06}},
+    {"id": "chinelo", "name": "Chinelo Voador", "rarity": "Raro", "bonus": {"spd": 0.06, "crit": 0.04}},
+    {"id": "baguete", "name": "Baguete Espada", "rarity": "Epico", "bonus": {"atk": 0.16, "hp": 0.08}},
+    {"id": "moka", "name": "Cafeteira Vulcão", "rarity": "Epico", "bonus": {"spd": 0.08, "hp": 0.14}},
+    {"id": "taco", "name": "Taco do Sahur", "rarity": "Lendario", "bonus": {"atk": 0.24, "crit": 0.06}},
+    {"id": "fatiador", "name": "Cortador de Pizza Serra", "rarity": "Lendario", "bonus": {"atk": 0.16, "spd": 0.12}},
+    {"id": "tridente", "name": "Tridente de Espaguete", "rarity": "Mitico", "bonus": {"atk": 0.34, "crit": 0.1, "spd": 0.06}},
+    {"id": "martelo", "name": "Martelo do Algoritmo", "rarity": "Mitico", "boss": true, "bonus": {"atk": 0.4, "hp": 0.25, "def": 0.2}}
+  ],
+  "rates": {
+    "normal": {"Comum": 60, "Raro": 27, "Epico": 10, "Lendario": 2.6, "Mitico": 0.4},
+    "event": {"Comum": 0, "Raro": 50, "Epico": 36, "Lendario": 12, "Mitico": 2}
+  },
+  "drop": {"wave": 0.03, "bossWave": 0.2, "stage": 0.12, "stageBoss": 0.5},
+  "sell": {"Comum": 100, "Raro": 300, "Epico": 1000, "Lendario": 4000, "Mitico": 15000}
+}

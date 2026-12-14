@@ -137,10 +137,10 @@ local kicked: string? = nil
 local isStudio = false
 local closing = {}
 local market: any = { owned = {}, prompts = {}, policyDown = false, restricted = false } -- compras em Robux de mentira
-local robuxIds = "return { gems_1 = 101, gems_2 = 102, speed2 = 201, op_tungtung = 103 }"
+local robuxIds = "return { gems_1 = 101, gems_2 = 102, speed3 = 201, vip = 202, op_tungtung = 103, skin_tralalero = 104 }"
 
 local function newPlayer(): any
-	local p = { UserId = 42, Parent = true }
+	local p = { UserId = 42, DisplayName = "Jogador", Parent = true }
 	local gui = rbx.Instance.new("Folder")
 	function p:Kick(msg)
 		kicked = msg
@@ -171,6 +171,10 @@ local imageIds = "return {"
 for _, name in ipairs(fs.readDir("build/images")) do
 	local id = string.match(name, "^(.+)%.png$")
 	imageIds ..= `["{id}"]="img:{id}",`
+end
+-- finge que a arte de uma skin já chegou: é a do próprio herói
+for i = 1, 3 do
+	imageIds ..= `["hero_skin_tralalero_{i}"]="img:hero_tralalero_{i}",`
 end
 imageIds ..= "}"
 
@@ -227,7 +231,7 @@ local function newWorld(jobId: string, player: any): any
 		GuiService = { TopbarInset = rbx.Rect.new(110, 0, 1280, 58), GetPropertyChangedSignal = signal },
 		UserInputService = { InputBegan = signal(), InputChanged = W.inputChanged, InputEnded = W.inputEnded },
 		SoundService = rbx.Instance.new("Folder"),
-		StarterGui = { SetCoreGuiEnabled = function() end },
+		StarterGui = { SetCoreGuiEnabled = function() end, SetCore = function() end },
 		ContentProvider = { PreloadAsync = function()
 			fakeTask.wait(0.3)
 		end },
@@ -273,6 +277,9 @@ local function newWorld(jobId: string, player: any): any
 			if path == "src/shared/Data/AudioIds" then
 				code = "return setmetatable({ sfx = 'som:sfx' }, { __index = function(_, k) return 'som:' .. k end })"
 			end
+			if path == "src/shared/Data/Atlas" then
+				code = string.gsub(code, "return Atlas%s*$", "Atlas.heroes.skin_tralalero = Atlas.heroes.tralalero\nreturn Atlas")
+			end
 			if path == "src/shared/Data/RobuxIds" then
 				code = robuxIds
 			end
@@ -308,6 +315,8 @@ local function newWorld(jobId: string, player: any): any
 		Random = { new = function()
 			return { NextInteger = function(_, a, b)
 				return math.floor(a + math.random() * (b - a))
+			end, NextNumber = function()
+				return math.random()
 			end }
 		end },
 		TweenInfo = { new = function() end },
@@ -444,7 +453,10 @@ local function ask(name, value): any
 end
 
 -- 2. pedidos válidos e inválidos
-check("velocidade 2× sem passe é recusada", ask("speed", 2).ok == false)
+check("velocidade 2× é grátis", ask("speed", 2).ok)
+for _, n in ipairs({ 3, 4, 5 }) do
+	check(`velocidade {n}× sem passe é recusada`, ask("speed", n).ok == false)
+end
 for _, bad in ipairs({ 0 / 0, math.huge, -1, 1.5, "x", {}, 99 } :: { any }) do
 	check(`velocidade {tostring(bad)} é recusada`, ask("speed", bad).ok == false)
 	check(`especial {tostring(bad)} é recusado`, ask("ult", bad).ok == false)
@@ -938,11 +950,11 @@ shot(p1, "g4-gemas-compradas")
 save.store.passes = {}
 W.market.PromptGamePassPurchaseFinished:Fire(p1, 201, true)
 run(W, 30)
-check("passe que o Roblox não confirma não é entregue", not save.store.passes.speed2)
+check("passe que o Roblox não confirma não é entregue", not save.store.passes.speed3)
 market.owned[201] = true
 W.market.PromptGamePassPurchaseFinished:Fire(p1, 201, true)
 run(W, 5)
-check("passe confirmado é entregue", save.store.passes.speed2 == true)
+check("passe confirmado é entregue", save.store.passes.speed3 == true)
 tap(T("store.tab.gold"), 1)
 shot(p1, "g5-ouro")
 tap(T("store.tab.boost"), 1)
@@ -971,6 +983,162 @@ PlayerData.setPaidRandomBlocked(p1, false)
 Session.sendState(p1)
 tap("X", 1)
 shot(p1, "g9-turbo")
+
+-- passe, 5× e skins
+tap("Loja", 1)
+tap(T("store.title"), 1)
+tap(T("store.tab.vip"), 1.5)
+shot(p1, "j1-passe")
+save.store.passes = {}
+market.owned[202] = true
+W.market.PromptGamePassPurchaseFinished:Fire(p1, 202, true)
+run(W, 2)
+local boosted = Store.boostReward(save, { gold = 100, xp = 100, gems = 10 }, 4e12) -- depois de qualquer impulso
+check("Passe Brainrot: +50% e 3×", boosted.gold == 150 and boosted.xp == 150 and boosted.gems == 15 and save.settings.speed == 3, `{boosted.gold} {boosted.xp} {boosted.gems} {save.settings.speed}`)
+check("Passe não dá o 5×", ask("speed", 5).ok == false)
+PlayerData.setPaidRandomBlocked(p1, true)
+check("onde sorteio pago é proibido, o passe não rende gemas", Store.boostReward(save, { gems = 10 }, 0).gems == 10)
+PlayerData.setPaidRandomBlocked(p1, false)
+Store.grantRobux(save, "speed5", "cinco", 0)
+check("5× com o passe dele; 4× não existe", ask("speed", 5).ok and ask("speed", 4).ok == false)
+tap(T("store.tab.boost"), 1)
+shot(p1, "j2-acelerar")
+tap(T("store.tab.skins"), 1.5)
+shot(p1, "j3-skins")
+save.wallet.gems = 100
+check("skin sem gemas é recusada", ask("buySkin", "skin_tralalero").missing == 8900)
+save.wallet.gems = 9500
+check("skin sem arte não é vendida", ask("buySkin", "skin_tungtung").ok == false and ask("buyRobux", "skin_tungtung").ok == false)
+for _, bad in ipairs({ "x", 5, {} } :: { any }) do
+	check("skin inventada é recusada", ask("buySkin", bad).ok == false)
+end
+check("skin de outro não é vestida", ask("equipSkin", { hero = "tralalero", skin = "skin_tralalero" }).ok == false)
+check("skin comprada com gemas uma vez", ask("buySkin", "skin_tralalero").ok and save.wallet.gems < 2000 and ask("buySkin", "skin_tralalero").ok == false)
+check("skin comprada já vem vestida", save.heroes.tralalero.skin == "skin_tralalero")
+run(W, 1)
+shot(p1, "j4-skin-comprada")
+check("skin não entra em outro herói", ask("equipSkin", { hero = "tungtung", skin = "skin_tralalero" }).ok == false)
+check("tira e põe a skin", ask("equipSkin", { hero = "tralalero", skin = false }).ok and save.heroes.tralalero.skin == nil and ask("equipSkin", { hero = "tralalero", skin = "skin_tralalero" }).ok)
+check("recibo de skin repetida não quebra", receipt(104, "r5") == Decision.NotProcessedYet)
+tap("X", 1)
+
+-- armas
+local Weapons = W.load("src/shared/Core/Weapons")
+tap("Bolsa", 1)
+tap(T("bag.tab.weapons"), 1)
+Weapons.ensure(save).bag = {}
+for i, def in ipairs(Weapons.DATA.list) do
+	Weapons.add(save, { kind = def.id, grade = i })
+end
+Session.sendState(p1)
+run(W, 1)
+shot(p1, "k1-armas")
+local ids = {}
+for _, w in ipairs(save.weapons.bag) do
+	ids[w.kind] = w.id
+end
+local HeroRules = W.load("src/shared/Core/Heroes")
+local GameData = W.load("src/shared/Game")
+local function atkOf(id: string): number
+	return HeroRules.heroInfo(save, W.load("src/shared/Core/Util").findId(GameData.roster, id), GameData.balance).stats.atk
+end
+local atk0 = atkOf("tralalero")
+check("arma equipada aumenta o ataque", ask("equipWeapon", { hero = "tralalero", weapon = ids.martelo }).ok and math.abs(atkOf("tralalero") / atk0 - 1.4) < 0.01, atkOf("tralalero") / atk0)
+check("uma arma por herói", ask("equipWeapon", { hero = "tralalero", weapon = ids.colher }).ok and Weapons.holder(save, ids.martelo) == nil)
+check("um herói por arma", ask("equipWeapon", { hero = "tungtung", weapon = ids.colher }).ok and save.heroes.tralalero.weapon == nil)
+for _, bad in ipairs({ { hero = "tungtung", weapon = "w999" }, { hero = "naotem", weapon = ids.colher }, { hero = "tungtung", weapon = 5 }, { hero = "tungtung" }, 7 } :: { any }) do
+	check("equipar inválido é recusado", ask("equipWeapon", bad).ok == false and save.heroes.tungtung.weapon == ids.colher)
+end
+check("arma em uso não é vendida", ask("sellWeapon", ids.colher).ok == false)
+check("arma solta é vendida uma vez", ask("sellWeapon", ids.moka).gold == 1100 and ask("sellWeapon", ids.moka).ok == false)
+check("vender fracas poupa a que está em uso", ask("sellWeak").count >= 3 and Weapons.find(save, ids.colher) ~= nil and Weapons.find(save, ids.taco) ~= nil)
+ask("equipWeapon", { hero = "tralalero", weapon = ids.martelo })
+run(W, 1)
+shot(p1, "k2-equipada")
+tap(T("weapon.equipOn"), 1)
+shot(p1, "k3-quem-usa")
+tap("X", 0.5)
+tap("X", 1)
+for _ = 1, 200 do
+	Weapons.add(save, { kind = "colher", grade = 1 })
+end
+check("bolsa de armas tem limite (com o passe, 100)", #save.weapons.bag == 100 and Weapons.find(save, ids.martelo) ~= nil)
+Weapons.sellWeak(save)
+tap("Heróis", 1)
+shot(p1, "k4-herois")
+tap(T("weapon.title"), 1)
+shot(p1, "k5-escolher")
+tap("X", 0.5)
+tap("X", 1)
+local drops = { n = 0 }
+for _ = 1, 4000 do
+	local got = Weapons.tryDrop({ heroes = {}, wallet = { gold = 0 } }, math.random, "wave")
+	if got then
+		drops.n += 1
+		drops[got.kind] = (drops[got.kind] or 0) + 1
+	end
+end
+check("drop nas ondas perto de 3%, e nunca a arma do chefe", drops.n > 70 and drops.n < 180 and not drops.martelo, drops.n)
+
+-- chefe da hora
+local BossFight = W.load("src/shared/Core/BossFight")
+check("fora da hora não dá para entrar", ask("joinEvent").ok == false)
+shot(p1, "l0-contagem")
+local function toHour(before: number)
+	local left = 3600 - (1.7e9 + clock) % 3600
+	clock += left - before
+	run(W, before + 3)
+end
+toHour(5)
+shot(p1, "l1-ao-vivo")
+tap(T("event.short"), 1)
+shot(p1, "l2-janela")
+tap(T("event.fight"), 4)
+shot(p1, "l3-luta")
+check("entrou na luta do chefe", has(string.upper(T("event.name"))) and not has("Bolsa"))
+check("não entra duas vezes nem começa fase no meio", ask("joinEvent").ok == false and ask("startStage", { chapter = 1, stage = 1 }).ok == false)
+check("não dá para pausar o chefe", ask("pause", true).ok == false)
+ask("speed", 5)
+run(W, 2)
+check("no chefe todos lutam em 2×", has("2×"))
+run(W, 40)
+shot(p1, "l4-rodada")
+local waves1 = save.stats.wavesWon
+check("sair do chefe", ask("leaveEvent").ok and ask("leaveEvent").ok == false)
+run(W, 4)
+check("menu de volta, sem vencer por ter saído", has("Bolsa") and save.event == nil)
+local again = ask("joinEvent")
+check("volta para o chefe", again.ok, again.reason)
+check("Infinito parado durante o chefe", save.stats.wavesWon - waves1 <= 1)
+-- o prêmio: a luta vai até o fim do tempo ou até o chefe cair
+local wallet0, bag0 = save.wallet.gems, #save.weapons.bag
+for _ = 1, 100 do
+	if has(T("event.ok")) then
+		break
+	end
+	run(W, 5)
+end
+shot(p1, "l5-resultado")
+local won = has(string.upper(T("event.won"))) or has(T("event.won"))
+check("prêmio entregue", has(T("event.ok")) and save.event.last ~= nil and save.wallet.gems > wallet0, `{wallet0} {save.wallet.gems}`)
+check("arma garantida só na vitória", (#save.weapons.bag > bag0) == won, won)
+tap(T("event.ok"), 1)
+check("voltou ao Infinito", has("Bolsa"))
+check("uma vez por hora", ask("joinEvent").ok == false)
+W.load("src/client/EventScreen")
+-- prêmio de vitória na tela, com a arma exclusiva
+Session.notify(p1, "eventEnd", { won = true, boss = "tralalero", damage = 123456, gold = 12000, gems = 60, place = 1, of = 7, exclusive = true, weapon = { id = "w1", kind = "martelo", grade = 9 } })
+run(W, 2)
+shot(p1, "l6-exclusiva")
+tap(T("event.ok"), 1)
+local dry = { infinite = { best = 1 } }
+local wins = 0
+repeat
+	wins += 1
+until BossFight.rollExclusive(dry, function()
+	return 0.99
+end)
+check("exclusiva garantida em 20 vitórias", wins == 20, wins)
 
 -- configurações
 local visual = W.load("src/shared/Core/Visual")
@@ -1020,7 +1188,7 @@ tap(T("settings.reset"), 0.5)
 shot(p1, "h2-apagar")
 tap(T("settings.resetYes"), 2)
 save = PlayerData.get(p1)
-check("recomeçou do zero, com as compras", save.stats.wavesWon < 3 and save.store.passes.speed2 == true and table.find(save.store.receipts, "r1") ~= nil and save.heroes.tungtung ~= nil and save.story.tutorial ~= "done")
+check("recomeçou do zero, com as compras", save.stats.wavesWon < 3 and save.store.passes.vip == true and table.find(save.store.receipts, "r1") ~= nil and save.heroes.tungtung ~= nil and save.story.tutorial ~= "done")
 shot(p1, "h3-recomeco")
 run(W, 60)
 check("luta continua depois de apagar", save.stats.wavesWon > 0)
@@ -1042,9 +1210,15 @@ local p2 = newPlayer()
 local W2 = newWorld("servidor-2", p2)
 W2.load("src/server/Main")
 W2.join()
+local pending: any
+fakeTask.spawn(function() -- o save ainda está abrindo
+	assert(W2.load("src/server/PlayerData").get(p2) == nil)
+	pending = W2.market.ProcessReceipt({ PlayerId = 42, ProductId = 101, PurchaseId = "r9" })
+end)
 fakeTask.spawn(W2.load, "src/client/Main")
 run(W2, 3)
 shot(p2, "6-bau")
+check("compra pendente que chega antes do save abrir é entregue", pending == Decision.PurchaseGranted)
 local data2 = W2.load("src/server/PlayerData")
 check("progresso voltou", data2.get(p2).stats.wavesWon >= before)
 check("baú de 3 h", data2.get(p2).idle.pending and data2.get(p2).idle.pending.minutes == 180)
@@ -1066,6 +1240,43 @@ for _ = 1, 60 do
 	W2.heartbeat:Fire(1 / 60)
 end
 check("save em uso em outro servidor: não entra", kicked ~= nil and W3.load("src/server/PlayerData").get(p3) == nil)
+
+-- 6b. chefe com três jogadores no mesmo servidor, um deles saindo no meio
+local disk1 = table.clone(disk)
+local crew = { newPlayer(), newPlayer(), newPlayer() }
+local W6 = newWorld("servidor-6", crew[1])
+W6.load("src/server/Main")
+for i, p in ipairs(crew) do
+	p.UserId, p.DisplayName = 100 + i, `Amigo {i}`
+	table.insert(W6.list, p)
+	W6.added:Fire(p)
+end
+run(W6, 2)
+local Event6, Session6, Data6 = W6.load("src/server/BossEvent"), W6.load("src/server/Session"), W6.load("src/server/PlayerData")
+for _, p in ipairs(crew) do
+	Session6.begin(p)
+end
+clock += 3600 - (1.7e9 + clock) % 3600 - 2
+run(W6, 5)
+for _, p in ipairs(crew) do
+	check(`{p.DisplayName} entrou`, Event6.join(p).ok)
+end
+run(W6, 60)
+crew[3].Parent = nil
+table.remove(W6.list, 3)
+W6.removing:Fire(crew[3])
+run(W6, 440)
+for i = 1, 2 do
+	local s6 = Data6.get(crew[i])
+	check(`Amigo {i} recebeu`, s6.event ~= nil and s6.event.last ~= nil)
+	print(`     {if s6.event and s6.event.wins then "venceu" else "chefe escapou"}; armas: {#Weapons.ensure(s6).bag}`)
+end
+for _, p in ipairs({ crew[1], crew[2] }) do
+	p.Parent = nil
+	W6.removing:Fire(p)
+end
+run(W6, 2)
+disk = disk1
 
 -- 7. servidor fechando grava todo mundo
 local wins = data2.get(p2).stats.wavesWon

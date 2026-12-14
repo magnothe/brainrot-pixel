@@ -17,6 +17,7 @@ local Sfx = require("./Sfx")
 local Sprite = require("./Sprite")
 local Theme = require("./Theme")
 local Variant = require("./Variant")
+local WeaponView = require("./WeaponView")
 
 local t = Text.t
 local hex = Theme.hex
@@ -42,6 +43,7 @@ function Economy.screen(ctx: any, o: any): any
 		title = o.title,
 		tabs = tabs,
 		tabWidth = o.tabWidth,
+		right = #(o.money or {}) * 120,
 		onTab = function(id)
 			self.tab = id
 			self:refresh()
@@ -165,14 +167,21 @@ function Economy.Bag.open(ctx: any): any
 	return Economy.screen(ctx, {
 		title = t("menu.bag"),
 		tab = "all",
-		tabs = Items.ITEM_TABS,
+		tabs = { "all", "consumable", "material", "weapons" },
 		prefix = "bag.tab",
-		tabWidth = 136,
+		tabWidth = 112,
 		money = { "gold", "gems", "brainCoins" },
-		key = function(_, save)
+		key = function(self, save)
+			if self.tab == "weapons" then
+				return `{self.weapon}|{WeaponView.key(save)}`
+			end
 			return `{selected}|{inventoryKey(save)}`
 		end,
 		build = function(self, save, body)
+			if self.tab == "weapons" then
+				WeaponView.bagTab(self, save, body)
+				return
+			end
 			local list = Items.bagList(save, self.tab, balance)
 			local cur = list[1]
 			for _, x in ipairs(list) do

@@ -11,39 +11,37 @@ Faça isto depois de testar no Studio ([COMO-TESTAR.md](COMO-TESTAR.md)).
 
 Enquanto o jogo é testado no Studio, os recursos são infinitos. No publicado vale o saldo de verdade.
 
-## 2. Criar os produtos em Robux
+## 2. Dar mais permissões à chave
 
-Abra https://create.roblox.com → seu jogo → **Monetization**. Há dois tipos:
+1. Em https://create.roblox.com, abra o seu jogo. Copie o **Universe ID** e o **Place ID** (no menu "..." do jogo)
+   para `ROBLOX_UNIVERSE_ID` e `ROBLOX_PLACE_ID`, no arquivo `roblox/.env`.
+2. Em https://create.roblox.com/dashboard/credentials, edite a chave e acrescente, só para este jogo:
+   - **Developer Products**: leitura e escrita
+   - **Game Passes**: leitura e escrita
+   - publicar a experiência (**universe:publish**)
 
-**Passes** (compra única)
+## 3. Criar os produtos em Robux
 
-| Código | Nome | Robux |
-|---|---|---|
-| pass_gold | Passe Ouro em Dobro | 99 |
-| pass_scroll | Passe Sábio | 79 |
-| speed2 | Velocidade 2× | 25 |
-| speed3 | Velocidade 3× | 49 |
+    python tools/roblox/products.py --teste
+    python tools/roblox/products.py
 
-**Developer Products** (podem ser comprados de novo)
+O primeiro só mostra a lista dos itens (passes, pacotes e skins com arte pronta), com nome e preço, e grava os ícones em `roblox/build/produtos`. O segundo
+cria tudo no Roblox e anota os números em `src/shared/Data/RobuxIds.luau`. Pode rodar de novo sem repetir nada.
 
-| Código | Nome | Robux |
-|---|---|---|
-| starter | Kit do Novato | 49 |
-| card30 | Cartão da Nonna | 99 |
-| op_cappuccino | Cappuccino Assassino (Diamante) | 149 |
-| op_tungtung | Tung Tung Tung Sahur (Arco-íris) | 249 |
-| op_tralalero | Tralalero Tralala (Cósmico) | 399 |
-| op_tralaleritos | Los Tralaleritos (Cósmico) | 499 |
-| gems_1 a gems_5 | 100, 480, 1.100, 3.200 e 7.200 gemas | 19, 59, 119, 299, 599 |
-| rgold_1 a rgold_4 | 8 mil, 40 mil, 100 mil e 320 mil de ouro | 19, 59, 119, 299 |
+Para mudar um preço, altere `src/core/data/store.json`, rode `node tools/roblox/gen_data.mjs` e depois o segundo
+comando. Não troque o nome dos itens no painel: é por ele que o script sabe o que já existe.
 
-Copie o número (ID) de cada um para `src/shared/Data/RobuxIds.luau`, na linha do código, monte o jogo de novo
-(`node tools/roblox/build_place.mjs`) e publique outra vez. Enquanto o número for 0, o botão diz "Em breve" e nada
-é vendido. O preço cobrado é sempre o do painel: use os da tabela, que são os que aparecem na loja do jogo.
+Enquanto um item não tem número, o botão dele diz "Em breve" e nada é vendido. Passe comprado no site do Roblox é
+entregue quando o jogador entra.
 
-Passe já comprado no site do Roblox é entregue quando o jogador entra.
+## 4. Publicar de novo, sem abrir o Studio
 
-## 3. Antes de abrir para todo mundo
+    python tools/roblox/publish.py
+
+Monta o jogo e publica. Serve para toda atualização daqui para a frente. Quem já está jogando continua na versão
+antiga até o servidor dele reiniciar.
+
+## 5. Antes de abrir para todo mundo
 
 - Responda o questionário de conteúdo da experiência. Diga que há **itens aleatórios pagos**: gemas compradas com
   Robux podem virar invocação. As chances já aparecem no jogo, em Ver chances.

@@ -49,6 +49,12 @@ publicado (veja [PUBLICAR.md](PUBLICAR.md)). O aviso "Sem acesso ao DataStore no
 - **Jogar > Modo História:** mapa, diálogo, fase, vitória, derrota, sair no meio e voltar ao Infinito.
 - **Bolsa, Loja e Missões:** a Loja e as Missões abrem ao avançar na História. Pegar as gemas do dia e os prêmios.
 - **Loja Premium** ("+" do ouro ou das gemas): no Studio a compra é de mentira e entrega na hora.
+- **Chefe da hora** (quadro roxo à direita): no Studio ele abre a cada 7 minutos e fica 4; no jogo publicado, de hora em
+  hora, por 8 minutos. Entrar, ver a barra e o placar, sair, voltar, e receber o prêmio no fim. Com **Test → Clients
+  and Servers** dá para testar com 2 ou mais jogadores juntos.
+- **Armas:** caem nas ondas e nas fases. Equipar pela Bolsa (aba Armas) e pela tela de Heróis; vender.
+- **Velocidade:** 1× e 2× grátis; 3× e 5× depois de comprar.
+- **Passe e skins** (Loja Premium): skin sem arte aparece como "Em breve".
 - **Engrenagem:** volumes, opções visuais e Apagar progresso.
 - **Som:** música do cenário, golpes, botões e invocação; nenhum som cortado ou emendado em outro.
 - **Heróis:** arrastar um herói para uma vaga (no celular, segure o card um instante antes de arrastar), trocar de
@@ -61,10 +67,12 @@ No Studio, gemas, ouro e pergaminhos são infinitos, só para testar. No jogo pu
     python tools/roblox/slice_art.py
     python tools/roblox/extra_art.py
     node tools/roblox/icons.mjs
+    python tools/roblox/weapons_art.py      (só se existir art/armas/folha.png)
     python tools/roblox/upload_art.py
     node tools/roblox/build_place.mjs
 
-Nesta ordem: o primeiro limpa a pasta das imagens.
+Nesta ordem: o primeiro limpa a pasta das imagens. Armas e skins novas: [armas](../art/armas/LEIA-ME.md) e
+[skins](../art/skins/LEIA-ME.md), com os prompts do Gemini.
 
 ## Desligar um herói
 

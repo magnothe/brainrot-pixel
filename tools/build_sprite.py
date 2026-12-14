@@ -35,6 +35,25 @@ PORTRAIT_H = 476
 ALPHA_MIN = 100
 
 
+def load_sheet(path):
+    """Imagem em RGBA. Fundo de uma cor só (a dos cantos) vira transparente, sem deixar contorno dessa cor."""
+    a = np.array(Image.open(path).convert('RGBA'))
+    if (a[..., 3] < 20).mean() > 0.1:
+        return a
+    back = np.median(np.concatenate([a[:8, :8, :3], a[:8, -8:, :3], a[-8:, :8, :3], a[-8:, -8:, :3]]).reshape(-1, 3), 0)
+    far = np.abs(a[..., :3].astype(int) - back).sum(-1)
+    out = far < 150
+    for _ in range(2):  # a borda mistura a cor do fundo com a do desenho
+        near = out.copy()
+        near[1:] |= out[:-1]
+        near[:-1] |= out[1:]
+        near[:, 1:] |= out[:, :-1]
+        near[:, :-1] |= out[:, 1:]
+        out |= near & (far < 330)
+    a[out] = 0
+    return a
+
+
 def bands_and_frames(a, gap=15):
     keep = a[..., 3] > ALPHA_MIN
     rows = keep.sum(1) >= 4
@@ -225,12 +244,11 @@ def body_cx(a):
     return xs.mean() if len(xs) else a.shape[1] / 2
 
 
-def main(cfg_path):
-    cfg = json.loads(Path(cfg_path).read_text(encoding='utf-8'))
+def build(cfg):
     sid = cfg['id']
     src = {}
     for key, path in cfg['images'].items():
-        a = np.array(Image.open(path).convert('RGBA'))
+        a = load_sheet(path)
         # bandGap: {key: px} espaço vazio mínimo entre linhas (menor quando uma arma quase encosta na linha de cima)
         boxes = bands_and_frames(a, cfg.get('bandGap', {}).get(key, 15))
         keep = a[..., 3] > ALPHA_MIN
@@ -275,7 +293,7 @@ def main(cfg_path):
     ref = {k: src[k][r][f].shape[0] / (h[0] if h else 1) for k, (r, f, *h) in cfg['stand'].items()}
     rows = []
     for name, key, r, fps, loop, *rng in cfg['anims']:
-        k = STAND / ref[key]
+        k = cfg.get('standH', STAND) / ref[key]
         frs = src[key][r][rng[0][0]:rng[0][1]] if rng else src[key][r]  # opcional: [ini, fim] dos quadros
         rows.append((name, [scaled(x, k) for x in frs], fps, loop))
 
@@ -302,7 +320,7 @@ def main(cfg_path):
 
     pk, pr, pf = cfg.get('portrait') or [cfg['anims'][0][1], cfg['anims'][0][2], 0]
     if pk not in src:
-        a = np.array(Image.open(cfg['portrait_image']).convert('RGBA'))
+        a = load_sheet(cfg['portrait_image'])
         src[pk] = [[crop(a, b) for b in row] for row in bands_and_frames(a)]
     p = src[pk][pr][pf]
     t = cfg.get('portraitTrim', 0)  # px da folha: corta a moldura desenhada em volta do close
@@ -311,7 +329,8 @@ def main(cfg_path):
     if cfg.get('portraitFlip'):  # close de referência virado para a esquerda
         p = p[:, ::-1]
     Image.fromarray(scaled(p, PORTRAIT_H / p.shape[0])).save(ART / 'portraits' / f'{sid}.png')
-    web_sprites.build([sid])
+    if cfg.get('web', True):  # as skins são só do Roblox
+        web_sprites.build([sid])
 
     # animações que faltam também entram no manifest (apontando para o idle) e ficam em "missing"
     missing = cfg.get('missing', [])
@@ -323,7 +342,8 @@ def main(cfg_path):
     }
     print('célula', cell_w, cell_h, 'sheet', sheet.size)
     print(json.dumps(entry))
+    return entry
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    build(json.loads(Path(sys.argv[1]).read_text(encoding='utf-8')))

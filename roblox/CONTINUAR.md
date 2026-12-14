@@ -29,9 +29,10 @@ Depois do envio, guarde no GitHub a pasta `roblox/assets` e, em `roblox/src/shar
 | R1 | Modo infinito, HUD, save, baú do descanso | Código pronto, falta testar no Studio |
 | R2 | Invocação, revelação, tela de Heróis, variantes | Código pronto, falta testar no Studio |
 | R3 | História: mapa, fases, diálogos, seta de Jogar | Código pronto, falta testar no Studio |
-| R4 | Loja e Robux, missões, Bolsa, configurações | Código pronto, falta testar no Studio e criar os produtos |
+| R4 | Loja e Robux, missões, Bolsa, configurações | Código pronto, falta testar no Studio e criar os produtos (`products.py`) |
 | R5 | Som | Código pronto, falta enviar e ouvir no Studio |
 | R5 | Segunda fonte | No Studio, procurar "Pixelify Sans" no seletor de fontes; se existir, trocar em `client/Theme.luau` |
+| R6 | Chefe da hora, armas, passe, 5× e skins | Código pronto, falta testar no Studio e fazer as artes no Gemini ([armas](../art/armas/LEIA-ME.md), [skins](../art/skins/LEIA-ME.md)) |
 | R5 | Publicação | Passo a passo em [PUBLICAR.md](PUBLICAR.md) |
 
 ## Decisões
@@ -43,6 +44,11 @@ Depois do envio, guarde no GitHub a pasta `roblox/assets` e, em `roblox/src/shar
   `src/core` da web. Os arquivos gerados em `src/shared/Data` dizem no topo qual comando os refaz.
 - Itens aleatórios pagos: onde a lei proíbe, `server/Payments.luau` (PolicyService) não vende gemas nem invocações.
 - Compra em Robux só é confirmada depois de gravada no save; o mesmo recibo nunca entrega duas vezes.
+- Chefe da hora, armas e skins só existem no Roblox. Passe e velocidades valem nos dois. Números em `src/core/data`:
+  `event.json`, `weapons.json`, `skins.json` e `store.json`; depois de mudar, `node tools/roblox/gen_data.mjs`.
+- Armas não são vendidas nem sorteadas por Robux: só caem lutando. Skins não mudam a força.
+- O chefe soma vida conforme quem entra e o tempo lutado, e só cai com alguém ainda na luta. Se mudar a força dos
+  heróis, confira `hpPerAtk` com `.tools/lune run tests/boss_calib`.
 - Sons: os mesmos da web, gerados por `tools/roblox/audio.py`. Todos os efeitos ficam num arquivo só por causa do
   limite de envios de áudio.
 

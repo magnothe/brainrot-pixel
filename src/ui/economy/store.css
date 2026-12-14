@@ -10,6 +10,12 @@
 .bl-store__big.is-starter { background: linear-gradient(120deg, #ffe9a0, #ffb84d); }
 .bl-store__big.is-card30 { background: linear-gradient(120deg, #e2f7ff, #9fdcf5); }
 .bl-store__big.is-pass_scroll { background: linear-gradient(120deg, #f8eaff, #d9b3ee); }
+.bl-store__vip {
+  flex: 1; display: grid; grid-template-columns: 320px 1fr; align-items: center; justify-items: center; gap: 24px; padding: 24px 40px;
+  font-size: 20px; background: linear-gradient(120deg, #ffe9a0, #ffb84d 55%, #f0708a); border: 3px solid var(--ink);
+}
+.bl-store__vip .bl-store__name { font-size: 40px; }
+.bl-store__vip ul { margin: 0 0 24px; padding-left: 24px; line-height: 1.7; }
 .bl-store__big.is-owned { filter: saturate(0.5); }
 .bl-store__bigart { display: grid; place-items: center; flex: 0 0 130px; background: rgba(255, 255, 255, 0.5); border: 2px solid var(--ink); }
 .bl-store__bigbody { flex: 1; min-width: 0; font-size: 16px; }

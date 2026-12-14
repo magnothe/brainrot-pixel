@@ -16,7 +16,7 @@ import { PixelIcon } from '../PixelIcon.jsx';
 import { ScreenFrame, currentDay } from './EconomyScreens.jsx';
 import './store.css';
 
-const TABS = ['offers', 'heroes', 'gems', 'gold', 'boost'];
+const TABS = ['vip', 'offers', 'heroes', 'gems', 'gold', 'boost'];
 const GRANT_ICON = { gems: 'gem', gold: 'coin', freeSummons: 'pizza' };
 
 export function formatTurbo(ms) {
@@ -162,6 +162,25 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
             ))}
           </div>
         )}
+
+        {tab === 'vip' &&
+          robuxOffers(save, 'vip').map((p) => (
+            <div key={p.id} className={`bl-store__vip ${p.owned ? 'is-owned' : ''}`}>
+              <PixelIcon name={p.icon} size={180} />
+              <div>
+                <b className="bl-store__name">{t(`store.${p.id}`)}</b>
+                <p>{t(`store.${p.id}.desc`)}</p>
+                <ul>
+                  {[1, 2, 3].map((n) => (
+                    <li key={n}>{t(`store.vip.b${n}`)}</li>
+                  ))}
+                </ul>
+                <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => setConfirm(p)}>
+                  {p.owned ? t('store.owned') : <RobuxPrice n={p.robux} />}
+                </Button>
+              </div>
+            </div>
+          ))}
 
         {tab === 'heroes' && (
           <div className="bl-store__packs is-heroes">

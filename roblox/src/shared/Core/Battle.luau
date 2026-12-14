@@ -54,8 +54,8 @@ local function makeUnit(b: Battle, spec: any, side: string): Unit
 		hp = if spec.hp then math.max(1, math.min(hp, Util.round(spec.hp))) else hp,
 		atk = Util.round(s.atk * (spec.atkMult or 1)),
 		def = Util.round(s.def * (spec.defMult or 1)),
-		spd = s.spd,
-		crit = s.crit,
+		spd = s.spd * (spec.spdMult or 1), -- arma (só no Roblox)
+		crit = s.crit + (spec.critAdd or 0),
 		ranged = s.range == "ranged",
 		shield = 0,
 		energy = math.min(cfg.combat.energyMax, spec.energy or 0),
@@ -73,6 +73,8 @@ local function makeUnit(b: Battle, spec: any, side: string): Unit
 		isBoss = spec.isBoss == true,
 		corrupted = spec.corrupted == true,
 		variant = spec.variant or "normal",
+		skin = spec.skin,
+		look = spec.skin or spec.hero.id, -- desenho na tela
 		scale = spec.scale or 1,
 		ultRequested = false,
 	}

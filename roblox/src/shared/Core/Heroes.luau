@@ -5,6 +5,7 @@ local Save = require("./Save")
 local Stats = require("./Stats")
 local Util = require("./Util")
 local Wallet = require("./Wallet")
+local Weapons = require("./Weapons")
 
 local Heroes = {}
 
@@ -148,13 +149,15 @@ function Heroes.heroInfo(save: any, hero: any, balance: any): any
 	local level = if owned then owned.level else 1
 	local seals = if owned then owned.seals else 0
 	local variant = (owned and owned.variant) or "normal"
-	local stats = Stats.heroStats(hero, level, seals, balance, variant)
+	local weapon = if owned and owned.weapon then Weapons.find(save, owned.weapon) else nil
+	local stats = Weapons.applyTo(Stats.heroStats(hero, level, seals, balance, variant), weapon)
 	return {
 		hero = hero,
 		owned = owned,
 		level = level,
 		seals = seals,
 		variant = variant,
+		weapon = weapon,
 		stats = stats,
 		power = Stats.power(stats, balance),
 	}

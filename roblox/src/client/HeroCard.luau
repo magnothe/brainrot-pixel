@@ -9,6 +9,7 @@ local Kit = require("./Kit")
 local Sprite = require("./Sprite")
 local Theme = require("./Theme")
 local Variant = require("./Variant")
+local WeaponView = require("./WeaponView")
 
 local HeroCard = {}
 
@@ -33,16 +34,20 @@ local function artBack(art: Frame, rarity: string, variant: string?)
 end
 
 -- Desenho do herói no card. Só os Míticos se mexem; devolve a função que anda a animação deles.
-local function artHero(art: Frame, hero: any, w: number, h: number, variant: string?): (number) -> ()
-	if hero.rarity == "Mitico" then
-		return Sprite.view(art, hero.id, w, h, { variant = variant })
+-- Com skin, entra a arte dela, sem a tinta da variante.
+local function artHero(art: Frame, hero: any, w: number, h: number, variant: string?, skin: string?): (number) -> ()
+	if skin then
+		variant = nil
 	end
-	Sprite.portrait(art, hero.id, w, h, variant)
+	if hero.rarity == "Mitico" then
+		return Sprite.view(art, skin or hero.id, w, h, { variant = variant })
+	end
+	Sprite.portrait(art, skin or hero.id, w, h, variant)
 	return Variant.sparkles(art, variant, w, h, 1) or function() end
 end
 
 -- Card do time em batalha. hero = entrada do roster. onClick = soltar o Especial (só com a automática desligada).
-function HeroCard.new(parent: Instance, x: number, y: number, hero: any, variant: string?, onClick: () -> ()): any
+function HeroCard.new(parent: Instance, x: number, y: number, hero: any, variant: string?, onClick: () -> (), skin: string?): any
 	local color = Theme.rarity[hero.rarity]
 	local root = Kit.frame(parent, x, y, HeroCard.WIDTH, HeroCard.HEIGHT)
 	Kit.frame(root, 0, 4, HeroCard.WIDTH, HeroCard.HEIGHT, Theme.ink, 0.45)
@@ -53,7 +58,7 @@ function HeroCard.new(parent: Instance, x: number, y: number, hero: any, variant
 	local art = Kit.frame(inner, 0, 0, ART_W, ART_H, Theme.white)
 	art.ClipsDescendants = true
 	artBack(art, hero.rarity, variant)
-	local tick = artHero(art, hero, ART_W, ART_H, variant)
+	local tick = artHero(art, hero, ART_W, ART_H, variant, skin)
 	Kit.frame(inner, 0, ART_H, ART_W, 2, Theme.ink)
 
 	local lvBox = Kit.frame(art, 3, 3, 38, 14, Theme.ink)
@@ -102,7 +107,7 @@ function HeroCard.new(parent: Instance, x: number, y: number, hero: any, variant
 	return card
 end
 
-export type FullOptions = { level: number?, seals: number?, variant: string?, locked: boolean? }
+export type FullOptions = { level: number?, seals: number?, variant: string?, locked: boolean?, skin: string?, weapon: string? }
 
 HeroCard.FULL_HEIGHT = 164
 
@@ -128,7 +133,7 @@ function HeroCard.full(parent: Instance, x: number, y: number, w: number, hero: 
 		label.ImageColor3 = Color3.new(0, 0, 0)
 		label.ImageTransparency = 0.25
 	else
-		tick = artHero(art, hero, aw, ah, variant)
+		tick = artHero(art, hero, aw, ah, variant, o.skin)
 	end
 	Kit.frame(inner, 0, ah, aw, 2, Theme.ink)
 
@@ -141,6 +146,9 @@ function HeroCard.full(parent: Instance, x: number, y: number, w: number, hero: 
 	if o.seals and o.seals > 0 then
 		local seal = Kit.frame(over, 3, 20, 22, 14, Theme.gold)
 		Kit.text(seal, `+{o.seals}`, 0, 0, 22, 14, { size = 10 })
+	end
+	if o.weapon then
+		WeaponView.icon(over, o.weapon, aw - 29, ah - 29, 26)
 	end
 	local stars = Roster.rarityStars(hero.rarity)
 	Kit.stars(over, aw - 3 - stars * 12, 3, hero.rarity, 11)

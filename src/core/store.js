@@ -26,7 +26,7 @@ export function robuxOffers(save, tab) {
     .filter((p) => !tab || p.tab === tab)
     .map((p) => {
       let owned = !!p.once && !!s.bought[p.id];
-      if (p.pass) owned = !!s.passes[p.pass] || (p.pass === 'speed2' && !!s.passes.speed3); // o 3× já inclui o 2×
+      if (p.pass) owned = !!s.passes[p.pass] || (p.pass === 'speed3' && maxSpeed(save) >= 3); // já vem no 5× e no Passe Brainrot
       if (p.hero) owned = !!save.heroes[p.hero.id]?.variants?.[p.hero.variant];
       return { ...p, owned, double: !!p.firstDouble && !s.bought[p.id] };
     });
@@ -54,10 +54,10 @@ function giveHero(save, { id, variant, level }, now) {
   addVariant(owned, variant);
 }
 
-/** Maior velocidade de batalha liberada: 1× grátis, 2× e 3× com passe. */
+/** Maior velocidade de batalha liberada: até 2× grátis; 3× e 5× com passe (o Passe Brainrot inclui o 3×). */
 export function maxSpeed(save) {
   const { passes } = ensureStore(save);
-  return passes.speed3 ? 3 : passes.speed2 ? 2 : 1;
+  return passes.speed5 ? 5 : passes.speed3 || passes.vip ? 3 : 2;
 }
 
 /**
@@ -121,18 +121,19 @@ export function turboLeft(save, now) {
 /** Multiplicadores ativos. O Turbo vale só jogando (não no baú de quando você está fora). */
 export function rewardMults(save, now, { idle = false } = {}) {
   const s = ensureStore(save);
-  const m = { gold: 1, xp: 1, scroll: 1 };
+  const m = { gold: 1, xp: 1, scroll: 1, gems: 1 };
   const apply = (b) => Object.entries(b).forEach(([k, v]) => (m[k] *= v));
   for (const [id, b] of Object.entries(STORE.passes)) if (s.passes[id]) apply(b);
   if (!idle && turboLeft(save, now) > 0) apply(STORE.turbo);
   return m;
 }
 
-/** Recompensa com os multiplicadores aplicados (gemas não mudam). */
+/** Recompensa com os multiplicadores aplicados. */
 export function boostReward(save, reward, now, opts) {
   const m = rewardMults(save, now, opts);
   const items = Object.fromEntries(
     Object.entries(reward.items ?? {}).map(([id, n]) => [id, id.startsWith('scroll_') ? n * m.scroll : n]),
   );
-  return { ...reward, gold: (reward.gold ?? 0) * m.gold, xp: (reward.xp ?? 0) * m.xp, items };
+  const times = (k) => Math.round((reward[k] ?? 0) * m[k]);
+  return { ...reward, gold: times('gold'), xp: times('xp'), gems: times('gems'), items };
 }

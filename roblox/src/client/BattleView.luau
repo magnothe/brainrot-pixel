@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Anim = require(Shared.Core.Anim)
 local Battle = require(Shared.Core.Battle)
+local Skins = require(Shared.Core.Skins)
 local Game = require(Shared.Game)
 local Text = require(Shared.Text)
 local Arena = require("./Arena")
@@ -35,6 +36,8 @@ local AURA: { [string]: { motes: number, color: Color3? } } = {
 	Lendario = { motes = 4, color = hex("ffce4a") },
 	Mitico = { motes = 5 }, -- arco-íris
 }
+
+local SKIN_MOTES = 9 -- faíscas de quem usa skin, nas cores dela
 
 local BattleView = {}
 BattleView.__index = BattleView
@@ -88,15 +91,20 @@ function BattleView.new(root: Frame, visual: { [string]: boolean }): any
 	return self
 end
 
+-- Variante que tinge o desenho: com skin, a arte dela aparece do jeito que é
+local function tintOf(u: any): string?
+	return if u.skin then nil else u.variant
+end
+
 ------------------------------------------------------------ preparo
 
 -- Todos desta batalha já podem ser desenhados? Pede o que faltar.
 function BattleView:isReady(battle: any): boolean
 	local ok = true
 	for _, u in ipairs(battle.units) do
-		local special = Variant.special(u.variant) ~= nil
-		Images.loadHero(u.heroId, special)
-		ok = ok and Images.heroReady(u.heroId, special)
+		local special = Variant.special(tintOf(u)) ~= nil
+		Images.loadHero(u.look, special)
+		ok = ok and Images.heroReady(u.look, special)
 	end
 	return ok
 end
@@ -122,7 +130,7 @@ function BattleView:clear()
 end
 
 function BattleView:unitScale(u: any): number
-	local def = Sprite.def(u.heroId)
+	local def = Sprite.def(u.look)
 	local base = if def then math.clamp(TARGET_H / Anim.contentHeight(def), 0.4, 1) else 1
 	local rows = Game.balance.arena.rowsY
 	local depth = 0.95 + 0.05 * ((u.homeY - rows[1]) / (rows[2] - rows[1]))
@@ -130,7 +138,7 @@ function BattleView:unitScale(u: any): number
 end
 
 function BattleView:unitHeight(u: any): number
-	local def = Sprite.def(u.heroId)
+	local def = Sprite.def(u.look)
 	return (if def then Anim.contentHeight(def) else 160) * self:unitScale(u)
 end
 
@@ -195,10 +203,10 @@ function BattleView:visFor(u: any): any
 		parts = bar,
 		motes = {},
 	}
-	if Sprite.available(u.heroId) then
-		v.label = Sprite.new(body, u.heroId, u.variant)
+	if Sprite.available(u.look) then
+		v.label = Sprite.new(body, u.look, tintOf(u))
 		v.label.ZIndex = 2
-		if Variant.special(u.variant) and self.visual.effects then
+		if Variant.special(tintOf(u)) and self.visual.effects then
 			v.sparkBox = Kit.frame(body, 0, 0, v.height * 0.8, v.height)
 			v.sparkBox.AnchorPoint = Vector2.new(0.5, 1)
 			v.sparkBox.ZIndex = 3
@@ -422,6 +430,9 @@ function BattleView:onEvent(ev: any, battle: any)
 	elseif kind == "stageLose" then
 		self:showBanner(t("story.defeat"), hex("f7b97a"), 1.6)
 		return
+	elseif kind == "roundEnd" then
+		self:showBanner(t("event.round"), hex("f7b97a"), 1.2)
+		return
 	elseif kind == "waveLose" then
 		self:showBanner(t("battle.retreat"), hex("f7b97a"), 1.2)
 		return
@@ -529,7 +540,7 @@ local function pickAnim(self: any, u: any, v: any, run: any): string
 		return "ultimate"
 	end
 	if v.anim == "hurt" or v.anim == "summon" then
-		local def = Sprite.def(u.heroId)
+		local def = Sprite.def(u.look)
 		if def and self.clock - v.start < Anim.duration(Anim.resolve(def, v.anim)) then
 			return v.anim
 		end
@@ -547,7 +558,8 @@ end
 
 -- Aura discreta do seu time: poucas faíscas subindo devagar, conforme a raridade
 function BattleView:drawAura(u: any, v: any)
-	local st = AURA[u.rarity]
+	local skin = Skins.def(u.skin)
+	local st = if skin then { motes = SKIN_MOTES } else AURA[u.rarity]
 	if not st or not self.visual.effects or u.side ~= "player" or not u.alive then
 		for _, m in ipairs(v.motes) do
 			m.Visible = false
@@ -564,7 +576,7 @@ function BattleView:drawAura(u: any, v: any)
 		local r = hash(i + u.slot * 13 + 1)
 		local p = frac(time * (0.16 + r * 0.12) + i / st.motes)
 		m.Visible = true
-		m.BackgroundColor3 = st.color or Color3.fromHSV(r, 0.45, 1)
+		m.BackgroundColor3 = if skin then hex(skin.aura[i % #skin.aura + 1]) else st.color or Color3.fromHSV(r, 0.45, 1)
 		m.BackgroundTransparency = 1 - 0.7 * math.sin(p * math.pi)
 		m.Position = UDim2.fromOffset(
 			math.floor((u.x + (hash(i * 7.7 + u.slot) - 0.5) * v.height) / 4 + 0.5) * 4,
@@ -574,7 +586,7 @@ function BattleView:drawAura(u: any, v: any)
 end
 
 function BattleView:drawUnit(u: any, v: any)
-	local def = Sprite.def(u.heroId)
+	local def = Sprite.def(u.look)
 	local tt = self.clock - v.start
 	local alpha = 1
 	if not u.alive then
@@ -596,7 +608,7 @@ function BattleView:drawUnit(u: any, v: any)
 	-- só vira de costas quem está de fato andando de volta
 	local back = u.state == "returning" and v.anim ~= "stun"
 	local flip = if u.side == "enemy" then not back else back
-	Sprite.draw(v.label, u.heroId, Anim.resolve(def, v.anim), tt, u.x, u.y, v.scale, flip, alpha)
+	Sprite.draw(v.label, u.look, Anim.resolve(def, v.anim), tt, u.x, u.y, v.scale, flip, alpha)
 	v.label.ImageColor3 = if self.real < v.flashUntil
 		then HIT_TINT
 		elseif u.corrupted then CORRUPT_TINT
@@ -679,9 +691,13 @@ function BattleView:drawBossBar(battle: any, waiting: boolean)
 	local show = boss ~= nil and not waiting and (boss.alive or not battle.result)
 	self.boss.Visible = show
 	if show then
-		self.bossFill.Size = UDim2.fromOffset(520 * boss.hp / boss.maxHp, 18)
+		local hp, max = boss.hp, boss.maxHp
+		if self.sharedHp then -- chefe da hora: a barra é a de todos
+			hp, max = self.sharedHp.hp, self.sharedHp.max
+		end
+		self.bossFill.Size = UDim2.fromOffset(520 * math.clamp(hp / max, 0, 1), 18)
 		self.bossName.Text = `{t("battle.boss")} · {boss.name}`
-		self.bossHp.Text = `{math.ceil(boss.hp)} / {boss.maxHp}`
+		self.bossHp.Text = `{Text.number(math.ceil(hp))} / {Text.number(max)}`
 	end
 end
 
@@ -705,7 +721,7 @@ function BattleView:render(run: any, simDt: number, realDt: number, waiting: boo
 	end
 
 	for _, u in ipairs(b.units) do
-		if waiting and (u.side == "enemy" or not Images.heroReady(u.heroId, Variant.special(u.variant) ~= nil)) then
+		if waiting and (u.side == "enemy" or not Images.heroReady(u.look, Variant.special(tintOf(u)) ~= nil)) then
 			continue
 		end
 		local v = self:visFor(u)

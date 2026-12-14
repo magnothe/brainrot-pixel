@@ -15,7 +15,8 @@ export type ActionName =
 	| "eat" | "buyOffer" | "claimFree" | "claimMission" | "claimAll"
 	| "claimCard" | "buyGems" | "buyRobux" | "visual"
 	| "volume" | "reset"
-export type FeedName = "state" | "wave" | "waveEnd" | "command" | "clock" | "bought"
+	| "equipWeapon" | "sellWeapon" | "sellWeak" | "equipSkin" | "buySkin" | "joinEvent" | "leaveEvent"
+export type FeedName = "state" | "wave" | "waveEnd" | "command" | "clock" | "bought" | "event" | "eventEnd"
 
 function Net.create(): (RemoteFunction, RemoteEvent)
 	local folder = Instance.new("Folder")

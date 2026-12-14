@@ -34,7 +34,7 @@ const write = (name, data, note) =>
   writeFileSync(new URL(`${name}.luau`, out), `-- ${note} Não edite à mão: rode node tools/roblox/gen_data.mjs\nlocal ${name}: any = ${lua(data)}\n\nreturn ${name}\n`);
 
 if (process.argv[1]?.endsWith('gen_data.mjs')) {
-  for (const n of ['balance', 'items', 'skills', 'store', 'story']) {
+  for (const n of ['balance', 'event', 'items', 'skills', 'skins', 'store', 'story', 'weapons']) {
     write(n[0].toUpperCase() + n.slice(1), read(`src/core/data/${n}.json`), `Gerado de src/core/data/${n}.json.`);
   }
   write('Roster', read('public/assets/roster.json'), 'Gerado de public/assets/roster.json.');

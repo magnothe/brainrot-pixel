@@ -3,6 +3,7 @@
 -- grantRobux() roda dentro do ProcessReceipt, no servidor: o mesmo recibo nunca entrega duas vezes.
 local STORE = require("../Data/Store")
 local Save = require("./Save")
+local Skins = require("./Skins")
 local Util = require("./Util")
 local Variants = require("./Variants")
 local Wallet = require("./Wallet")
@@ -10,6 +11,13 @@ local Wallet = require("./Wallet")
 local Store = {}
 
 Store.STORE = STORE
+-- Tudo o que se vende em Robux: a lista da loja e as skins que já têm arte
+Store.ROBUX = table.clone(STORE.robux)
+for _, skin in ipairs(Skins.LIST) do
+	if Skins.ready(skin.id) then
+		table.insert(Store.ROBUX, { id = skin.id, type = "product", robux = skin.robux, once = true, tab = "skins", icon = "star", skin = true })
+	end
+end
 local MAX_RECEIPTS = 200
 
 function Store.ensureStore(save: any): any
@@ -26,12 +34,15 @@ end
 function Store.robuxOffers(save: any, tab: string?): { any }
 	local s = Store.ensureStore(save)
 	local out = {}
-	for _, p in ipairs(STORE.robux) do
+	for _, p in ipairs(Store.ROBUX) do
 		if not tab or p.tab == tab then
 			local owned = p.once == true and (s.bought[p.id] or 0) > 0
 			if p.pass then
-				-- o 3× já inclui o 2×
-				owned = s.passes[p.pass] == true or (p.pass == "speed2" and s.passes.speed3 == true)
+				-- o 3× já vem no 5× e no Passe Brainrot
+				owned = s.passes[p.pass] == true or (p.pass == "speed3" and Store.maxSpeed(save) >= 3)
+			end
+			if p.skin then
+				owned = Skins.owned(save)[p.id] == true
 			end
 			if p.hero then
 				local h = save.heroes[p.hero.id]
@@ -93,10 +104,10 @@ function Store.feedsSummon(p: any): boolean
 	return p.card ~= nil or (p.grant ~= nil and ((p.grant.gems or 0) > 0 or (p.grant.freeSummons or 0) > 0))
 end
 
--- Maior velocidade de batalha liberada: 1× grátis, 2× e 3× com passe
+-- Maior velocidade de batalha liberada: até 2× grátis; 3× e 5× com passe (o Passe Brainrot inclui o 3×)
 function Store.maxSpeed(save: any): number
 	local passes = Store.ensureStore(save).passes
-	return if passes.speed3 then 3 elseif passes.speed2 then 2 else 1
+	return if passes.speed5 then 5 elseif passes.speed3 or passes.vip then 3 else 2
 end
 
 -- Entrega um produto já pago em Robux: { ok, reason?, duplicate?, gems? }
@@ -119,6 +130,9 @@ function Store.grantRobux(save: any, productId: string, receiptId: string, now: 
 	end
 	if p.pass then
 		s.passes[p.pass] = true
+	end
+	if p.skin then
+		Skins.give(save, p.id)
 	end
 	if p.card then
 		s.card.daysLeft += p.card.days
@@ -184,7 +198,7 @@ end
 -- Multiplicadores ativos. O Turbo vale só jogando (não no baú de quando você está fora).
 function Store.rewardMults(save: any, now: number, idle: boolean?): any
 	local s = Store.ensureStore(save)
-	local m: any = { gold = 1, xp = 1, scroll = 1 }
+	local m: any = { gold = 1, xp = 1, scroll = 1, gems = 1 }
 	local function apply(b: any)
 		for k, v in pairs(b) do
 			m[k] *= v
@@ -198,17 +212,25 @@ function Store.rewardMults(save: any, now: number, idle: boolean?): any
 	if not idle and Store.turboLeft(save, now) > 0 then
 		apply(STORE.turbo)
 	end
+	if save.paidRandomBlocked then
+		m.gems = 1 -- onde a lei proíbe sorteio pago, o passe não rende gemas (elas viram invocação)
+	end
 	return m
 end
 
--- Recompensa com os multiplicadores aplicados (gemas não mudam)
+-- Recompensa com os multiplicadores aplicados
 function Store.boostReward(save: any, reward: any, now: number, idle: boolean?): any
 	local m = Store.rewardMults(save, now, idle)
 	local items = {}
 	for id, n in pairs(reward.items or {}) do
 		items[id] = if string.sub(id, 1, 7) == "scroll_" then n * m.scroll else n
 	end
-	return Util.merge(reward, { gold = (reward.gold or 0) * m.gold, xp = (reward.xp or 0) * m.xp, items = items })
+	return Util.merge(reward, {
+		gold = Util.round((reward.gold or 0) * m.gold),
+		xp = Util.round((reward.xp or 0) * m.xp),
+		gems = Util.round((reward.gems or 0) * m.gems),
+		items = items,
+	})
 end
 
 return Store

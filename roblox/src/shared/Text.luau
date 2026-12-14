@@ -1,11 +1,12 @@
 --!strict
 -- Textos do jogo. t("common.level", { n = 8 }) → "Nv 8". Chave ausente devolve a própria chave.
 local TextPt = require("./Data/TextPt")
+local TextRoblox = require("./Data/TextRoblox")
 
 local Text = {}
 
 function Text.t(key: string, vars: { [string]: any }?): string
-	local s: string = TextPt[key] or key
+	local s: string = TextRoblox[key] or TextPt[key] or key
 	for k, v in pairs(vars or {}) do
 		-- função no lugar do texto novo, para um "%" no valor não virar comando do gsub
 		s = string.gsub(s, "{" .. k .. "}", function()

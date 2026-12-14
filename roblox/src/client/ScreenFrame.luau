@@ -14,6 +14,7 @@ export type Options = {
 	title: string,
 	tabs: { { id: string, text: string } }?,
 	tabWidth: number?,
+	right: number?, -- largura ocupada no canto direito (moedas)
 	onTab: ((string) -> ())?,
 	onClose: () -> (),
 }
@@ -35,7 +36,9 @@ function ScreenFrame.new(root: Instance, o: Options): any
 	Kit.button(screen, "X", 1212, 12, 54, 64, "danger", o.onClose)
 	local setTab = function(_: string) end
 	if o.tabs then
-		setTab = Kit.tabs(head, o.tabs, left + 290, 2, o.tabWidth or 160, 48, 17, o.onTab :: any)
+		-- encolhe se não couber entre o título e as moedas
+		local room = (ScreenFrame.HEAD_W - (o.right or 0) - left - 296) / #o.tabs - 4
+		setTab = Kit.tabs(head, o.tabs, left + 290, 2, math.floor(math.min(o.tabWidth or 160, room)), 48, 17, o.onTab :: any)
 	end
 	return { screen = screen, head = head, setTab = setTab }
 end

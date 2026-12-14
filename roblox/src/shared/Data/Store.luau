@@ -58,8 +58,9 @@ local Store: any = {
 		{ id = "rgold_2", type = "product", robux = 59, tab = "gold", icon = "coin", grant = { gold = 40000 } },
 		{ id = "rgold_3", type = "product", robux = 119, tab = "gold", icon = "coin", grant = { gold = 100000 } },
 		{ id = "rgold_4", type = "product", robux = 299, tab = "gold", icon = "coin", grant = { gold = 320000 } },
-		{ id = "speed2", type = "pass", robux = 25, once = true, tab = "boost", icon = "play", pass = "speed2" },
+		{ id = "vip", type = "pass", robux = 499, once = true, tab = "vip", icon = "star", pass = "vip" },
 		{ id = "speed3", type = "pass", robux = 49, once = true, tab = "boost", icon = "play", pass = "speed3" },
+		{ id = "speed5", type = "pass", robux = 99, once = true, tab = "boost", icon = "play", pass = "speed5" },
 	},
 	gems = {
 		{ id = "turbo", gems = 80, tab = "gold", icon = "coffee", turboMinutes = 60 },
@@ -70,7 +71,7 @@ local Store: any = {
 		{ id = "scrolls_2", gems = 500, tab = "boost", icon = "scroll", grant = { items = { scroll_l = 15 } } },
 	},
 	turbo = { gold = 2, xp = 2, scroll = 2 },
-	passes = { gold = { gold = 2 }, scroll = { scroll = 2 } },
+	passes = { gold = { gold = 2 }, scroll = { scroll = 2 }, vip = { gold = 1.5, xp = 1.5, gems = 1.5 } },
 }
 
 return Store

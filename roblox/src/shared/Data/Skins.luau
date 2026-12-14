@@ -1,0 +1,55 @@
+-- Gerado de src/core/data/skins.json. Não edite à mão: rode node tools/roblox/gen_data.mjs
+local Skins: any = {
+	list = {
+		{
+			id = "skin_tralalero",
+			hero = "tralalero",
+			name = "Tralalero Imperador Abissal",
+			robux = 299,
+			gems = 9000,
+			aura = { "2ad4ff", "0a5cff", "c8f6ff" },
+		},
+		{
+			id = "skin_tungtung",
+			hero = "tungtung",
+			name = "Tung Tung Samurai das Trevas",
+			robux = 299,
+			gems = 9000,
+			aura = { "ff2a2a", "7a0010", "ffb02a" },
+		},
+		{
+			id = "skin_bombardiro",
+			hero = "bombardiro",
+			name = "Bombardiro Dragão de Guerra",
+			robux = 299,
+			gems = 9000,
+			aura = { "ff7a1a", "ffd23a", "ff3a1a" },
+		},
+		{
+			id = "skin_cappuccino",
+			hero = "cappuccino08",
+			name = "Cappuccino Ninja Espectral",
+			robux = 199,
+			gold = 2000000,
+			aura = { "9a4bff", "4a1a90", "e0c0ff" },
+		},
+		{
+			id = "skin_ballerina",
+			hero = "ballerina07",
+			name = "Ballerina Rainha de Cristal",
+			robux = 199,
+			gems = 6000,
+			aura = { "ff9ae0", "c8f0ff", "ffffff" },
+		},
+		{
+			id = "skin_brr",
+			hero = "brr06",
+			name = "Brr Brr Guardião Ancestral",
+			robux = 199,
+			gold = 2000000,
+			aura = { "5aff8a", "1a9a5a", "e0ffc0" },
+		},
+	},
+}
+
+return Skins

@@ -22,6 +22,9 @@ ART = ROOT / 'art'
 OUT = ROOT / 'roblox' / 'build' / 'images'
 DATA = ROOT / 'roblox' / 'src' / 'shared' / 'Data'
 MANIFEST = json.loads((ROOT / 'public/assets/manifest.json').read_text(encoding='utf8'))['characters']
+SKINS = ART / 'skins' / 'manifest.json'  # skins prontas, no mesmo formato (art/skins/LEIA-ME.md)
+if SKINS.exists():
+    MANIFEST.update(json.loads(SKINS.read_text(encoding='utf8')))
 MAX = 1024  # acima disso o Roblox pode reduzir a imagem
 PAD = 2  # respiro entre quadros, para um não vazar no outro
 BLEED = 1  # sobra em volta de cada pedaço de fundo, contra emendas

@@ -28,14 +28,14 @@ class Kind:
 
 IMAGES = Kind('images', 'png', 'image/png', 'Image', 'image-ids.json', 'ImageIds', 'imagens', 'python tools/roblox/slice_art.py')
 SOUNDS = Kind('audio', 'wav', 'audio/wav', 'Audio', 'audio-ids.json', 'AudioIds', 'sons', 'python tools/roblox/audio.py')
-API = 'https://apis.roblox.com/assets/v1/'
+API = 'https://apis.roblox.com/'
 
 
 class Refused(Exception):
     """Erro que não melhora tentando de novo (chave, permissão, imagem recusada)."""
 
 
-def env():
+def env(*more):
     f = ROOT / '.env'
     if not f.exists():
         sys.exit('Falta o arquivo roblox/.env. Copie roblox/.env.exemplo e preencha.')
@@ -43,15 +43,29 @@ def env():
     v = {k.strip(): x.strip().strip('"') for k, x in rows}
     if not v.get('ROBLOX_API_KEY') or not v.get('ROBLOX_USER_ID', '').isdigit():
         sys.exit('Preencha ROBLOX_API_KEY e ROBLOX_USER_ID (só números) em roblox/.env.')
+    for k in more:
+        if not v.get(k, '').isdigit():
+            sys.exit(f'Preencha {k} (so numeros) em roblox/.env. Veja roblox/PUBLICAR.md.')
     return v
 
 
-def call(key, path, body=None, ctype=None):
+def form(fields, name=None, filename=None, mime=None, data=b''):
+    """Corpo multipart: campos de texto e, no fim, um arquivo. Devolve (corpo, tipo)."""
+    b = uuid.uuid4().hex
+    out = b''.join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{x}\r\n'.encode() for k, x in fields.items())
+    if name:
+        out += (f'--{b}\r\nContent-Disposition: form-data; name="{name}"; filename="{filename}"\r\n'
+                f'Content-Type: {mime}\r\n\r\n').encode() + data + b'\r\n'
+    return out + f'--{b}--\r\n'.encode(), f'multipart/form-data; boundary={b}'
+
+
+def call(key, path, body=None, ctype=None, method=None, once=False):
+    """once = nao repete quando a resposta se perde (o pedido pode ter funcionado)."""
     for wait in (2, 5, 15, 30, 60, None):
-        req = urllib.request.Request(API + path, data=body, headers={'x-api-key': key, **({'Content-Type': ctype} if ctype else {})})
+        req = urllib.request.Request(API + path, data=body, method=method, headers={'x-api-key': key, **({'Content-Type': ctype} if ctype else {})})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
-                return json.load(r)
+                return json.loads(r.read() or b'{}')
         except urllib.error.HTTPError as e:
             text = e.read().decode('utf8', 'replace')[:300]
             if e.code not in (429, 500, 502, 503, 504) or wait is None:
@@ -59,7 +73,7 @@ def call(key, path, body=None, ctype=None):
             time.sleep(float(e.headers.get('Retry-After') or wait))
         except (urllib.error.URLError, TimeoutError) as e:
             # um envio sem resposta pode ter funcionado: no pior caso fica uma cópia sobrando na conta
-            if wait is None:
+            if wait is None or once:
                 raise Refused(str(e)) from None
             time.sleep(wait)
 
@@ -67,16 +81,13 @@ def call(key, path, body=None, ctype=None):
 def upload(v, kind, file):
     request = {'assetType': kind.asset, 'displayName': f'brainrot_{file.stem}'[:50] if kind is SOUNDS else file.stem[:50], 'description': 'Brainrot Pixel',
                'creationContext': {'creator': {'userId': v['ROBLOX_USER_ID']}}}
-    b = uuid.uuid4().hex
-    body = (f'--{b}\r\nContent-Disposition: form-data; name="request"\r\n\r\n{json.dumps(request)}\r\n'
-            f'--{b}\r\nContent-Disposition: form-data; name="fileContent"; filename="{file.name}"\r\n'
-            f'Content-Type: {kind.mime}\r\n\r\n').encode() + file.read_bytes() + f'\r\n--{b}--\r\n'.encode()
-    op = call(v['ROBLOX_API_KEY'], 'assets', body, f'multipart/form-data; boundary={b}')
+    body, ctype = form({'request': json.dumps(request)}, 'fileContent', file.name, kind.mime, file.read_bytes())
+    op = call(v['ROBLOX_API_KEY'], 'assets/v1/assets', body, ctype)
     for i in range(40):
         if op.get('done'):
             break
         time.sleep(min(1 + i * 0.5, 5))
-        op = call(v['ROBLOX_API_KEY'], op['path'])
+        op = call(v['ROBLOX_API_KEY'], f"assets/v1/{op['path']}")
     if op.get('error') or not op.get('response', {}).get('assetId'):
         raise Refused(json.dumps(op.get('error') or op)[:300])
     r = op['response']

@@ -3,6 +3,7 @@
 // Rode depois do slice_art.py (ele limpa a pasta).   node tools/roblox/icons.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
+import { WEAPON_ICONS, WEAPON_PALETTE } from './weapon_icons.mjs';
 import { createRng, int, next } from '../../src/core/rng.js';
 
 const root = new URL('../../', import.meta.url);
@@ -77,11 +78,12 @@ function iconCell(grid, palette) {
 
 // itens que usam o mesmo desenho com outras cores (pergaminhos)
 const painted = JSON.parse(read('src/core/data/items.json')).items.filter((it) => Object.keys(it.palette).length);
-const names = [...Object.keys(ICONS), ...RAINBOW.map((_, i) => `star${i + 1}`), ...painted.map((it) => it.id)];
+const names = [...Object.keys(ICONS), ...RAINBOW.map((_, i) => `star${i + 1}`), ...painted.map((it) => it.id), ...Object.keys(WEAPON_ICONS).map((id) => `w_${id}`)];
 const cells = [
   ...Object.values(ICONS).map((g) => iconCell(g, PALETTE)),
   ...RAINBOW.map((c) => iconCell(ICONS.star, { ...PALETTE, y: c, Y: '#ffffff' })),
   ...painted.map((it) => iconCell(ICONS[it.icon], { ...PALETTE, ...it.palette })),
+  ...Object.values(WEAPON_ICONS).map((g) => iconCell(g, { ...PALETTE, ...WEAPON_PALETTE })),
 ];
 const pizza = Array.from({ length: 51 }, (_, i) => ({ side: PIZZA_N, at: (x, y) => pizzaPixel(x, y, i * 2) }));
 

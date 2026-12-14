@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
 local Net = require(Shared.Net)
+local BossFight = require(Shared.Core.BossFight)
 local Replay = require(Shared.Core.Replay)
 local Store = require(Shared.Core.Store)
 local Story = require(Shared.Core.Story)
@@ -14,6 +15,7 @@ local Text = require(Shared.Text)
 local Arena = require("./Arena")
 local BattleView = require("./BattleView")
 local Economy = require("./Economy")
+local EventScreen = require("./EventScreen")
 local HeroesScreen = require("./HeroesScreen")
 local Hud = require("./Hud")
 local Images = require("./Images")
@@ -24,6 +26,7 @@ local Stage = require("./Stage")
 local StoreScreen = require("./StoreScreen")
 local StoryFlow = require("./StoryFlow")
 local Summon = require("./Summon")
+local WeaponView = require("./WeaponView")
 local Theme = require("./Theme")
 
 local t = Text.t
@@ -44,6 +47,7 @@ local action, feed = Net.wait()
 local visual = Visual.visualOf(nil)
 local view = BattleView.new(root, visual)
 local INFINITE_SCENE = "piazza_arena"
+local SPEEDS = { 1, 2, 3, 5 }
 local scene = INFINITE_SCENE
 Arena.set(view.arena, scene)
 Images.load("ui", { "ui_icons", "ui_pizza", "ui_cloth", "ui_glow", "ui_rays", "ui_rays_mythic", "ui_speakers", "ui_fog" })
@@ -64,6 +68,8 @@ local upcoming: Wave? = nil
 local control = { speed = 1, paused = false, auto = true }
 local save: any = nil
 local hud: any
+local event: any -- chefe da hora
+local speedHint = false
 
 ------------------------------------------------------------ pedidos ao servidor
 
@@ -152,13 +158,20 @@ hud = Hud.new(root, visual, {
 		ask("pause", not control.paused)
 	end,
 	speed = function()
-		local max = if save then Store.maxSpeed(save) else 1
-		if max == 1 then
-			Kit.toast(t("battle.speedLocked"))
-			openStore("boost")
-		else
-			ask("speed", control.speed % max + 1)
+		if current and current.info.mode == "event" then
+			Kit.toast(t("event.speed", { n = control.speed }))
+			return
 		end
+		local max = if save then Store.maxSpeed(save) else 1
+		local n = SPEEDS[(table.find(SPEEDS, control.speed) or 0) % #SPEEDS + 1]
+		if n > max then
+			n = 1
+			if not speedHint then -- lembra uma vez só que dá para ir mais rápido
+				speedHint = true
+				Kit.toast(t("battle.speedLocked"))
+			end
+		end
+		ask("speed", n)
 	end,
 	auto = function()
 		ask("auto", not control.auto)
@@ -189,22 +202,51 @@ hud = Hud.new(root, visual, {
 	settings = function()
 		openScreen(Settings)
 	end,
+	event = function()
+		if save and not open then
+			event:openWindow()
+		end
+	end,
 	play = function()
 		flow:openPlay()
 	end,
 	leave = function()
 		if current and current.info.mode == "story" then
 			flow:confirmLeave(current.info.chapter)
+		elseif current and current.info.mode == "event" then
+			ask("leaveEvent")
 		end
 	end,
 } :: Hud.Callbacks)
 hud.layer.Visible = false
+event = EventScreen.new({
+	root = root,
+	layer = hud.layer,
+	ask = ask,
+	busy = function()
+		return current ~= nil and current.info.mode == "story"
+	end,
+})
 
 ------------------------------------------------------------ mensagens do servidor
 
 local function note(text: string, good: boolean?)
 	if visual.notices then
 		Kit.toast(text, good)
+	end
+end
+
+-- Arma que caiu nesta vitória
+local function showWeapon(got: any)
+	if not got then
+		return
+	end
+	if got.id then
+		Sfx.play("claim")
+		note(t("weapon.got", { name = WeaponView.name(got.kind), n = got.grade }), true)
+	end
+	if got.gold then
+		note(t("weapon.full", { n = Text.number(got.gold) }))
 	end
 end
 
@@ -215,6 +257,7 @@ local function showFinish(w: Wave)
 	end
 	w.finish = nil
 	view:onEvent(f, w.replay.battle)
+	showWeapon(f.weapon)
 	if f.type == "stageWin" or f.type == "stageLose" then
 		flow:finished(f)
 		if f.reward and f.reward.levelUps > 0 then
@@ -268,6 +311,22 @@ end
 function handlers.bought(data)
 	Sfx.play("buy")
 	Kit.toast(t("store.thanks", { name = StoreScreen.offerName(data.id) }), true)
+end
+
+function handlers.event(data)
+	view.sharedHp = if data.open then { hp = data.hp, max = data.hpMax } else nil
+	event:update(data)
+end
+
+function handlers.eventEnd(data)
+	if open then -- estava na loja ou nos Heróis: o resultado vem por cima
+		closeOpen()
+	end
+	event:result(data)
+	if (data.levelUps or 0) > 0 then
+		Sfx.play("levelUp")
+		Kit.toast(t("hud.levelUp", { n = save.player.level }), true)
+	end
 end
 
 function handlers.wave(info)
@@ -353,13 +412,18 @@ local function startUpcoming()
 	current = w
 	upcoming = nil
 	view:clear() -- os números das unidades recomeçam a cada onda
-	local wanted = if w.info.mode == "story" then Story.chapterById(Game.story, w.info.chapter).bg else INFINITE_SCENE
+	local mode = w.info.mode
+	local wanted = if mode == "story"
+		then Story.chapterById(Game.story, w.info.chapter).bg
+		elseif mode == "event" then BossFight.DATA.scene
+		else INFINITE_SCENE
 	if wanted ~= scene then
 		scene = wanted
 		Arena.set(view.arena, scene)
 		Sfx.music(scene)
 	end
 	hud:setWave(w.info)
+	event:setFighting(mode == "event")
 end
 
 local function frame(dt: number)
@@ -428,6 +492,10 @@ RunService.RenderStepped:Connect(function(dt)
 		open:tick(math.min(dt, 0.1))
 	end
 	flow:tick(math.min(dt, 0.1))
+	event:tick(math.min(dt, 0.1))
+	if event.status then
+		hud:setEvent(event.status, event:left())
+	end
 end)
 
 ask("ready", nil)

@@ -245,19 +245,22 @@ function PlayerData.setPaidRandomBlocked(player: Player, on: boolean)
 	local p = profiles[player]
 	if p then
 		p.paidRandomBlocked = on
+		p.save.paidRandomBlocked = on -- as contas do Core/Store também olham
 	end
 end
 
 -- Apaga o progresso. O que foi comprado em Robux continua: passes, cartão e heróis pagos.
 function PlayerData.reset(player: Player)
 	local save = PlayerData.get(player)
-	local store = save.store
+	local store, event = save.store, save.event
 	local fresh = newSave(player)
 	table.clear(save)
 	for k, v in pairs(fresh) do
 		save[k] = v
 	end
 	save.store = store
+	save.paidRandomBlocked = PlayerData.paidRandomBlocked(player)
+	save.event = event -- recomeçar não dá outra chance no chefe desta hora
 	Store.restoreHeroes(save, PlayerData.now())
 end
 

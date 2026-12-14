@@ -12,10 +12,13 @@ local Heroes = require(Shared.Core.Heroes)
 local Items = require(Shared.Core.Items)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
+local Skins = require(Shared.Core.Skins)
 local Store = require(Shared.Core.Store)
 local Story = require(Shared.Core.Story)
 local Variants = require(Shared.Core.Variants)
 local Visual = require(Shared.Core.Visual)
+local Weapons = require(Shared.Core.Weapons)
+local BossEvent = require("./BossEvent")
 local Payments = require("./Payments")
 local PlayerData = require("./PlayerData")
 local Session = require("./Session")
@@ -72,6 +75,7 @@ local handlers: { [string]: (Player, unknown) -> any } = {}
 
 function handlers.ready(player)
 	Session.begin(player)
+	BossEvent.send(player)
 	return { ok = true }
 end
 
@@ -80,8 +84,8 @@ function handlers.pause(player, value)
 end
 
 function handlers.speed(player, value)
-	local n = int(value, 1, 3)
-	return { ok = n ~= nil and Session.setSpeed(player, n) }
+	local n = int(value, 1, 5)
+	return { ok = n ~= nil and n ~= 4 and Session.setSpeed(player, n) }
 end
 
 function handlers.auto(player, value)
@@ -304,6 +308,70 @@ function handlers.buyRobux(player, value)
 	return if type(value) == "string" then Payments.prompt(player, value) else { ok = false }
 end
 
+------------------------------------------------------------ armas, skins e chefe da hora
+
+-- { hero, weapon }: weapon = false tira a arma
+function handlers.equipWeapon(player, value)
+	local v = fields(value)
+	local save = PlayerData.get(player)
+	local id = ownedHero(save, v.hero)
+	if not id or not Weapons.equip(save, id, v.weapon) then
+		return { ok = false }
+	end
+	changed(player)
+	return { ok = true }
+end
+
+function handlers.sellWeapon(player, value)
+	local gold = if type(value) == "string" then Weapons.sell(PlayerData.get(player), value) else nil
+	if not gold then
+		return { ok = false }
+	end
+	Session.sendState(player)
+	return { ok = true, gold = gold }
+end
+
+function handlers.sellWeak(player)
+	local n, gold = Weapons.sellWeak(PlayerData.get(player))
+	if n > 0 then
+		Session.sendState(player)
+	end
+	return { ok = n > 0, count = n, gold = gold }
+end
+
+-- { hero, skin }: skin = false volta ao normal
+function handlers.equipSkin(player, value)
+	local v = fields(value)
+	local save = PlayerData.get(player)
+	local id = ownedHero(save, v.hero)
+	if not id or not Skins.equip(save, id, v.skin) then
+		return { ok = false }
+	end
+	changed(player)
+	return { ok = true }
+end
+
+-- Skin paga com ouro ou gemas do jogo
+function handlers.buySkin(player, value)
+	if type(value) ~= "string" then
+		return { ok = false }
+	end
+	local r = Skins.buy(PlayerData.get(player), value, Game.balance)
+	if r.ok then
+		changed(player)
+		task.spawn(PlayerData.save, player)
+	end
+	return r
+end
+
+function handlers.joinEvent(player)
+	return BossEvent.join(player)
+end
+
+function handlers.leaveEvent(player)
+	return { ok = BossEvent.leave(player) }
+end
+
 ------------------------------------------------------------ configurações
 
 -- { numbers, effects, shake, motion, notices, smooth }: só liga e desliga
@@ -339,6 +407,7 @@ function handlers.reset(player, value)
 	if value ~= "apagar" then
 		return { ok = false }
 	end
+	BossEvent.leave(player)
 	PlayerData.reset(player)
 	Session.restart(player)
 	task.spawn(PlayerData.save, player)

@@ -7,14 +7,17 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
+local BossFight = require(Shared.Core.BossFight)
 local Heroes = require(Shared.Core.Heroes)
 local Net = require(Shared.Net)
 local Infinite = require(Shared.Core.Infinite)
 local Replay = require(Shared.Core.Replay)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
+local Skins = require(Shared.Core.Skins)
 local Store = require(Shared.Core.Store)
 local Story = require(Shared.Core.Story)
+local Weapons = require(Shared.Core.Weapons)
 local PlayerData = require("./PlayerData")
 
 local STEP = Game.balance.timing.step
@@ -34,6 +37,7 @@ type Session = {
 	save: any,
 	main: Lane,
 	story: Lane?,
+	event: Lane?, -- chefe da hora
 	acc: number,
 	speed: number,
 	paused: boolean,
@@ -42,6 +46,11 @@ type Session = {
 
 local sessions: { [Player]: Session } = {}
 local feed: RemoteEvent
+local rng = Random.new()
+
+local function rnd(): number
+	return rng:NextNumber()
+end
 
 local function send(s: Session, kind: string, data: any)
 	feed:FireClient(s.player, kind, data)
@@ -58,7 +67,7 @@ function Session.notify(player: Player, kind: Net.FeedName, data: any)
 end
 
 -- Fichas do time ativo. Se ele ficou vazio (heróis desligados), lutam os mais fortes que o jogador tem.
-function Session.teamSpecs(save: any): { any }
+local function rawSpecs(save: any): { any }
 	local specs = Save.activeTeamSpecs(save, Game.roster)
 	if #specs > 0 then
 		return specs
@@ -75,9 +84,25 @@ function Session.teamSpecs(save: any): { any }
 	return specs
 end
 
+-- O time com a arma e a skin de cada herói
+function Session.teamSpecs(save: any): { any }
+	local out = {}
+	for i, spec in ipairs(rawSpecs(save)) do
+		local full = Weapons.applyToSpec(spec, Weapons.of(save, spec.hero.id))
+		full.skin = Skins.worn(save.heroes[spec.hero.id])
+		out[i] = full
+	end
+	return out
+end
+
 -- A luta que está andando agora
 local function active(s: Session): Lane
-	return s.story or s.main
+	return s.event or s.story or s.main
+end
+
+-- No chefe da hora todos lutam na mesma velocidade, com ou sem passe
+local function speedOf(s: Session): number
+	return if s.event then BossFight.DATA.speed else s.speed
 end
 
 local function newLane(run: any): Lane
@@ -86,7 +111,7 @@ end
 
 local function sendClock(s: Session)
 	s.clockAt = os.clock()
-	send(s, "clock", { tick = active(s).tick, speed = s.speed, paused = s.paused })
+	send(s, "clock", { tick = active(s).tick, speed = speedOf(s), paused = s.paused })
 end
 
 local function sendWave(s: Session)
@@ -121,7 +146,7 @@ local function sendWave(s: Session)
 		players = Replay.pack(run.players),
 		enemies = Replay.pack(run.enemies),
 		nextHeroes = nextHeroes,
-		speed = s.speed,
+		speed = speedOf(s),
 		paused = s.paused,
 	})
 end
@@ -134,6 +159,7 @@ local function onWaveEnd(s: Session, ev: any)
 		local reward = Store.boostReward(save, ev.reward, PlayerData.now())
 		out.levelUps = Save.applyReward(save, reward, Game.balance)
 		out.reward = reward
+		out.weapon = Weapons.tryDrop(save, rnd, if ev.boss then "bossWave" else "wave")
 	end
 	Save.recordWave(save, {
 		wave = ev.wave,
@@ -160,6 +186,7 @@ local function onStageEnd(s: Session, run: any, ev: any)
 			now = PlayerData.now(),
 			boss = run.boss,
 		})
+		out.weapon = Weapons.tryDrop(s.save, rnd, if run.stage == Story.STAGES_PER_CHAPTER then "stageBoss" else "stage")
 		s.main.run.pool = infinitePool(s.save) -- inimigos do capítulo novo já aparecem no Infinito
 		Infinite.setRunTeam(s.main.run, Session.teamSpecs(s.save))
 		task.spawn(PlayerData.save, s.player)
@@ -178,7 +205,7 @@ local function handleEvents(s: Session)
 			sendWave(s)
 		elseif ev.type == "waveWin" or ev.type == "waveLose" then
 			onWaveEnd(s, ev)
-		elseif ev.type == "storyWaveWin" then
+		elseif ev.type == "storyWaveWin" or ev.type == "roundEnd" then
 			send(s, "waveEnd", { type = ev.type })
 		elseif ev.type == "stageWin" or ev.type == "stageLose" then
 			onStageEnd(s, lane.run, ev)
@@ -206,6 +233,7 @@ function Session.begin(player: Player)
 			best = save.infinite.best,
 		})),
 		story = nil,
+		event = nil,
 		acc = 0,
 		speed = math.clamp(math.floor(settings.speed or 1), 1, Store.maxSpeed(save)),
 		paused = false,
@@ -232,7 +260,7 @@ end
 
 function Session.setPaused(player: Player, on: boolean): boolean
 	local s = sessions[player]
-	if not s then
+	if not s or s.event then -- o chefe não espera
 		return false
 	end
 	s.paused = on
@@ -257,7 +285,11 @@ function Session.setAuto(player: Player, on: boolean): boolean
 		return false
 	end
 	s.save.settings.autoUlt = on
-	for _, lane in ipairs({ s.main, s.story :: any }) do
+	local lanes = { s.main }
+	for _, lane in pairs({ story = s.story, event = s.event }) do
+		table.insert(lanes, lane)
+	end
+	for _, lane in ipairs(lanes) do
 		Infinite.setRunAutoUlt(lane.run, on)
 		table.insert(lane.commands, { tick = lane.tick, kind = "auto", value = on })
 	end
@@ -297,7 +329,7 @@ end
 -- Começa uma fase da História (a permissão já foi conferida em Actions)
 function Session.startStage(player: Player, chapter: any, stage: number): boolean
 	local s = sessions[player]
-	if not s then
+	if not s or s.event then
 		return false
 	end
 	s.story = newLane(Story.createStoryRun({
@@ -329,17 +361,63 @@ function Session.leaveStory(player: Player): boolean
 	return true
 end
 
+------------------------------------------------------------ chefe da hora (server/BossEvent)
+
+-- Põe o time do jogador contra o chefe. Devolve a vida que ele soma ao chefe por segundo, ou nil.
+function Session.startEvent(player: Player, hero: any): number?
+	local s = sessions[player]
+	if not s or s.story or s.event then
+		return nil
+	end
+	local team = Session.teamSpecs(s.save) -- o time fica o mesmo até sair
+	s.event = newLane(BossFight.create({
+		team = team,
+		hero = hero,
+		seed = Random.new():NextInteger(1, 4294967295),
+		balance = Game.balance,
+		autoUlt = s.save.settings.autoUlt ~= false,
+	}))
+	s.acc = 0
+	s.paused = false
+	handleEvents(s)
+	return BossFight.hpRate(team, Game.balance) * BossFight.DATA.speed
+end
+
+-- Dano no chefe desde a última vez que perguntaram
+function Session.takeEventDamage(player: Player): number
+	local s = sessions[player]
+	if not s or not s.event then
+		return 0
+	end
+	local dealt = s.event.run.dealt
+	s.event.run.dealt = 0
+	return dealt
+end
+
+function Session.leaveEvent(player: Player): boolean
+	local s = sessions[player]
+	if not s or not s.event then
+		return false
+	end
+	s.event = nil
+	s.acc = 0
+	sendWave(s)
+	return true
+end
+
 ------------------------------------------------------------ relógio
 
 local function update(s: Session, dt: number)
 	if not s.paused then
-		s.acc += math.min(dt, MAX_FRAME) * s.speed
+		s.acc += math.min(dt, MAX_FRAME) * speedOf(s)
 		while s.acc >= STEP do
 			s.acc -= STEP
 			local lane = active(s)
 			local run = lane.run
 			if run.kind == "infinite" then
 				Infinite.stepRun(run, STEP)
+			elseif run.kind == "event" then
+				BossFight.step(run, STEP)
 			elseif run.phase ~= "done" then -- fase acabada: só o relógio anda, até o jogador escolher
 				Story.stepStoryRun(run, STEP)
 			end

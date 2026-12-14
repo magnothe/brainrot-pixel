@@ -32,6 +32,16 @@ local Icons = {
 		star5 = 25,
 		scroll_m = 26,
 		scroll_l = 27,
+		w_colher = 28,
+		w_tampa = 29,
+		w_rolo = 30,
+		w_chinelo = 31,
+		w_baguete = 32,
+		w_moka = 33,
+		w_taco = 34,
+		w_fatiador = 35,
+		w_tridente = 36,
+		w_martelo = 37,
 	} :: { [string]: number },
 	speakers = { nonna = 0, illag = 1, algoritmo = 2 } :: { [string]: number }, -- células de 260 px em ui_speakers
 }

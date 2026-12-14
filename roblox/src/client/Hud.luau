@@ -14,6 +14,7 @@ local Text = require(Shared.Text)
 local Clock = require("./Clock")
 local HeroCard = require("./HeroCard")
 local Kit = require("./Kit")
+local Sprite = require("./Sprite")
 local Stage = require("./Stage")
 local Theme = require("./Theme")
 
@@ -38,6 +39,7 @@ export type Callbacks = {
 	missions: () -> (),
 	store: (string) -> (),
 	settings: () -> (),
+	event: () -> (),
 }
 
 -- Faixa escura com filete de madeira (conta e moedas)
@@ -97,8 +99,6 @@ function Hud.new(root: Frame, visual: { [string]: boolean }, on: Callbacks): any
 	Kit.frame(radioIn, 0, 46, 200, 4, Theme.hex("3c1e0a"), 0.6)
 	self.pauseKey = radioKey(radio, "II", 11, 40, on.pause)
 	self.speedKey = radioKey(radio, "1×", 57, 46, on.speed)
-	self.speedLock = Kit.icon(radio, "lock", 88, 11, 11)
-	self.speedLock.ZIndex = 3
 	self.autoKey = radioKey(radio, t("battle.auto"), 109, 58, on.auto)
 	local dial = Kit.frame(radio, 174, 14, 22, 22, Theme.ink)
 	Kit.frame(dial, 3, 3, 16, 16, Theme.hex("3b2418"))
@@ -176,6 +176,16 @@ function Hud.new(root: Frame, visual: { [string]: boolean }, on: Callbacks): any
 		Kit.click(b, soon(t(`menu.{it[1]}`)))
 	end
 
+	-- chefe da hora
+	local event, eventIn = Kit.box(home, 1142, 468, 124, 96, 3, Theme.hex("3a1458"))
+	self.eventIn = eventIn
+	self.eventFace = Kit.frame(eventIn, 0, 18, 118, 52)
+	self.eventFace.ClipsDescendants = true
+	Kit.text(eventIn, t("event.short"), 0, 2, 118, 18, { size = 13, color = Theme.gold, bold = true })
+	local strip = Kit.frame(eventIn, 0, 70, 118, 20, Theme.ink)
+	self.eventText = Kit.text(strip, "", 0, 0, 118, 20, { size = 13, color = Theme.white })
+	Kit.click(event, on.event)
+
 	-- caixa de pizza (Invocar)
 	local box = Kit.frame(home, 1114, 578, 150, 128)
 	Kit.frame(box, 0, 13, 150, 120, Theme.ink, 0.4)
@@ -249,9 +259,24 @@ function Hud:setState(save: any)
 		self.badges[feature].dot.Visible = open and count > 0
 		self.badges[feature].label.Text = tostring(count)
 	end
-	self.speedLock.Visible = Store.maxSpeed(save) == 1
 	for step, group in pairs(self.arrows) do
 		group.Visible = save.story.tutorial == step
+	end
+end
+
+-- Botão do chefe da hora: quem é, e quanto falta para começar ou acabar (segundos)
+function Hud:setEvent(status: any, left: number)
+	if self.eventBoss ~= status.boss then
+		self.eventBoss = status.boss
+		self.eventFace:ClearAllChildren()
+		Sprite.portrait(self.eventFace, status.boss, 118, 52).ImageColor3 = Theme.corrupt
+	end
+	local live = status.open and not status.done
+	self.eventIn.BackgroundColor3 = if live and left % 1 < 0.5 then Theme.tomato elseif live then Theme.tomatoDark else Theme.hex("3a1458")
+	self.eventText.Text = `{if live then `{t("event.live")} ` else ""}{Clock.short(left * 1000)}`
+	self.eventText.TextSize = if live then 10 else 13
+	if self.event then
+		self.signSub.Text = t("event.left", { time = Clock.short(left * 1000) })
 	end
 end
 
@@ -267,9 +292,15 @@ end
 function Hud:setWave(wave: any)
 	local balance = Game.balance
 	local story = wave.mode == "story"
-	self.home.Visible = not story
-	self.leave.Visible = story
+	self.event = wave.mode == "event"
+	self.home.Visible = not story and not self.event
+	self.leave.Visible = story or self.event
 	self.fallen = wave.fallen
+	if self.event then
+		self.signWave.Text = string.upper(t("event.name"))
+		self.signSub.Text = ""
+		return
+	end
 	if story then
 		self.signWave.Text = string.upper(t("story.stage", { id = `{wave.chapter}-{wave.stage}` }))
 		self.signSub.Text = if wave.boss then t("story.bossWave") else t("story.waveOf", { n = wave.wave, of = wave.of })
@@ -290,7 +321,7 @@ function Hud:update(battle: any, time: number)
 	end
 	local units: { [number]: any } = {}
 	for _, spec in ipairs(self.fallen or {}) do -- caíram numa onda anterior da fase
-		units[spec.slot] = { heroId = spec.heroId, variant = spec.variant, level = spec.level, hp = 0, maxHp = 1, energy = 0, alive = false }
+		units[spec.slot] = { heroId = spec.heroId, skin = spec.skin, variant = spec.variant, level = spec.level, hp = 0, maxHp = 1, energy = 0, alive = false }
 	end
 	for _, u in ipairs(battle.units) do
 		if u.side == "player" then
@@ -299,7 +330,7 @@ function Hud:update(battle: any, time: number)
 	end
 	for slot, c in pairs(self.cards) do
 		local u = units[slot]
-		local id = if u then `{u.heroId}:{u.variant}` else "empty"
+		local id = if u then `{u.heroId}:{u.variant}:{u.skin}` else "empty"
 		if c.heroId ~= id then
 			if c.view then
 				c.view.destroy()
@@ -310,7 +341,7 @@ function Hud:update(battle: any, time: number)
 					if not self.auto then
 						self.on.ult(slot)
 					end
-				end)
+				end, u.skin)
 			else
 				local empty = Kit.frame(self.layer, cardX(slot), 566, HeroCard.WIDTH, HeroCard.HEIGHT, Theme.cream, 0.82)
 				Kit.make("UIStroke", { Color = Theme.cream, Transparency = 0.35, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = empty })

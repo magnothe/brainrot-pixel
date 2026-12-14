@@ -9,6 +9,7 @@ local Game = require(Shared.Game)
 local Heroes = require(Shared.Core.Heroes)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
+local Skins = require(Shared.Core.Skins)
 local Util = require(Shared.Core.Util)
 local Variants = require(Shared.Core.Variants)
 local Skills = require(Shared.Data.Skills)
@@ -22,6 +23,7 @@ local Sprite = require("./Sprite")
 local Stage = require("./Stage")
 local Theme = require("./Theme")
 local Variant = require("./Variant")
+local WeaponView = require("./WeaponView")
 
 local t = Text.t
 local hex = Theme.hex
@@ -39,6 +41,15 @@ local HOLD = 0.25 -- no toque, segurar o card este tempo começa a arrastar (ant
 
 local HeroesScreen = {}
 HeroesScreen.__index = HeroesScreen
+
+-- Desenho e tinta de um herói do jogador: a skin, se ele usa uma, ou a variante
+local function lookOf(id: string, own: any): (string, string?)
+	local skin = Skins.worn(own)
+	if skin then
+		return skin, nil
+	end
+	return id, own and own.variant
+end
 
 local function heroOf(id: any): any
 	return if id then Roster.findHero(Game.roster, id) else nil
@@ -177,7 +188,8 @@ function HeroesScreen:dragStart()
 	ghost.ZIndex = 800
 	local own = self:save().heroes[d.id]
 	d.ghost = ghost
-	d.tick = Sprite.view(ghost, d.id, 110, 96, { anim = "walk", variant = own and own.variant })
+	local look, tint = lookOf(d.id, own)
+	d.tick = Sprite.view(ghost, look, 110, 96, { anim = "walk", variant = tint })
 	self:dragTo(d.x, d.y)
 end
 
@@ -329,6 +341,7 @@ function HeroesScreen:listItems(): { any }
 				hero = hero,
 				level = own and own.level,
 				variant = own and own.variant,
+				skin = Skins.worn(own),
 				locked = not own,
 				foot = `#{hero.num}`,
 			}
@@ -341,6 +354,8 @@ function HeroesScreen:listItems(): { any }
 				level = h.level,
 				seals = h.seals,
 				variant = h.variant,
+				skin = Skins.worn(h.owned),
+				weapon = h.weapon and h.weapon.kind,
 				foot = Text.number(h.power),
 				inTeam = table.find(slots, h.hero.id) ~= nil,
 			}
@@ -355,7 +370,7 @@ function HeroesScreen:refreshList()
 	local items = self:listItems()
 	local key = self.tab
 	for _, it in ipairs(items) do
-		key ..= `|{it.hero.id},{it.level},{it.seals},{it.variant},{it.inTeam}`
+		key ..= `|{it.hero.id},{it.level},{it.seals},{it.variant},{it.inTeam},{it.skin},{it.weapon}`
 	end
 	if key ~= self.listKey then
 		self.listKey = key
@@ -406,7 +421,7 @@ function HeroesScreen:refreshTeam()
 	local key = `{self.team}|{save.activeTeam}|{self.selected}`
 	for _, id in ipairs(slots) do
 		local own = id and save.heroes[id]
-		key ..= `|{id},{own and own.level},{own and own.variant}`
+		key ..= `|{id},{own and own.level},{own and own.variant},{own and own.skin}`
 	end
 	if key == self.slotKey then
 		return
@@ -445,8 +460,9 @@ function HeroesScreen:refreshTeam()
 		Kit.text(inner, place, 6, 3, 150, 14, { size = 10, color = Theme.inkSoft, align = LEFT }).ZIndex = 3
 		if hero then
 			local box = Kit.frame(inner, 4, 6, 104, 76)
-			Images.loadHero(id, Variant.special(own.variant) ~= nil)
-			table.insert(self.slotTicks, Sprite.view(box, id, 104, 76, { variant = own.variant }))
+			local look, tint = lookOf(id, own)
+			Images.loadHero(look, Variant.special(tint) ~= nil)
+			table.insert(self.slotTicks, Sprite.view(box, look, 104, 76, { variant = tint }))
 			Kit.text(inner, hero.name, 114, 18, SLOT_W - 126, 36, { size = 13, align = LEFT, wrap = true })
 			Kit.text(inner, t("common.level", { n = own.level }), 114, 56, 120, 16, { size = 11, color = Theme.inkSoft, align = LEFT })
 		else
@@ -474,7 +490,7 @@ function HeroesScreen:refreshDetail()
 	local slot = if hero and self.tab == "team" then (table.find(self:slots(), hero.id) or 0) - 1 else -1
 	local key = `{self.selected}|{self.tab}|{slot}|{self.anim}|{self.animStart}`
 	if own then
-		key ..= `|{own.level}|{own.xp}|{own.seals}|{own.variant}`
+		key ..= `|{own.level}|{own.xp}|{own.seals}|{own.variant}|{own.weapon}|{own.skin}`
 		for _, v in ipairs(Variants.VARIANT_IDS) do
 			key ..= tostring(own.variants and own.variants[v])
 		end
@@ -515,7 +531,7 @@ function HeroesScreen:refreshDetail()
 	HeroModals.statRow(d, 0, y, half, "HP", Text.number(info.stats.hp))
 	HeroModals.statRow(d, half + 10, y, half, "ATK", Text.number(info.stats.atk))
 	HeroModals.statRow(d, 0, y + 23, half, "DEF", Text.number(info.stats.def))
-	HeroModals.statRow(d, half + 10, y + 23, half, "VEL", Text.number(info.stats.spd))
+	HeroModals.statRow(d, half + 10, y + 23, half, "VEL", Text.number(Util.round(info.stats.spd)))
 	HeroModals.statRow(d, 0, y + 46, W, t("heroes.power"), Text.number(info.power), nil, true)
 	y += 72
 
@@ -596,10 +612,15 @@ function HeroesScreen:refreshDetail()
 			end)
 		end })
 	end
+	if own then
+		table.insert(buttons, { t("weapon.title"), "clay", function()
+			WeaponView.pickFor(self, hero)
+		end })
+	end
 	table.insert(buttons, { t("btn.details"), "neutral", function()
 		HeroModals.details(self, hero)
 	end })
-	local bw = (W - 12) / 3
+	local bw = (W - 6 * (#buttons - 1)) / math.max(3, #buttons)
 	for i, b in ipairs(buttons) do
 		Kit.button(d, b[1], (i - 1) * (bw + 6), 566, bw, 34, b[2], b[3])
 	end
@@ -613,9 +634,9 @@ function HeroesScreen:detailStage(hero: any, own: any, W: number)
 	stage.ClipsDescendants = true
 	Variant.gradient(stage, { "fffdf4", "e6cfa3" }, 90)
 	Kit.frame(stage, 0, 104, W - 6, 42, Theme.ink, 0.84)
-	local variant = if own then own.variant else nil
-	Images.loadHero(hero.id, Variant.special(variant) ~= nil)
-	self.detailTick = Sprite.view(stage, hero.id, W - 6, 146, {
+	local look, variant = lookOf(hero.id, own)
+	Images.loadHero(look, Variant.special(variant) ~= nil)
+	self.detailTick = Sprite.view(stage, look, W - 6, 146, {
 		anim = self.anim,
 		next = if self.anim == "summon" then "idle" else nil,
 		loopAfter = 0.5,
