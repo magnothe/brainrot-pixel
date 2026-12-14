@@ -1,0 +1,19 @@
+{
+  "_doc": "Junta quadros de várias folhas. folhas: nome → arquivo, quadros por linha, colunas e tamanho em relação à primeira. Quadro: [folha, linha, coluna], contando de 1. respira: quantos quadros fazer a partir de uma pose só. retrato: pedaço do quadro para a carta (esquerda, topo, direita, base, de 0 a 1). Um quarto número no quadro ergue o boneco tantos pixels do chão (quem voa).",
+  "folhas": {
+    "tudo": {"arquivo": "tudo.png", "linhas": [6, 6, 6, 8, 3, 6, 2, 6, 4], "colunas": 8, "escala": 1},
+    "corpo": {"arquivo": "corpo.png", "linhas": [1], "colunas": 1, "escala": 1}
+  },
+  "retrato": {"quadro": ["corpo", 1, 1], "corte": [0.5, 0.2, 1, 0.82]},
+  "animacoes": {
+    "idle": [["tudo", 1, 1, 9], ["tudo", 1, 2, 8], ["tudo", 1, 3, 0], ["tudo", 1, 4, 9], ["tudo", 1, 5, 8], ["tudo", 1, 6, 12]],
+    "walk": [["tudo", 1, 1, 10], ["tudo", 1, 2, 14], ["tudo", 1, 3, 8], ["tudo", 1, 4, 4], ["tudo", 1, 5, 0], ["tudo", 1, 6, 5]],
+    "attack": [["tudo", 3, 1, 4], ["tudo", 3, 2, 3], ["tudo", 3, 3, 4], ["tudo", 3, 4, 5], ["tudo", 3, 5, 2], ["tudo", 3, 6, 4]],
+    "ultimate": [["tudo", 4, 1, 27], ["tudo", 4, 2, 37], ["tudo", 4, 3, 30], ["tudo", 4, 4, 19], ["tudo", 4, 5, 0], ["tudo", 4, 6, 54], ["tudo", 4, 7, 55], ["tudo", 4, 8, 31]],
+    "hurt": [["tudo", 5, 1, 4], ["tudo", 5, 2, 2], ["tudo", 5, 3, 6]],
+    "death": [["tudo", 6, 1, 26], ["tudo", 6, 2, 15], ["tudo", 6, 3, 10], ["tudo", 6, 4, 8], ["tudo", 6, 5, 0], ["tudo", 6, 6, 0]],
+    "victory": [["tudo", 7, 1, 0], ["tudo", 7, 2, 8]],
+    "summon": [["tudo", 8, 1, 0], ["tudo", 8, 2, 0], ["tudo", 8, 3, 3], ["tudo", 8, 4, 6], ["tudo", 8, 5, 9], ["tudo", 8, 6, 9]],
+    "stun": [["tudo", 9, 1, 6], ["tudo", 9, 2, 9], ["tudo", 9, 3, 5], ["tudo", 9, 4, 2]]
+  }
+}

@@ -1,0 +1,380 @@
+{
+ "skin_tralalero": {
+  "cellW": 338,
+  "cellH": 303,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 6,
+    "fps": 6,
+    "loop": true
+   },
+   "walk": {
+    "row": 1,
+    "frames": 5,
+    "fps": 10,
+    "loop": true
+   },
+   "attack": {
+    "row": 2,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "ultimate": {
+    "row": 3,
+    "frames": 7,
+    "fps": 12,
+    "loop": false
+   },
+   "hurt": {
+    "row": 4,
+    "frames": 3,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 5,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "victory": {
+    "row": 6,
+    "frames": 2,
+    "fps": 6,
+    "loop": true
+   },
+   "summon": {
+    "row": 7,
+    "frames": 5,
+    "fps": 10,
+    "loop": false
+   },
+   "stun": {
+    "row": 8,
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   }
+  },
+  "missing": [],
+  "sheet": "sprites/skin_tralalero.webp",
+  "portrait": "portraits/skin_tralalero.webp"
+ },
+ "skin_bombardiro": {
+  "cellW": 304,
+  "cellH": 231,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 6,
+    "fps": 6,
+    "loop": true
+   },
+   "walk": {
+    "row": 1,
+    "frames": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "attack": {
+    "row": 2,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "ultimate": {
+    "row": 3,
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+   },
+   "hurt": {
+    "row": 4,
+    "frames": 3,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 5,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "victory": {
+    "row": 6,
+    "frames": 2,
+    "fps": 6,
+    "loop": true
+   },
+   "summon": {
+    "row": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "stun": {
+    "row": 8,
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   }
+  },
+  "missing": [],
+  "sheet": "sprites/skin_bombardiro.webp",
+  "portrait": "portraits/skin_bombardiro.webp"
+ },
+ "skin_tungtung": {
+  "cellW": 370,
+  "cellH": 316,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 6,
+    "fps": 6,
+    "loop": true
+   },
+   "walk": {
+    "row": 1,
+    "frames": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "attack": {
+    "row": 2,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "ultimate": {
+    "row": 3,
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+   },
+   "hurt": {
+    "row": 4,
+    "frames": 3,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 5,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "victory": {
+    "row": 6,
+    "frames": 2,
+    "fps": 6,
+    "loop": true
+   },
+   "summon": {
+    "row": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "stun": {
+    "row": 8,
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   }
+  },
+  "missing": [],
+  "sheet": "sprites/skin_tungtung.webp",
+  "portrait": "portraits/skin_tungtung.webp"
+ },
+ "skin_brr": {
+  "cellW": 416,
+  "cellH": 350,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 6,
+    "fps": 6,
+    "loop": true
+   },
+   "walk": {
+    "row": 1,
+    "frames": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "attack": {
+    "row": 2,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "ultimate": {
+    "row": 3,
+    "frames": 7,
+    "fps": 12,
+    "loop": false
+   },
+   "hurt": {
+    "row": 4,
+    "frames": 3,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 5,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "victory": {
+    "row": 6,
+    "frames": 2,
+    "fps": 6,
+    "loop": true
+   },
+   "summon": {
+    "row": 7,
+    "frames": 5,
+    "fps": 10,
+    "loop": false
+   },
+   "stun": {
+    "row": 8,
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   }
+  },
+  "missing": [],
+  "sheet": "sprites/skin_brr.webp",
+  "portrait": "portraits/skin_brr.webp"
+ },
+ "skin_ballerina": {
+  "cellW": 474,
+  "cellH": 341,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 6,
+    "fps": 6,
+    "loop": true
+   },
+   "walk": {
+    "row": 1,
+    "frames": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "attack": {
+    "row": 2,
+    "frames": 7,
+    "fps": 12,
+    "loop": false
+   },
+   "ultimate": {
+    "row": 3,
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+   },
+   "hurt": {
+    "row": 4,
+    "frames": 3,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 5,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "victory": {
+    "row": 6,
+    "frames": 2,
+    "fps": 6,
+    "loop": true
+   },
+   "summon": {
+    "row": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "stun": {
+    "row": 8,
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   }
+  },
+  "missing": [],
+  "sheet": "sprites/skin_ballerina.webp",
+  "portrait": "portraits/skin_ballerina.webp"
+ },
+ "skin_cappuccino": {
+  "cellW": 442,
+  "cellH": 376,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 6,
+    "fps": 6,
+    "loop": true
+   },
+   "walk": {
+    "row": 1,
+    "frames": 6,
+    "fps": 10,
+    "loop": true
+   },
+   "attack": {
+    "row": 2,
+    "frames": 6,
+    "fps": 12,
+    "loop": false
+   },
+   "ultimate": {
+    "row": 3,
+    "frames": 8,
+    "fps": 12,
+    "loop": false
+   },
+   "hurt": {
+    "row": 4,
+    "frames": 3,
+    "fps": 12,
+    "loop": false
+   },
+   "death": {
+    "row": 5,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "victory": {
+    "row": 6,
+    "frames": 2,
+    "fps": 6,
+    "loop": true
+   },
+   "summon": {
+    "row": 7,
+    "frames": 6,
+    "fps": 10,
+    "loop": false
+   },
+   "stun": {
+    "row": 8,
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   }
+  },
+  "missing": [],
+  "sheet": "sprites/skin_cappuccino.webp",
+  "portrait": "portraits/skin_cappuccino.webp"
+ }
+}

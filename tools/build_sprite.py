@@ -51,6 +51,14 @@ def load_sheet(path):
         near[:, :-1] |= out[:, 1:]
         out |= near & (far < 330)
     a[out] = 0
+    if back[1] > 200 and back[0] < 80 and back[2] < 80:  # fundo verde: tira o reflexo dele em fogo, raio e fumaça
+        a[..., 1] = np.minimum(a[..., 1], a[..., [0, 2]].max(-1))
+    elif back[2] > 200 and back[0] < 80 and back[1] < 80:  # fundo azul: idem
+        a[..., 2] = np.minimum(a[..., 2], a[..., :2].max(-1))
+    elif back[1] < 80 and back[0] > 200 and back[2] > 200:  # fundo magenta: idem
+        spill = np.maximum(0, a[..., [0, 2]].min(-1).astype(int) - a[..., 1])
+        a[..., 0] = (a[..., 0] - spill).astype(np.uint8)
+        a[..., 2] = (a[..., 2] - spill).astype(np.uint8)
     return a
 
 
@@ -246,8 +254,8 @@ def body_cx(a):
 
 def build(cfg):
     sid = cfg['id']
-    src = {}
-    for key, path in cfg['images'].items():
+    src = dict(cfg.get('frames', {}))  # quadros já cortados, por imagem
+    for key, path in cfg.get('images', {}).items():
         a = load_sheet(path)
         # bandGap: {key: px} espaço vazio mínimo entre linhas (menor quando uma arma quase encosta na linha de cima)
         boxes = bands_and_frames(a, cfg.get('bandGap', {}).get(key, 15))

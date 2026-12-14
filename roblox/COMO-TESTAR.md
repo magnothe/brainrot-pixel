@@ -27,7 +27,7 @@ O `.env` fica só no seu PC e não vai para o GitHub. Não mande a chave para ni
     python tools/roblox/upload_art.py
 
 O primeiro envia uma imagem só, para conferir a chave. O segundo envia o resto. Pode parar e rodar de novo:
-ele continua de onde parou. São 7 sons e 592 imagens; as `gray_...`, usadas nas variantes, vão por último, e o jogo
+ele continua de onde parou. São 7 sons e 658 imagens; as `gray_...`, usadas nas variantes, vão por último, e o jogo
 já abre sem elas. O Roblox analisa cada arquivo, e alguns podem demorar a aparecer.
 
 Conta sem identidade verificada envia só 10 áudios por mês, e cada reenvio conta. Não refaça os sons à toa.
@@ -67,7 +67,7 @@ No Studio, gemas, ouro e pergaminhos são infinitos, só para testar. No jogo pu
     python tools/roblox/slice_art.py
     python tools/roblox/extra_art.py
     node tools/roblox/icons.mjs
-    python tools/roblox/weapons_art.py      (só se existir art/armas/folha.png)
+    python tools/roblox/weapons_art.py
     python tools/roblox/upload_art.py
     node tools/roblox/build_place.mjs
 

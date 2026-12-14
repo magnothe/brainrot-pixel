@@ -12,11 +12,12 @@ Precisa de Git, Node 20 ou mais novo, Python 3.12 ou mais novo e Roblox Studio. 
     python tools/roblox/slice_art.py
     python tools/roblox/extra_art.py
     node tools/roblox/icons.mjs
+    python tools/roblox/weapons_art.py
     python tools/roblox/audio.py
 
 Se o projeto já estiver no PC, troque as duas primeiras linhas por `git fetch` e `git checkout roblox`.
 
-Os quatro últimos comandos recriam as imagens e os sons (cerca de 300 MB), que não vão para o GitHub.
+Os cinco últimos comandos recriam as imagens e os sons (cerca de 300 MB), que não vão para o GitHub.
 Depois siga o [COMO-TESTAR.md](COMO-TESTAR.md) a partir do passo 2 (chave, envio, montar e F5).
 
 Depois do envio, guarde no GitHub a pasta `roblox/assets` e, em `roblox/src/shared/Data`, `ImageIds.luau` e

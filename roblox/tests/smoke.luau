@@ -172,10 +172,6 @@ for _, name in ipairs(fs.readDir("build/images")) do
 	local id = string.match(name, "^(.+)%.png$")
 	imageIds ..= `["{id}"]="img:{id}",`
 end
--- finge que a arte de uma skin já chegou: é a do próprio herói
-for i = 1, 3 do
-	imageIds ..= `["hero_skin_tralalero_{i}"]="img:hero_tralalero_{i}",`
-end
 imageIds ..= "}"
 
 local caller: any = nil
@@ -276,9 +272,6 @@ local function newWorld(jobId: string, player: any): any
 			end
 			if path == "src/shared/Data/AudioIds" then
 				code = "return setmetatable({ sfx = 'som:sfx' }, { __index = function(_, k) return 'som:' .. k end })"
-			end
-			if path == "src/shared/Data/Atlas" then
-				code = string.gsub(code, "return Atlas%s*$", "Atlas.heroes.skin_tralalero = Atlas.heroes.tralalero\nreturn Atlas")
 			end
 			if path == "src/shared/Data/RobuxIds" then
 				code = robuxIds
@@ -1008,7 +1001,11 @@ shot(p1, "j3-skins")
 save.wallet.gems = 100
 check("skin sem gemas é recusada", ask("buySkin", "skin_tralalero").missing == 8900)
 save.wallet.gems = 9500
-check("skin sem arte não é vendida", ask("buySkin", "skin_tungtung").ok == false and ask("buyRobux", "skin_tungtung").ok == false)
+for _, id in ipairs({ "skin_cappuccino", "skin_ballerina", "skin_brr" }) do
+	if not string.find(sources["src/shared/Data/Atlas"], `"{id}"`, 1, true) then
+		check("skin sem arte não é vendida", ask("buySkin", id).ok == false and ask("buyRobux", id).ok == false)
+	end
+end
 for _, bad in ipairs({ "x", 5, {} } :: { any }) do
 	check("skin inventada é recusada", ask("buySkin", bad).ok == false)
 end
@@ -1019,6 +1016,14 @@ run(W, 1)
 shot(p1, "j4-skin-comprada")
 check("skin não entra em outro herói", ask("equipSkin", { hero = "tungtung", skin = "skin_tralalero" }).ok == false)
 check("tira e põe a skin", ask("equipSkin", { hero = "tralalero", skin = false }).ok and save.heroes.tralalero.skin == nil and ask("equipSkin", { hero = "tralalero", skin = "skin_tralalero" }).ok)
+local gems, gold = save.wallet.gems, save.wallet.gold
+for _, skin in ipairs(W.load("src/shared/Data/Skins").list) do
+	if save.heroes[skin.hero] and skin.id ~= "skin_tralalero" then
+		save.wallet.gems, save.wallet.gold = 20000, 9000000
+		check(`compra e veste {skin.id}`, ask("buySkin", skin.id).ok and save.heroes[skin.hero].skin == skin.id)
+	end
+end
+save.wallet.gems, save.wallet.gold = gems, gold
 check("recibo de skin repetida não quebra", receipt(104, "r5") == Decision.NotProcessedYet)
 tap("X", 1)
 

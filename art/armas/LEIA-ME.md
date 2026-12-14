@@ -1,6 +1,6 @@
 # Armas (utensílios)
 
-O jogo usa desenhos provisórios até a folha do Gemini chegar. Para trocar:
+A folha do Gemini é `folha.png`. Enquanto ela não é enviada ao Roblox, o jogo mostra desenhos provisórios. Para refazer:
 
 1. Gere a folha com o prompt abaixo e salve como `art/armas/folha.png`.
 2. Confira a ordem: 5 por linha, 2 linhas, sem trocar ninguém de lugar.
