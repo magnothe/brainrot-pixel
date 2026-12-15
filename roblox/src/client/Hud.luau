@@ -4,8 +4,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
+local Achievements = require(Shared.Core.Achievements)
 local Daily = require(Shared.Core.Daily)
 local DailyGift = require(Shared.Core.DailyGift)
+local Heroes = require(Shared.Core.Heroes)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
 local Store = require(Shared.Core.Store)
@@ -42,6 +44,7 @@ export type Callbacks = {
 	gift: () -> (),
 	store: (string) -> (),
 	settings: () -> (),
+	top: () -> (),
 	event: () -> (),
 }
 
@@ -154,6 +157,11 @@ function Hud.new(root: Frame, visual: { [string]: boolean }, on: Callbacks): any
 	local gear, gearFace = Kit.slab(rightTop, 1216, 58, 48, 44, "night")
 	Kit.packIcon(gearFace, "gear", 6, 1, 30)
 	Kit.click(gear, on.settings)
+
+	-- Top do servidor (só fora da História: lá, este canto é do botão Sair)
+	local top3, top3Face = Kit.slab(homeRight, 1162, 58, 48, 44, "gold")
+	Kit.packIcon(top3Face, "trophy", 6, 1, 30)
+	Kit.click(top3, on.top)
 
 	self.leave = Kit.button(rightTop, t("story.leave"), 1084, 58, 124, 44, "danger", on.leave)
 	self.leave.Visible = false
@@ -330,13 +338,16 @@ function Hud:setState(save: any)
 	self.freeText.Text = t("hud.free", { n = save.freeSummons })
 	self.chest.Visible = save.idle.pending ~= nil
 	local day = Clock.today()
-	for feature, count in pairs({ shop = Daily.shopBadge(save, day), missions = Daily.missionsBadge(save, day, balance) }) do
+	for feature, count in pairs({ shop = Daily.shopBadge(save, day), missions = Daily.missionsBadge(save, day, balance) + Achievements.badge(save) }) do
 		local open = Story.featureUnlocked(save, feature, Game.story)
 		self.menuLocks[feature].Visible = not open
 		self.badges[feature].dot.Visible = open and count > 0
 		self.badges[feature].label.Text = tostring(count)
 	end
 	self.badges.gift.dot.Visible = DailyGift.state(save, day).ready
+	local _, todo = Heroes.todo(save, balance) -- herói pronto para subir de nível ou vaga livre no time
+	self.badges.heroes.dot.Visible = todo > 0 and save.story.tutorial == "done"
+	self.badges.heroes.label.Text = "!"
 	for step, group in pairs(self.arrows) do
 		group.Visible = save.story.tutorial == step
 	end

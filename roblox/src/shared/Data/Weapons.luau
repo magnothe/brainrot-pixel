@@ -16,9 +16,9 @@ local Weapons: any = {
 	},
 	rates = {
 		normal = { Comum = 60, Raro = 27, Epico = 10, Lendario = 2.6, Mitico = 0.4 },
-		event = { Comum = 0, Raro = 50, Epico = 36, Lendario = 12, Mitico = 2 },
+		event = { Comum = 0, Raro = 30, Epico = 42, Lendario = 22, Mitico = 6 },
 	},
-	drop = { wave = 0.03, bossWave = 0.2, stage = 0.12, stageBoss = 0.5 },
+	drop = { wave = 0.03, bossWave = 0.5, stage = 0.12, stageBoss = 0.5 },
 	sell = { Comum = 100, Raro = 300, Epico = 1000, Lendario = 4000, Mitico = 15000 },
 }
 

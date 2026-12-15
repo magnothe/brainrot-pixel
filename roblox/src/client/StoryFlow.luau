@@ -183,6 +183,18 @@ function StoryFlow:showResult(data: any)
 			self:start(chapter, stage)
 		end),
 		next = if win then act(onNext) else nil,
+		autoNext = {
+			get = function(): boolean
+				if self.autoPref ~= nil then
+					return self.autoPref
+				end
+				return self.ctx.save().settings.storyAuto ~= false
+			end,
+			set = function(on: boolean)
+				self.autoPref = on
+				task.spawn(self.ctx.ask, "storyAuto", on)
+			end,
+		},
 	})
 end
 

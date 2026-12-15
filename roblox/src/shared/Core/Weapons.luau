@@ -157,10 +157,10 @@ function Weapons.roll(rnd: () -> number, source: string): any
 	return { kind = kind, grade = Weapons.rollGrade(rnd, source) }
 end
 
--- Nota baixa é comum, 10 é rara (uns 6%). O chefe da hora sorteia duas vezes e fica com a maior.
+-- Nota baixa é comum, 10 é rara (uns 6%). O chefe da hora sorteia três vezes e fica com a maior.
 function Weapons.rollGrade(rnd: () -> number, source: string): number
 	local best = 0
-	for _ = 1, if source == "event" then 2 else 1 do
+	for _ = 1, if source == "event" then 3 else 1 do
 		best = math.max(best, math.min(Weapons.GRADES, 1 + math.floor(rnd() ^ 1.8 * Weapons.GRADES)))
 	end
 	return best

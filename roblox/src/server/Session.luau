@@ -58,8 +58,13 @@ local function send(s: Session, kind: string, data: any)
 end
 
 function Session.sendState(player: Player)
-	if PlayerData.get(player) then
+	local save = PlayerData.get(player)
+	if save then
 		feed:FireClient(player, "state", PlayerData.public(player))
+		-- Top do servidor: todo mundo vê estes números (o atributo só dispara quando muda)
+		player:SetAttribute("rankBest", save.infinite.best)
+		player:SetAttribute("rankLevel", save.player.level)
+		player:SetAttribute("rankPower", Heroes.teamPowerOf(save, Game.roster, save.activeTeam, Game.balance))
 	end
 end
 
@@ -159,6 +164,7 @@ local function onWaveEnd(s: Session, ev: any)
 	if won then
 		local reward = Store.boostReward(save, ev.reward, PlayerData.now())
 		out.levelUps = Save.applyReward(save, reward, Game.balance)
+		save.freeSummons += reward.freeSummons or 0 -- chefe e jackpot dão invocação grátis
 		out.reward = reward
 		out.weapon = Weapons.tryDrop(save, rnd, if ev.boss then "bossWave" else "wave")
 	end

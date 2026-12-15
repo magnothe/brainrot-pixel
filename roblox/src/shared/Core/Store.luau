@@ -15,7 +15,9 @@ Store.STORE = STORE
 Store.ROBUX = table.clone(STORE.robux)
 for _, skin in ipairs(Skins.LIST) do
 	if Skins.ready(skin.id) then
-		table.insert(Store.ROBUX, { id = skin.id, type = "product", robux = skin.robux, once = true, tab = "skins", icon = "star", skin = true })
+		table.insert(Store.ROBUX, { id = skin.id, type = "product", robux = skin.robux, once = true, tab = "skins", icon = "star", skin = true, skinId = skin.id })
+		-- a mesma skin pelo preço da oferta do dia (só dá para comprar no dia em que ela está em oferta)
+		table.insert(Store.ROBUX, { id = `{skin.id}_promo`, type = "product", robux = Skins.promoRobux(skin), once = true, tab = "skins", icon = "star", skin = true, skinId = skin.id, promo = true })
 	end
 end
 local MAX_RECEIPTS = 200
@@ -42,7 +44,7 @@ function Store.robuxOffers(save: any, tab: string?): { any }
 				owned = s.passes[p.pass] == true or (p.pass == "speed3" and Store.maxSpeed(save) >= 3)
 			end
 			if p.skin then
-				owned = Skins.owned(save)[p.id] == true
+				owned = Skins.owned(save)[p.skinId] == true
 			end
 			if p.hero then
 				local h = save.heroes[p.hero.id]
@@ -132,7 +134,7 @@ function Store.grantRobux(save: any, productId: string, receiptId: string, now: 
 		s.passes[p.pass] = true
 	end
 	if p.skin then
-		Skins.give(save, p.id)
+		Skins.give(save, p.skinId)
 	end
 	if p.card then
 		s.card.daysLeft += p.card.days
@@ -143,6 +145,42 @@ function Store.grantRobux(save: any, productId: string, receiptId: string, now: 
 		table.remove(s.receipts, 1)
 	end
 	return { ok = true, gems = (if p.grant then p.grant.gems or 0 else 0) * mult }
+end
+
+-- Quanto o pacote valeria em Robux comprando tudo separado, pelos preços da própria loja: gemas e ouro pelo
+-- pacote mais barato, invocação grátis pelo preço de uma invocação, pergaminho grande pelo preço em gemas, cartão
+-- pelas gemas de todos os dias e a skin do dia pelo preço normal. nil = não dá para comparar (passe, herói).
+function Store.worth(p: any, balance: any): number?
+	if p.promo then
+		local def = Skins.def(p.skinId)
+		return if def then def.robux else nil
+	end
+	local g, o, sc = Util.findId(STORE.robux, "gems_1"), Util.findId(STORE.robux, "rgold_1"), Util.findId(STORE.gems, "scrolls_1")
+	local gemRate = g.grant.gems / g.robux -- gemas por Robux
+	local goldRate = o.grant.gold / o.robux
+	local scrollGems = sc.gems / sc.grant.items.scroll_l
+	local gems = 0
+	local gold = 0
+	if p.grant then
+		gems += (p.grant.gems or 0) * (if p.double then 2 else 1)
+		gems += (p.grant.freeSummons or 0) * balance.gacha.costs["1"]
+		gems += ((p.grant.items or {}).scroll_l or 0) * scrollGems
+		gold += p.grant.gold or 0
+	end
+	if p.card then
+		gems += p.card.days * p.card.gemsPerDay
+	end
+	local value = math.floor(gems / gemRate + gold / goldRate)
+	return if value > 0 then value else nil
+end
+
+-- Desconto de verdade em relação a Store.worth (só mostra a partir de 15%)
+function Store.saving(p: any, balance: any): (number?, number)
+	local value = Store.worth(p, balance)
+	if not value or p.robux > value * 0.85 then
+		return nil, 0
+	end
+	return value, math.floor((1 - p.robux / value) * 100)
 end
 
 -- Compra com gemas (ouro, pergaminhos, Turbo)

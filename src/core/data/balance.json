@@ -102,11 +102,18 @@
     "waveGoldPerWave": 4,
     "waveXpBase": 14,
     "waveXpPerWave": 3,
-    "bossGems": 40,
-    "bossItem": "scroll_m",
-    "newRecordGemsPerWave": 8,
+    "bossGems": 150,
+    "bossItem": "scroll_l",
+    "bossFreeSummons": 1,
+    "newRecordGemsPerWave": 12,
     "itemChance": 0.04,
-    "itemDrop": "scroll_s"
+    "itemDrop": "scroll_s",
+    "_luckyNota": "Sorte em cada onda vencida: luckyChance de ganhar luckyGems; jackpotChance de ganhar jackpotGems e jackpotFreeSummons.",
+    "luckyChance": 0.06,
+    "luckyGems": 25,
+    "jackpotChance": 0.005,
+    "jackpotGems": 300,
+    "jackpotFreeSummons": 2
   },
 
   "account": { "maxLevel": 99, "xpBase": 100, "xpExp": 1.5 },
@@ -124,13 +131,15 @@
     ]
   },
   "gacha": {
-    "rates": { "Comum": 55, "Raro": 30, "Epico": 11, "Lendario": 3.5, "Mitico": 0.5 },
-    "costs": { "1": 100, "10": 950, "50": 4500 },
-    "goldCosts": { "1": 2500, "10": 24000 },
+    "rates": { "Comum": 58, "Raro": 31, "Epico": 8.5, "Lendario": 2.2, "Mitico": 0.3 },
+    "costs": { "1": 40, "10": 350, "50": 1650 },
+    "goldCosts": { "1": 1000, "10": 9000 },
     "_luckNota": "Sorte: mult multiplica as chances de Lendário e Mítico; cost multiplica o preço em gemas.",
     "luck": [{ "mult": 1, "cost": 1 }, { "mult": 2, "cost": 2 }, { "mult": 5, "cost": 4.5 }, { "mult": 10, "cost": 8 }],
-    "pityMythic": 150,
-    "pityLegendary": 50,
+    "pityMythic": 180,
+    "_firstMythicNota": "Bônus de iniciante, mostrado na tela: até o primeiro Mítico, a chance de Mítico é × mult e a garantia vem em pity invocações.",
+    "firstMythic": { "mult": 4, "pity": 60 },
+    "pityLegendary": 60,
     "tenPullMinRarity": "Epico",
     "featuredShare": 0.5,
     "featuredCount": 2,
@@ -159,8 +168,8 @@
     "enemies": ["tungtung", "tralalero", "bombardiro"]
   },
   "story": {
-    "firstWin": { "gems": 45, "items": { "scroll_m": 1 } },
-    "bossFirstWin": { "gems": 200, "freeSummons": 1, "items": { "scroll_l": 1 } },
+    "firstWin": { "gems": 60, "items": { "scroll_m": 1 } },
+    "bossFirstWin": { "gems": 250, "freeSummons": 1, "items": { "scroll_l": 1 } },
     "goldPerWave": [20, 4],
     "xpPerWave": [14, 3],
     "waveStep": 0.5,
@@ -184,12 +193,12 @@
   },
   "missions": {
     "list": [
-      { "id": "waves", "stat": "wavesWon", "goal": 20, "gems": 60 },
-      { "id": "summon", "stat": "summons", "goal": 1, "gems": 30 },
-      { "id": "levelUp", "stat": "levelUps", "goal": 1, "gems": 30 },
-      { "id": "story", "stat": "storyWins", "goal": 3, "gems": 60 },
-      { "id": "idle", "stat": "idleCollects", "goal": 1, "gems": 25 }
+      { "id": "waves", "stat": "wavesWon", "goal": 20, "gems": 80 },
+      { "id": "summon", "stat": "summons", "goal": 1, "gems": 40 },
+      { "id": "levelUp", "stat": "levelUps", "goal": 1, "gems": 40 },
+      { "id": "story", "stat": "storyWins", "goal": 3, "gems": 80 },
+      { "id": "idle", "stat": "idleCollects", "goal": 1, "gems": 30 }
     ],
-    "allDone": { "gems": 40, "items": { "pizza_slice": 1, "raid_key": 1 } }
+    "allDone": { "gems": 60, "items": { "pizza_slice": 1, "raid_key": 1 } }
   }
 }

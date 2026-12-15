@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rollRarity, summon, featuredBanner, ensureGachaState, shouldStopAuto, oddsTable, canSummon, luckyRates, pullCost } from './gacha.js';
+import { isBeginner, rollRarity, summon, featuredBanner, ensureGachaState, shouldStopAuto, oddsTable, canSummon, luckyRates, pullCost } from './gacha.js';
 import { createNewSave } from './save.js';
 import { createRng } from './rng.js';
 import { rarityIndex } from './roster.js';
@@ -33,8 +33,8 @@ describe('gacha', () => {
     }
   });
 
-  it('custos: ×1 = 100, ×10 = 950, ×50 = 4500', () => {
-    for (const [n, c] of [[1, 100], [10, 950], [50, 4500]]) {
+  it('custos: ×1 = 40, ×10 = 350, ×50 = 1650', () => {
+    for (const [n, c] of [[1, 40], [10, 350], [50, 1650]]) {
       const s = createNewSave(balance, NOW, 1);
       s.wallet.gems = 5000;
       const r = summon(s, { count: n }, ctxFull);
@@ -44,34 +44,34 @@ describe('gacha', () => {
     }
   });
 
-  it('com ouro: ×1 = 2500 e ×10 = 24000, sem ×50; falta de ouro tem motivo próprio', () => {
+  it('com ouro: ×1 = 1000 e ×10 = 9000, sem ×50; falta de ouro tem motivo próprio', () => {
     const real = { ...balance, infiniteWallet: [] }; // sem a carteira infinita de teste
     const ctx = { ...ctxFull, balance: real };
     const s = createNewSave(real, NOW, 1);
-    s.wallet.gold = 30_000;
+    s.wallet.gold = 11_500;
     s.wallet.gems = 0;
     const r = summon(s, { count: 10, currency: 'gold' }, ctx);
-    expect(r.cost).toBe(24000);
-    expect(s.wallet.gold).toBe(6000);
+    expect(r.cost).toBe(9000);
+    expect(s.wallet.gold).toBe(2500);
     expect(r.results).toHaveLength(10);
-    expect(summon(s, { count: 1, currency: 'gold' }, ctx).cost).toBe(2500);
-    expect(summon(s, { count: 1, currency: 'gold' }, ctx).cost).toBe(2500);
+    expect(summon(s, { count: 1, currency: 'gold' }, ctx).cost).toBe(1000);
+    expect(summon(s, { count: 1, currency: 'gold' }, ctx).cost).toBe(1000);
     expect(summon(s, { count: 1, currency: 'gold' }, ctx).error).toBe('noGold');
-    expect(s.wallet.gold).toBe(1000);
+    expect(s.wallet.gold).toBe(500);
     expect(summon(s, { count: 50, currency: 'gold' }, ctx).error).toBe('invalid');
     expect(summon(s, { count: 1, currency: 'brainCoins' }, ctx).error).toBe('invalid');
-    expect(pullCost(1, balance, 2, 'gold')).toBe(5000);
+    expect(pullCost(1, balance, 2, 'gold')).toBe(2000);
   });
 
   it('sem gemas não invoca; invocação grátis usa o contador', () => {
     const s = createNewSave(balance, NOW, 1);
-    s.wallet.gems = 50;
+    s.wallet.gems = 30;
     s.freeSummons = 3;
     expect(summon(s, { count: 1 }, ctxFull).error).toBe('noGems');
     expect(summon(s, { count: 10, free: true }, ctxFull).error).toBe('noFree');
     expect(summon(s, { count: 1, free: true }, ctxFull).ok).toBe(true);
     expect(s.freeSummons).toBe(2);
-    expect(s.wallet.gems).toBe(50);
+    expect(s.wallet.gems).toBe(30);
   });
 
   it('×10 sempre tem pelo menos 1 Épico ou melhor', () => {
@@ -82,7 +82,7 @@ describe('gacha', () => {
     }
   });
 
-  it('pity: Mítico nunca passa de 150 e Lendário+ nunca passa de 50', () => {
+  it('pity: Mítico nunca passa de 180 e Lendário+ nunca passa de 60', () => {
     const s = richSave(11);
     let sinceMythic = 0;
     let sinceLegend = 0;
@@ -102,9 +102,44 @@ describe('gacha', () => {
         }
       }
     }
-    expect(maxM).toBeLessThanOrEqual(150);
-    expect(maxL).toBeLessThanOrEqual(50);
-    expect(maxM).toBe(150); // a garantia chegou a ser usada
+    expect(maxM).toBeLessThanOrEqual(180);
+    expect(maxL).toBeLessThanOrEqual(60);
+    expect(maxM).toBe(180); // a garantia chegou a ser usada
+  });
+
+  it('bônus de iniciante: o 1º Mítico vem em até 60 e é mais comum; depois volta ao normal', () => {
+    let early = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const s = richSave(seed);
+      for (const id of Object.keys(s.heroes)) if (fullRoster.find((h) => h.id === id).rarity === 'Mitico') delete s.heroes[id];
+      expect(isBeginner(s, fullRoster)).toBe(true);
+      let n = 0;
+      let got = false;
+      while (!got) {
+        for (const r of summon(s, { count: 1 }, ctxFull).results) {
+          n++;
+          got = r.rarity === 'Mitico';
+        }
+      }
+      expect(n).toBeLessThanOrEqual(60);
+      if (n < 60) early++;
+      expect(isBeginner(s, fullRoster)).toBe(false);
+      expect(s.gacha.gotMythic).toBe(true);
+    }
+    expect(early).toBeGreaterThan(40); // ~1,2% por invocação: bem mais que a garantia sozinha
+    const b = oddsTable(fullRoster, balance, 'standard', NOW, 1, true);
+    const sum = b.reduce((x, o) => x + o.rate, 0);
+    expect(sum).toBeCloseTo(100, 5);
+    expect(b.find((o) => o.rarity === 'Mitico').rate).toBeCloseTo(balance.gacha.rates.Mitico * balance.gacha.firstMythic.mult, 5);
+  });
+
+  it('quem já tem um Mítico não ganha o bônus de iniciante', () => {
+    const s = richSave(3);
+    const myth = fullRoster.find((h) => h.rarity === 'Mitico');
+    s.heroes[myth.id] = { level: 1, seals: 0 };
+    expect(isBeginner(s, fullRoster)).toBe(false);
+    summon(s, { count: 1 }, ctxFull);
+    expect(s.gacha.gotMythic).toBe(true);
   });
 
   it('contador compartilhado entre os banners', () => {
@@ -149,9 +184,13 @@ describe('gacha', () => {
   });
 
   it('garantia de Lendário+ entrega herói mesmo sem Lendários com sprite', () => {
+    const noLegend = new Set(fullRoster.filter((h) => h.rarity !== 'Lendario').map((h) => h.id));
+    const quick = { ...balance, gacha: { ...balance.gacha, pityLegendary: 5 } };
     const s = richSave(13);
-    const res = summon(s, { count: 50 }, ctxReal).results;
-    expect(res.some((r) => r.heroId && r.rarity === 'Mitico')).toBe(true);
+    const res = summon(s, { count: 50 }, { ...ctxFull, manifestIds: noLegend, balance: quick }).results;
+    const pity = res.filter((r) => r.pity === 'legendary');
+    expect(pity.length).toBeGreaterThan(0);
+    for (const r of pity) expect(r).toMatchObject({ rarity: 'Mitico', heroId: expect.any(String) });
   });
 
   it('destaque: 2 heróis Lendário/Mítico, trocam por período, com chance aumentada', () => {
@@ -173,7 +212,7 @@ describe('gacha', () => {
     const s = richSave(1);
     expect(shouldStopAuto(s, [{ rarity: 'Lendario', heroId: 'x' }], balance)).toBe('gotRare');
     expect(shouldStopAuto(s, [{ rarity: 'Epico', heroId: 'x' }], balance)).toBeNull();
-    s.wallet.gems = 900;
+    s.wallet.gems = 300;
     expect(shouldStopAuto(s, [], balance)).toBe('noGems');
     expect(canSummon(s, 10, {}, balance)).toBe('noGems');
   });
@@ -200,13 +239,13 @@ describe('gacha', () => {
   });
 
   it('Sorte cobra mais gemas e recusa valores que não existem', () => {
-    expect([1, 2, 5, 10].map((l) => pullCost(10, balance, l))).toEqual([950, 1900, 4275, 7600]);
+    expect([1, 2, 5, 10].map((l) => pullCost(10, balance, l))).toEqual([350, 700, 1575, 2800]);
     const s = richSave(5);
     const before = s.wallet.gems;
-    expect(summon(s, { count: 10, luck: 10 }, ctxFull).cost).toBe(7600);
-    expect(before - s.wallet.gems).toBe(7600);
+    expect(summon(s, { count: 10, luck: 10 }, ctxFull).cost).toBe(2800);
+    expect(before - s.wallet.gems).toBe(2800);
     expect(summon(s, { count: 1, luck: 1000 }, ctxFull).ok).toBe(false);
-    s.wallet.gems = 7599;
+    s.wallet.gems = 2799;
     expect(canSummon(s, 10, { luck: 10 }, balance)).toBe('noGems');
     s.freeSummons = 1;
     expect(summon(s, { count: 1, free: true, luck: 10 }, ctxFull).ok).toBe(false);
@@ -217,6 +256,6 @@ describe('gacha', () => {
     const rates = luckyRates(balance.gacha.rates, 10);
     let hits = 0;
     for (let i = 0; i < 50_000; i++) if (rarityIndex(rollRarity(rng, rates)) >= rarityIndex('Lendario')) hits++;
-    expect(hits / 50_000).toBeCloseTo(0.4, 1);
+    expect(hits / 50_000).toBeCloseTo(0.25, 1);
   });
 });

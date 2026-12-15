@@ -15,8 +15,8 @@ local Event: any = {
 	groupBonus = 0.08,
 	groupMax = 0.8,
 	minShare = 0.1,
-	win = { gems = 60, goldWaves = 40, exclusive = 0.04, pity = 20 },
-	lose = { gems = 15, goldWaves = 12 },
+	win = { gems = 350, goldWaves = 150, freeSummons = 3, items = { scroll_l = 3 }, exclusive = 0.1, pity = 8 },
+	lose = { gems = 100, goldWaves = 50, freeSummons = 1, items = { scroll_m = 2 } },
 }
 
 return Event

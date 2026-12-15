@@ -146,7 +146,13 @@ function BossFight.prize(save: any, won: boolean, balance: any): any
 	local p = if won then EventData.win else EventData.lose
 	local best = math.max(1, save.infinite.best)
 	local r = balance.rewards
-	return { gold = (r.waveGoldBase + r.waveGoldPerWave * best) * p.goldWaves, gems = p.gems, xp = 0, items = {} }
+	return {
+		gold = (r.waveGoldBase + r.waveGoldPerWave * best) * p.goldWaves,
+		gems = p.gems,
+		xp = 0,
+		freeSummons = p.freeSummons or 0,
+		items = table.clone(p.items or {}),
+	}
 end
 
 -- A arma exclusiva veio desta vez? Guarda quantas vitórias já passaram sem ela.

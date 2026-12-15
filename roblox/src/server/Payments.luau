@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RobuxIds = require(Shared.Data.RobuxIds)
+local Daily = require(Shared.Core.Daily)
 local Skins = require(Shared.Core.Skins)
 local Store = require(Shared.Core.Store)
 local Util = require(Shared.Core.Util)
@@ -53,8 +54,11 @@ function Payments.prompt(player: Player, offerId: string): any
 	if not offer or offer.owned or (PlayerData.paidRandomBlocked(player) and Store.feedsSummon(offer)) then
 		return { ok = false }
 	end
-	if offer.skin and not Skins.canBuy(save, offerId) then
+	if offer.skin and not Skins.canBuy(save, offer.skinId) then
 		return { ok = false, reason = "noHero" }
+	end
+	if offer.promo and not Skins.isDaily(offer.skinId, Daily.today(PlayerData.now())) then
+		return { ok = false, reason = "promoOver" } -- a oferta do dia já trocou
 	end
 	local id = RobuxIds[offerId] or 0
 	if id == 0 then

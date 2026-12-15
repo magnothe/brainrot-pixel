@@ -45,6 +45,34 @@ function Gacha.rollRarity(rng: Rng.Rng, rates: any, minRarity: string?): string
 	return options[#options]
 end
 
+-- Ainda não tirou nenhum Mítico? (bônus de iniciante). Saves antigos: olha os heróis que já tem.
+function Gacha.isBeginner(save: any, roster: { any }): boolean
+	local got = save.gacha and save.gacha.gotMythic
+	if got ~= nil then
+		return not got
+	end
+	for id in pairs(save.heroes or {}) do
+		local h = Roster.findHero(roster, id)
+		if h and h.rarity == "Mitico" then
+			return false
+		end
+	end
+	return true
+end
+
+-- Bônus de iniciante: Mítico × mult (o ganho sai de Comum e Raro) e a garantia de Mítico chega antes
+function Gacha.beginnerCfg(cfg: any): any
+	local b = cfg.firstMythic
+	local r = cfg.rates
+	local myt = r.Mitico * b.mult
+	local low = r.Comum + r.Raro
+	local left = math.max(0, low - (myt - r.Mitico))
+	return Util.merge(cfg, {
+		rates = Util.merge(r, { Comum = (r.Comum / low) * left, Raro = (r.Raro / low) * left, Mitico = myt }),
+		pityMythic = math.min(cfg.pityMythic, b.pity),
+	})
+end
+
 -- Chances com Sorte: Lendário e Mítico × luck; o que eles ganham sai de Comum e Raro (Épico não muda)
 function Gacha.luckyRates(rates: any, luck: number): any
 	if luck == 1 then
@@ -126,6 +154,7 @@ local function pityRarity(g: any, rng: Rng.Rng, cfg: any, minRarity: string?, ra
 	end
 	if rarity == "Mitico" then
 		g.pityMythic = 0
+		g.gotMythic = true
 	end
 	if rarityIndex(rarity) >= rarityIndex("Lendario") then
 		g.pityLegendary = 0
@@ -224,6 +253,10 @@ function Gacha.summon(save: any, o: { banner: string?, count: number, free: bool
 
 	local g = Gacha.ensureGachaState(save)
 	local rng = g.rng
+	if g.gotMythic == nil then
+		g.gotMythic = not Gacha.isBeginner(save, ctx.roster)
+	end
+	local bcfg = Gacha.beginnerCfg(cfg)
 	local pool = Roster.summonablePool(ctx.roster, ctx.manifestIds)
 	local featured = if banner == "featured" then Gacha.featuredBanner(pool, ctx.now, balance).heroes else {}
 	local rarityHas: { [string]: boolean } = {}
@@ -245,7 +278,7 @@ function Gacha.summon(save: any, o: { banner: string?, count: number, free: bool
 		local hasMin = false
 		for i = 1, size do
 			local last = size == 10 and i == size
-			local rarity, pity = pityRarity(g, rng, cfg, if last and not hasMin then cfg.tenPullMinRarity else nil, rarityHas)
+			local rarity, pity = pityRarity(g, rng, if g.gotMythic then cfg else bcfg, if last and not hasMin then cfg.tenPullMinRarity else nil, rarityHas)
 			if rarityIndex(rarity) >= minIdx then
 				hasMin = true
 			end
@@ -290,10 +323,17 @@ function Gacha.shouldStopAuto(save: any, lastResults: { any }, balance: any, luc
 	return nil
 end
 
--- Tabela para "Ver chances": por raridade e por herói
-function Gacha.oddsTable(pool: { any }, balance: any, banner: string?, now: number, luck: number?): { any }
+-- Chances de cada raridade com Sorte e, se for o caso, o bônus de iniciante
+function Gacha.oddsRates(balance: any, luck: number, beginner: boolean?): any
 	local cfg = balance.gacha
-	local rates = Gacha.luckyRates(cfg.rates, luck or 1)
+	local lucky = Gacha.luckyRates(cfg.rates, luck)
+	return if beginner then Gacha.beginnerCfg(Util.merge(cfg, { rates = lucky })).rates else lucky
+end
+
+-- Tabela para "Ver chances": por raridade e por herói
+function Gacha.oddsTable(pool: { any }, balance: any, banner: string?, now: number, luck: number?, beginner: boolean?): { any }
+	local cfg = balance.gacha
+	local rates = Gacha.oddsRates(balance, luck or 1, beginner)
 	local featured = if banner == "featured" then Gacha.featuredBanner(pool, now, balance).heroes else {}
 	return Util.map(RARITIES, function(rarity)
 		local rate = rates[rarity]

@@ -93,12 +93,24 @@ function Infinite.waveReward(n: number, isBoss: boolean, newRecord: boolean, rng
 	if isBoss then
 		out.gems += r.bossGems
 		out.items[r.bossItem] = (out.items[r.bossItem] or 0) + 1
+		if r.bossFreeSummons then
+			out.freeSummons = r.bossFreeSummons
+		end
 	end
 	if newRecord then
 		out.gems += r.newRecordGemsPerWave
 	end
 	if Rng.chance(rng, r.itemChance) then
 		out.items[r.itemDrop] = (out.items[r.itemDrop] or 0) + 1
+	end
+	-- sorte: de vez em quando a onda paga gemas a mais; bem raro, um jackpot
+	if r.jackpotChance and Rng.chance(rng, r.jackpotChance) then
+		out.lucky = "jackpot"
+		out.gems += r.jackpotGems
+		out.freeSummons = (out.freeSummons or 0) + r.jackpotFreeSummons
+	elseif r.luckyChance and Rng.chance(rng, r.luckyChance) then
+		out.lucky = "lucky"
+		out.gems += r.luckyGems
 	end
 	return out
 end

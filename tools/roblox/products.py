@@ -20,7 +20,7 @@ IDS = ROOT / 'src' / 'shared' / 'Data' / 'RobuxIds.luau'
 ICONS = ROOT / 'build' / 'produtos'
 VARIANT = {'diamond': 'Diamante', 'rainbow': 'Arco-íris', 'cosmic': 'Cósmico', 'gold': 'Dourado'}
 BACK = {'offers': 'ffd36a', 'heroes': 'b48be6', 'gems': '9fdcf5', 'gold': 'ffe3a6', 'boost': 'ff9d5c',
-        'vip': 'ffb84d', 'skins': 'f0a0c8'}
+        'vip': 'ffb84d', 'skins': 'f0a0c8', 'combos': 'ffc46b'}
 # tipo da oferta → (endereço, lista na resposta, campo do número)
 KIND = {'product': ('developer-products/v2/universes/{}/developer-products', 'developerProducts', 'productId'),
         'pass': ('game-passes/v1/universes/{}/game-passes', 'gamePasses', 'gamePassId')}
@@ -41,9 +41,13 @@ def offers():
     skins = [{**s, 'type': 'product', 'tab': 'skins', 'skin': s['hero']} for s in read('src/core/data/skins.json')['list']
              if (WEB / 'art/sprites' / f"{s['id']}.png").exists()  # só as que já têm arte
              and f"portrait_{s['id']} =" in sent]  # e cuja arte já está no Roblox (senão a skin sairia invisível)
-    for p in read('src/core/data/store.json')['robux'] + skins:
+    # a mesma skin com 40% de desconto, vendida só no dia em que está em oferta (Skins.promoRobux no jogo)
+    promos = [{**s, 'id': f"{s['id']}_promo", 'robux': s['robux'] * 6 // 100 * 10 + 9, 'promo': True} for s in skins]
+    for p in read('src/core/data/store.json')['robux'] + skins + promos:
         grant, card = p.get('grant', {}), p.get('card', {})
-        if p.get('skin'):
+        if p.get('promo'):
+            name, desc = f"{p['name']} (Oferta do dia)", f"Skin para {roster[p['skin']]['name']}, com desconto de oferta do dia. Muda só o visual."
+        elif p.get('skin'):
             name, desc = p['name'], f"Skin para {roster[p['skin']]['name']}. Muda só o visual."
         elif p.get('hero'):
             h = p['hero']
@@ -67,7 +71,7 @@ def icon(p):
     d = ImageDraw.Draw(im)
     d.rectangle((16, 16, size - 17, size - 17), fill='#' + BACK[p['tab']])
     if p.get('hero'):
-        path = f"art/portraits/{p['id']}.png" if p.get('skin') else f"public/assets/portraits/{p['hero']['id']}.webp"
+        path = f"art/portraits/{p['id'].removesuffix('_promo')}.png" if p.get('skin') else f"public/assets/portraits/{p['hero']['id']}.webp"
         art = Image.open(WEB / path).convert('RGBA')
         art = art.crop(art.getbbox())
         room = size - 64

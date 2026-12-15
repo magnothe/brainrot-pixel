@@ -72,9 +72,19 @@ export function waveReward(n, { isBoss, newRecord }, rng, balance) {
   if (isBoss) {
     out.gems += r.bossGems;
     out.items[r.bossItem] = (out.items[r.bossItem] ?? 0) + 1;
+    if (r.bossFreeSummons) out.freeSummons = r.bossFreeSummons;
   }
   if (newRecord) out.gems += r.newRecordGemsPerWave;
   if (chance(rng, r.itemChance)) out.items[r.itemDrop] = (out.items[r.itemDrop] ?? 0) + 1;
+  // sorte: de vez em quando a onda paga gemas a mais; bem raro, um jackpot
+  if (r.jackpotChance && chance(rng, r.jackpotChance)) {
+    out.lucky = 'jackpot';
+    out.gems += r.jackpotGems;
+    out.freeSummons = (out.freeSummons ?? 0) + r.jackpotFreeSummons;
+  } else if (r.luckyChance && chance(rng, r.luckyChance)) {
+    out.lucky = 'lucky';
+    out.gems += r.luckyGems;
+  }
   return out;
 }
 

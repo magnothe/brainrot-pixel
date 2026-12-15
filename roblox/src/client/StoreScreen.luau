@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
+local Daily = require(Shared.Core.Daily)
 local Heroes = require(Shared.Core.Heroes)
 local Roster = require(Shared.Core.Roster)
 local Skins = require(Shared.Core.Skins)
@@ -39,6 +40,10 @@ local StoreScreen = {}
 
 -- Nome de uma oferta para avisos
 function StoreScreen.offerName(id: string): string
+	local skin = string.match(id, "^(.-)_promo$") -- skin da oferta do dia: o nome é o da skin
+	if skin then
+		return t(`store.{skin}`)
+	end
 	local p = Util.findId(Store.STORE.robux, id)
 	if p and p.hero then
 		local hero = Roster.findHero(Game.roster, p.hero.id)
@@ -108,6 +113,29 @@ local function card(parent: Instance, x: number, y: number, w: number, h: number
 	return inner
 end
 
+-- Quanto valeria comprando separado, riscado, e o desconto de verdade num selo vermelho (Store.saving)
+local function promo(parent: Instance, p: any, x: number, y: number, w: number)
+	if p.owned then
+		return
+	end
+	local value, pct = Store.saving(p, balance)
+	if not value then
+		return
+	end
+	local tag = `-{pct}%`
+	local tw = Kit.textWidth(tag, 17) + 18
+	local word = `{t("store.worth")} `
+	local num = Text.number(value)
+	local ww, nw = Kit.textWidth(word, 14), Kit.textWidth(num, 17)
+	local x0 = x + (w - (ww + 20 + nw + 10 + tw)) / 2
+	Kit.text(parent, word, x0, y + 2, ww + 2, 22, { size = 14, color = Theme.inkSoft, align = LEFT })
+	Kit.icon(parent, "robux", x0 + ww, y + 4, 18)
+	Kit.text(parent, num, x0 + ww + 20, y + 1, nw + 4, 24, { size = 17, color = Theme.ink, align = LEFT, bold = true })
+	Kit.frame(parent, x0 + ww + 18, y + 13, nw + 8, 2, Theme.tomato, 0.1)
+	local _, pill = Kit.box(parent, x0 + ww + 20 + nw + 10, y, tw, 28, 2, Theme.tomato)
+	Kit.text(pill, tag, 0, 0, tw - 4, 24, { size = 17, color = Theme.white, bold = true })
+end
+
 ------------------------------------------------------------ abas
 
 -- Passe Brainrot: a aba inteira é dele
@@ -134,64 +162,114 @@ local function vipTab(self: any, save: any, root: Instance)
 	priceButton(self, c, p, x, H - 88, 240)
 end
 
--- Skins: cada uma com preço em Robux e em ouro ou gemas. Sem a arte pronta, aparece como "Em breve".
+-- Skins: duas por dia, com 40% de desconto de verdade (o preço normal aparece riscado). Trocam à meia-noite.
 local function skinsTab(self: any, save: any, root: Instance)
-	local cw, ch = (W - 28) / 3, (H - 14) / 2
-	for i, def in ipairs(Skins.LIST) do
+	local day = Clock.today()
+	local ids = Skins.daily(day)
+	local _, band = Kit.box(root, 0, 0, W, 56, 3, Theme.tomato)
+	Kit.text(band, t("skin.dailyTitle"), 14, 0, 760, 50, { size = 24, color = Theme.white, outline = 2, bold = true, align = LEFT })
+	local timer = Kit.text(band, "", W - 420, 0, 400, 50, { size = 20, color = Theme.gold, outline = 2, bold = true, align = Enum.TextXAlignment.Right })
+	table.insert(self.ticks, function()
+		timer.Text = t("skin.dailyEnds", { time = Clock.short(Daily.msToReset(Clock.now())) })
+	end)
+	if #ids == 0 then
+		Kit.text(root, t("skin.soon"), 0, 200, W, 40, { size = 20, color = Theme.inkSoft })
+		return
+	end
+	local cw, ch = (W - 14) / 2, H - 70
+	for i, id in ipairs(ids) do
+		local def = Skins.def(id)
 		local hero = Roster.findHero(Game.roster, def.hero)
 		if not hero then
 			continue
 		end
 		local own = save.heroes[def.hero]
-		local ready = Skins.ready(def.id)
-		local has = Skins.owned(save)[def.id] == true
-		local c = card(root, (i - 1) % 3 * (cw + 14), (i - 1) // 3 * (ch + 14), cw, ch, { "fff6e0", def.aura[3], def.aura[1] }, 60)
-		local box = Kit.frame(c, 6, 8, 170, ch - 74)
-		local look = if ready then def.id else def.hero
-		Images.loadHero(look)
-		local tick = Sprite.view(box, look, 170, ch - 74, { tint = if ready then nil else Color3.new(0.08, 0.05, 0.1) })
-		table.insert(self.ticks, tick)
-		local x, w = 184, cw - 200
-		local name = t(`store.{def.id}`)
-		Kit.text(c, name, x, 12, w, 62, { size = 16, align = LEFT, wrap = true, bold = true })
-		Kit.rarityTag(c, x, 80, hero.rarity)
-		Kit.text(c, hero.name, x, 106, w, 34, { size = 11, align = LEFT, wrap = true })
-		local y, bw = ch - 60, (cw - 28) / 2
-		if not ready then
-			Kit.button(c, t("skin.soon"), 8, y, cw - 22, 44, "off", function() end)
-		elseif has then
-			local on = Skins.worn(own) == def.id
-			Kit.button(c, t(if on then "skin.takeOff" else "skin.use"), 8, y, cw - 22, 44, if not own then "off" elseif on then "neutral" else "primary", function()
+		local has = Skins.owned(save)[id] == true
+		local c = card(root, (i - 1) * (cw + 14), 70, cw, ch, { "fff6e0", def.aura[3], def.aura[1] }, 60)
+		local box = Kit.frame(c, 8, 8, 280, ch - 24)
+		Images.loadHero(id)
+		table.insert(self.ticks, Sprite.view(box, id, 280, ch - 24))
+		local x, w = 296, cw - 314
+		local _, ribbon = Kit.box(c, x, 12, 150, 28, 2, Theme.ink)
+		Kit.text(ribbon, t("skin.dailyTag"), 0, 0, 146, 24, { size = 13, color = Theme.gold, bold = true })
+		local _, off = Kit.box(c, cw - 104, 8, 92, 50, 3, Theme.tomato)
+		Kit.text(off, `-{math.floor((1 - Skins.PROMO) * 100 + 0.5)}%`, 0, 0, 86, 44, { size = 28, color = Theme.white, outline = 2, bold = true })
+		local name = t(`store.{id}`)
+		Kit.text(c, name, x, 62, w, 64, { size = Kit.fit(name, 24, w * 1.6), align = LEFT, wrap = true, bold = true })
+		Kit.rarityTag(c, x, 134, hero.rarity)
+		Kit.text(c, hero.name, x, 160, w, 34, { size = 13, align = LEFT, wrap = true })
+		local by = ch - 60
+		if has then
+			local on = Skins.worn(own) == id
+			Kit.button(c, t(if on then "skin.takeOff" else "skin.use"), x, by, w, 48, if not own then "off" elseif on then "neutral" else "primary", function()
 				if not own then
 					Kit.toast(t("skin.needHero"))
-				elseif self:ask("equipSkin", { hero = def.hero, skin = if on then false else def.id }).ok then
+				elseif self:ask("equipSkin", { hero = def.hero, skin = if on then false else id }).ok then
 					Sfx.play("claim")
 				end
 			end)
-		else
-			local coin, price = Skins.price(def)
-			local function need(then_: () -> ()): () -> ()
-				return function()
-					if own then
-						then_()
-					else
-						Kit.toast(t("skin.needHero"))
-					end
+			continue
+		end
+		local function need(then_: () -> ()): () -> ()
+			return function()
+				if own then
+					then_()
+				else
+					Kit.toast(t("skin.needHero"))
 				end
 			end
-			local short = if price >= 1e6 then `{price / 1e6} mi` else Text.number(price)
-			Kit.button(c, Text.number(def.robux), 8, y, bw, 44, "danger", need(function()
-				buy(self, Util.findId(Store.robuxOffers(save, "skins"), def.id))
-			end), "robux")
-			Kit.button(c, short, 14 + bw, y, bw, 44, "primary", need(function()
-				local r = self:ask("buySkin", def.id)
-				if r.ok then
-					Sfx.play("buy")
-					Kit.toast(t("store.thanks", { name = name }), true)
-				elseif r.missing then
-					Kit.toast(t(`need.{r.coin}`, { n = Text.number(r.missing) }))
-				end
-			end), if coin == "gems" then "gem" else "coin")
+		end
+		-- antes riscado, agora no botão: em Robux e na moeda do jogo
+		local function was(y: number, icon: string, price: number)
+			local text = Text.number(price)
+			local tw = Kit.textWidth(text, 20)
+			Kit.text(c, t("skin.was"), x, y, 40, 26, { size = 15, color = Theme.inkSoft, align = LEFT })
+			Kit.icon(c, icon, x + 40, y + 2, 22)
+			Kit.text(c, text, x + 66, y, tw + 4, 26, { size = 20, color = Theme.ink, align = LEFT, bold = true })
+			Kit.frame(c, x + 64, y + 13, tw + 8, 2, Theme.tomato, 0.1)
+		end
+		local coin, price = Skins.price(def)
+		local promoCoin = math.floor(price * Skins.PROMO)
+		local short = function(n: number): string
+			return if n >= 1e6 then `{string.gsub(tostring(Util.round(n / 1e5) / 10), "%.", ",")} mi` else Text.number(n)
+		end
+		was(by - 164, "robux", def.robux)
+		Kit.button(c, Text.number(Skins.promoRobux(def)), x, by - 134, w, 52, "danger", need(function()
+			buy(self, Util.findId(Store.robuxOffers(save, "skins"), `{id}_promo`))
+		end), "robux")
+		was(by - 70, if coin == "gems" then "gem" else "coin", price)
+		Kit.button(c, short(promoCoin), x, by - 40, w, 48, "primary", need(function()
+			local r = self:ask("buySkin", id)
+			if r.ok then
+				Sfx.play("buy")
+				Kit.toast(t("store.thanks", { name = name }), true)
+			elseif r.missing then
+				Kit.toast(t(`need.{r.coin}`, { n = Text.number(r.missing) }))
+			end
+		end), if coin == "gems" then "gem" else "coin")
+	end
+end
+
+-- Pilha de gemas ou moedas em pirâmide: quanto maior o pacote, maior a pilha
+local PILE = { { 1 }, { 1, 2 }, { 1, 2, 3 }, { 2, 3, 4 }, { 1, 2, 3, 4 } }
+local function pile(parent: Instance, icon: string, cx: number, cy: number, w: number, rank: number)
+	local rows = PILE[math.clamp(rank, 1, #PILE)]
+	local widest = rows[#rows]
+	local size = math.min(92, w / (1 + (widest - 1) * 0.62))
+	local stepX, stepY = size * 0.62, size * 0.5
+	local glow = math.min(w * 1.15, size * (1.6 + #rows * 0.5))
+	Kit.make("ImageLabel", {
+		Position = UDim2.fromOffset(cx - glow / 2, cy - glow / 2),
+		Size = UDim2.fromOffset(glow, glow),
+		BackgroundTransparency = 1,
+		Image = Images.get("ui_glow"),
+		ImageTransparency = 0.15,
+		Parent = parent,
+	})
+	local top = cy - (size + (#rows - 1) * stepY) / 2
+	for r, n in ipairs(rows) do
+		for k = 1, n do
+			Kit.icon(parent, icon, cx - size / 2 + (k - (n + 1) / 2) * stepX, top + (r - 1) * stepY, size)
 		end
 	end
 end
@@ -238,7 +316,56 @@ local function offersTab(self: any, save: any, root: Instance)
 				end
 			end)
 		end
+		promo(c, p, cw - 206, ch - 98, 206)
 		priceButton(self, c, p, cw - 166, ch - 64, 146)
+	end
+end
+
+-- Combos: um pouco de tudo, sempre com o valor de verdade se comprasse separado
+local COMBO_BACK = { { "fff6e0", "ffd36a" }, { "e2f7ff", "9fdcf5" }, { "f8eaff", "d9b3ee" }, { "ffe9a0", "f0708a" } }
+local function combosTab(self: any, save: any, root: Instance)
+	local list = robuxList(save, "combos")
+	local cw = (W - 12 * (#list - 1)) / math.max(1, #list)
+	local best, bestPct = nil, 0
+	for _, p in ipairs(list) do
+		local _, pct = Store.saving(p, balance)
+		if pct > bestPct then
+			best, bestPct = p.id, pct
+		end
+	end
+	for i, p in ipairs(list) do
+		local c = card(root, (i - 1) * (cw + 12), 0, cw, H, COMBO_BACK[i] or COMBO_BACK[1], 20)
+		local iw = cw - 6
+		local name = t(`store.{p.id}`)
+		Kit.text(c, name, 8, 14, iw - 16, 30, { size = Kit.fit(name, 22, iw - 16), bold = true })
+		Kit.text(c, t(`store.{p.id}.desc`), 10, 46, iw - 20, 44, { size = 12, color = Theme.inkSoft, wrap = true })
+		pile(c, if p.icon == "scroll" then "scroll_l" else p.icon, iw / 2, 156, math.min(iw - 40, 150), i + 1)
+		if p.id == best then
+			local text = t("store.bestDeal")
+			local bw = Kit.textWidth(text, 13) + 18
+			local tag, tagIn = Kit.box(c, (iw - bw) / 2, 92, bw, 26, 2, Theme.tomato)
+			tag.ZIndex = 5
+			Kit.text(tagIn, text, 0, 0, bw - 4, 22, { size = 13, color = Theme.white, bold = true })
+		end
+		local y = 236
+		local function row(icon: string, text: string)
+			Kit.icon(c, icon, 16, y, 26)
+			Kit.text(c, text, 50, y, iw - 60, 26, { size = Kit.fit(text, 16, iw - 60), align = LEFT, bold = true })
+			y += 30
+		end
+		for _, g in ipairs({ { "gems", "gem" }, { "gold", "coin" }, { "freeSummons", "pizza" } }) do
+			if p.grant[g[1]] then
+				row(g[2], `{Text.number(p.grant[g[1]])} {t(`store.grant.{g[1]}`)}`)
+			end
+		end
+		for _, def in ipairs(ItemsData.items) do
+			local n = p.grant.items and p.grant.items[def.id]
+			if n then
+				row(Kit.itemIcon(def), `{n} {t(`item.{def.id}`)}`)
+			end
+		end
+		promo(c, p, 0, H - 106, iw)
+		priceButton(self, c, p, (iw - 180) / 2, H - 68, 180)
 	end
 end
 
@@ -267,30 +394,6 @@ local function heroesTab(self: any, save: any, root: Instance)
 	end
 end
 
--- Pilha de gemas ou moedas em pirâmide: quanto maior o pacote, maior a pilha
-local PILE = { { 1 }, { 1, 2 }, { 1, 2, 3 }, { 2, 3, 4 }, { 1, 2, 3, 4 } }
-local function pile(parent: Instance, icon: string, cx: number, cy: number, w: number, rank: number)
-	local rows = PILE[math.clamp(rank, 1, #PILE)]
-	local widest = rows[#rows]
-	local size = math.min(92, w / (1 + (widest - 1) * 0.62))
-	local stepX, stepY = size * 0.62, size * 0.5
-	local glow = math.min(w * 1.15, size * (1.6 + #rows * 0.5))
-	Kit.make("ImageLabel", {
-		Position = UDim2.fromOffset(cx - glow / 2, cy - glow / 2),
-		Size = UDim2.fromOffset(glow, glow),
-		BackgroundTransparency = 1,
-		Image = Images.get("ui_glow"),
-		ImageTransparency = 0.15,
-		Parent = parent,
-	})
-	local top = cy - (size + (#rows - 1) * stepY) / 2
-	for r, n in ipairs(rows) do
-		for k = 1, n do
-			Kit.icon(parent, icon, cx - size / 2 + (k - (n + 1) / 2) * stepX, top + (r - 1) * stepY, size)
-		end
-	end
-end
-
 -- Gemas, ouro e acelerar: pacotes em Robux seguidos dos pagos com gemas
 local function packsTab(self: any, save: any, root: Instance, tab: string)
 	local list = robuxList(save, tab)
@@ -309,7 +412,7 @@ local function packsTab(self: any, save: any, root: Instance, tab: string)
 		local c = card(root, x, y, cw, ch, colors)
 		local iw = cw - 6
 		local size = if tab == "gems" then 66 + i * 16 elseif robux then 60 + i * 6 else 68
-		local iconH = ch - 170
+		local iconH = ch - (if robux then 198 else 170)
 		size = math.min(size, iconH)
 		local icon = if p.icon == "scroll" then "scroll_l" else p.icon
 		if robux and not special then
@@ -318,7 +421,7 @@ local function packsTab(self: any, save: any, root: Instance, tab: string)
 			Kit.icon(c, icon, (iw - size) / 2, 16 + (iconH - size) / 2, size)
 		end
 		local title = if not robux or p.pass then t(`store.{p.id}`) else Text.number(p.grant[tab] * (if p.double then 2 else 1))
-		Kit.text(c, title, 6, ch - 146, iw - 12, 30, { size = Kit.fit(title, if robux and not p.pass then 26 else 18, iw - 12), bold = true })
+		Kit.text(c, title, 6, ch - (if robux then 174 else 146), iw - 12, 30, { size = Kit.fit(title, if robux and not p.pass then 26 else 18, iw - 12), bold = true })
 		local note
 		if p.pass then
 			note = t(`store.{p.id}.desc`)
@@ -329,7 +432,7 @@ local function packsTab(self: any, save: any, root: Instance, tab: string)
 		else
 			note = if p.double then t("store.afterDouble", { n = Text.number(p.grant.gems) }) else t(`store.grant.{tab}`)
 		end
-		local label = Kit.text(c, note, 8, ch - 114, iw - 16, 40, { size = 12, color = Theme.inkSoft, wrap = true })
+		local label = Kit.text(c, note, 8, ch - (if robux then 142 else 114), iw - 16, 40, { size = 12, color = Theme.inkSoft, wrap = true })
 		if p.turboMinutes then
 			table.insert(self.ticks, function()
 				local left = Store.turboLeft(self:save(), Clock.now())
@@ -343,6 +446,7 @@ local function packsTab(self: any, save: any, root: Instance, tab: string)
 			Kit.text(tag, text, 0, 0, w - 4, 19, { size = Kit.fit(text, 12, w - 8), color = Theme.white })
 		end
 		if robux then
+			promo(c, p, 0, ch - 102, iw)
 			priceButton(self, c, p, (iw - 170) / 2, ch - 68, 170)
 		else
 			Kit.button(c, Text.number(p.gems), (iw - 170) / 2, ch - 68, 170, 46, if p.ok then "primary" else "clay", function()
@@ -364,9 +468,10 @@ end
 
 -- tab = aba inicial
 function StoreScreen.open(ctx: any, tab: string?): any
-	local tabs = { "vip", "offers", "heroes", "skins", "gems", "gold", "boost" }
-	if ctx.save().paidRandomBlocked then -- a aba ficaria vazia
-		table.remove(tabs, 5)
+	local tabs = { "vip", "offers", "combos", "heroes", "skins", "gems", "gold", "boost" }
+	if ctx.save().paidRandomBlocked then -- estas abas ficariam vazias
+		table.remove(tabs, table.find(tabs, "gems"))
+		table.remove(tabs, table.find(tabs, "combos"))
 	end
 	return Economy.screen(ctx, {
 		title = t("store.title"),
@@ -374,7 +479,7 @@ function StoreScreen.open(ctx: any, tab: string?): any
 		tab = if tab and table.find(tabs, tab) then tab else "vip",
 		tabs = tabs,
 		prefix = "store.tab",
-		tabWidth = 84,
+		tabWidth = 78,
 		money = { "gold", "gems" },
 		key = function(self, save)
 			local key = `{save.paidRandomBlocked}|{Store.cardReady(save, Clock.today())}|{Store.ensureStore(save).card.daysLeft}`
@@ -382,6 +487,7 @@ function StoreScreen.open(ctx: any, tab: string?): any
 				key ..= `|{p.owned},{p.double}`
 			end
 			if self.tab == "skins" then
+				key ..= `|{Clock.today()}`
 				for _, def in ipairs(Skins.LIST) do
 					local own = save.heroes[def.hero]
 					key ..= `|{own ~= nil},{own and own.skin},{Skins.owned(save)[def.id]}`
@@ -400,6 +506,8 @@ function StoreScreen.open(ctx: any, tab: string?): any
 				skinsTab(self, save, root)
 			elseif self.tab == "offers" then
 				offersTab(self, save, root)
+			elseif self.tab == "combos" then
+				combosTab(self, save, root)
 			elseif self.tab == "heroes" then
 				heroesTab(self, save, root)
 			else

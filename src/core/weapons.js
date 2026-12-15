@@ -100,10 +100,10 @@ export function rollWeapon(rnd, source = 'normal') {
   return { kind, grade: rollGrade(rnd, source) };
 }
 
-/** Nota baixa é comum, 10 é rara (uns 6%). O chefe da hora sorteia duas vezes e fica com a maior. */
+/** Nota baixa é comum, 10 é rara (uns 6%). O chefe da hora sorteia três vezes e fica com a maior. */
 export function rollGrade(rnd, source = 'normal') {
   const one = () => Math.min(GRADES, 1 + Math.floor(rnd() ** 1.8 * GRADES));
-  return source === 'event' ? Math.max(one(), one()) : one();
+  return source === 'event' ? Math.max(one(), one(), one()) : one();
 }
 
 /**

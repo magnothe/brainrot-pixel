@@ -155,6 +155,13 @@ local function newPlayer(): any
 	function p:WaitForChild()
 		return gui
 	end
+	p.attrs = {}
+	function p:SetAttribute(k, v)
+		p.attrs[k] = v
+	end
+	function p:GetAttribute(k)
+		return p.attrs[k]
+	end
 	p.gui = gui
 	return p
 end
@@ -728,7 +735,7 @@ local gems0 = save.wallet.gems
 -- garante um Lendário e um Mítico neste ×10, para ver as cartas raras
 save.gacha.pityLegendary, save.gacha.pityMythic = 48, 140
 tap("×10", 5)
-check("×10 cobrado uma vez", gems0 - save.wallet.gems <= 950 and gems0 - save.wallet.gems > 800, gems0 - save.wallet.gems)
+check("×10 cobrado uma vez", gems0 - save.wallet.gems <= 350 and gems0 - save.wallet.gems > 250, gems0 - save.wallet.gems)
 shot(p1, "b3-carta-x10")
 tap("Pular >", 1)
 shot(p1, "b4-resumo")
@@ -919,11 +926,14 @@ for _ = 1, 60 do
 	end
 	run(W, 2)
 end
-run(W, 2)
+run(W, 1)
 shot(p1, "d6-vitoria")
 check("fase vencida, tutorial completo, Infinito parado", save.story.stages["1-1"].clears == 1 and save.story.tutorial == "done" and save.stats.wavesWon == wins0)
-tap("Próxima fase >", 3)
-check("próxima fase começou", has("FASE 1-2"))
+check("contagem para ir sozinho à próxima fase", has("2…") or has("1…"))
+run(W, 3)
+check("foi sozinho para a próxima fase", has("FASE 1-2"))
+check("ir sozinho: só aceita sim ou não", ask("storyAuto", "x").ok == false and ask("storyAuto", 1).ok == false)
+check("ir sozinho pode ser desligado e religado", ask("storyAuto", false).ok and save.settings.storyAuto == false and ask("storyAuto", true).ok and save.settings.storyAuto == true)
 tap("Sair", 0.5)
 shot(p1, "d7-sair")
 tap("Mapa", 1)
@@ -1356,7 +1366,7 @@ repeat
 until BossFight.rollExclusive(dry, function()
 	return 0.99
 end)
-check("exclusiva garantida em 20 vitórias", wins == 20, wins)
+check("exclusiva garantida em 8 vitórias", wins == 8, wins)
 
 -- configurações
 local visual = W.load("src/shared/Core/Visual")
@@ -1605,6 +1615,183 @@ do
 		end
 	end
 	check("todos os brainrots já baixados", #missing == 0, table.concat(missing, " "))
+end
+
+-- pedidos do amigo: bônus de iniciante, conquistas, aviso nos heróis e Top do servidor
+do
+	local Gacha, GameW = W.load("src/shared/Core/Gacha"), W.load("src/shared/Game")
+	local bal = GameW.balance
+	local sum, myt = 0, 0
+	for _, o in ipairs(Gacha.oddsTable(GameW.roster, bal, "standard", 0, 1, true)) do
+		sum += o.rate
+		if o.rarity == "Mitico" then
+			myt = o.rate
+		end
+	end
+	check("bônus de iniciante: chances somam 100 e Mítico vem ×4", math.abs(sum - 100) < 1e-6 and math.abs(myt - bal.gacha.rates.Mitico * bal.gacha.firstMythic.mult) < 1e-6, `{sum} {myt}`)
+	local worst = 0
+	for seed = 1, 40 do
+		local s = W.load("src/shared/Core/Save").createNewSave(bal, 0, seed)
+		s.wallet.gems = 1e7
+		check("conta nova é iniciante", Gacha.isBeginner(s, GameW.roster))
+		local n = 0
+		repeat
+			local r = Gacha.summon(s, { count = 1 }, { balance = bal, roster = GameW.roster, manifestIds = GameW.manifestIds, now = 0 })
+			n += 1
+		until r.results[1].rarity == "Mitico" or n > 200
+		worst = math.max(worst, n)
+		check("depois do 1º Mítico, acabou o bônus", s.gacha.gotMythic == true and not Gacha.isBeginner(s, GameW.roster))
+	end
+	check("1º Mítico sempre em até 60 invocações", worst <= bal.gacha.firstMythic.pity, worst)
+
+	-- conquistas: etapa paga uma vez, a próxima meta aparece
+	check("conquista inventada é recusada", ask("claimAchievement", "x").ok == false and ask("claimAchievement", 5).ok == false)
+	save5.stats.summons = 12
+	save5.achievements = nil
+	local gems = save5.wallet.gems
+	check("conquista alcançada paga", ask("claimAchievement", "summons").ok and save5.achievements.summons == 1 and save5.wallet.gems >= gems + 40)
+	check("e não paga de novo antes da próxima meta", ask("claimAchievement", "summons").ok == false)
+	tap("Missões", 1)
+	tap(T("missions.tab.achievements"), 1)
+	shot(p5, "p1-conquistas")
+	check("aba Conquistas mostra as metas", has(T("achv.summons", { n = "50" })) and has(T("achv.title")))
+	tap("X", 1)
+
+	-- aviso nos heróis: time com herói pronto para subir de nível
+	local Heroes = W.load("src/shared/Core/Heroes")
+	save5.wallet.gold = 1e7
+	save5.inventory.scroll_l = 500
+	W.load("src/server/Session").sendState(p5)
+	run(W, 1)
+	local _, todo = Heroes.todo(save5, bal)
+	shot(p5, "p2-aviso-herois")
+	check("aviso ! no menu Heróis quando há o que fazer", todo > 0 and has("!"), todo)
+	tap("Heróis", 1.5)
+	shot(p5, "p3-herois-aviso")
+	tap("X", 1)
+
+	-- quem ainda não tirou Mítico vê o bônus na janela de invocar
+	save5.gacha.gotMythic = false
+	W.load("src/server/Session").sendState(p5)
+	run(W, 0.5)
+	tap("Invocar", 1)
+	shot(p5, "p0-iniciante")
+	check("janela de invocar mostra o bônus de iniciante", has(T("summon.beginner")) and has("60"))
+	tap("X", 1)
+	save5.gacha.gotMythic = true
+	W.load("src/server/Session").sendState(p5)
+	run(W, 0.5)
+
+	-- Top do servidor
+	check("número do Top fica no jogador", p5:GetAttribute("rankBest") == save5.infinite.best and p5:GetAttribute("rankLevel") == save5.player.level and (p5:GetAttribute("rankPower") or 0) > 0)
+	local LB = W.load("src/client/Leaderboard")
+	local fake = function(name, best, level)
+		local q = newPlayer()
+		q.DisplayName = name
+		q:SetAttribute("rankBest", best)
+		q:SetAttribute("rankLevel", level)
+		q:SetAttribute("rankPower", 10)
+		return q
+	end
+	local order = LB.ranking({ fake("B", 30, 5), fake("A", 50, 1), fake("C", 30, 9) })
+	check("Top: maior recorde primeiro, empate pelo nível", order[1].name == "A" and order[2].name == "C" and order[3].name == "B")
+	local board = LB.open({ root = palco, onClose = function() end })
+	run(W, 1)
+	shot(p5, "p4-top")
+	check("Top do servidor abre com o jogador", (has(T("top.title")) or has(string.upper(T("top.title")))) and has(`{p5.DisplayName} {T("top.you")}`))
+	board:close()
+	run(W, 0.5)
+end
+
+-- mais dopamina: chefes pagam bem, sorte nas ondas, loja com preço de verdade, skins do dia e combos
+do
+	local GameW = W.load("src/shared/Game")
+	local bal = GameW.balance
+	local Infinite, Rng = W.load("src/shared/Core/Infinite"), W.load("src/shared/Core/Rng")
+	local boss = Infinite.waveReward(10, true, false, Rng.createRng(1), table.clone(bal))
+	check("chefe de onda dá muitas gemas, pergaminho grande e invocação grátis", boss.gems >= 150 and boss.items.scroll_l == 1 and (boss.freeSummons or 0) >= 1, boss.gems)
+	local always = table.clone(bal)
+	always.rewards = table.clone(bal.rewards)
+	always.rewards.jackpotChance = 1
+	local jack = Infinite.waveReward(3, false, false, Rng.createRng(2), always)
+	check("jackpot: gemas e invocações grátis", jack.lucky == "jackpot" and jack.gems >= 300 and jack.freeSummons == 2)
+	always.rewards.jackpotChance, always.rewards.luckyChance = 0, 1
+	local lucky = Infinite.waveReward(3, false, false, Rng.createRng(2), always)
+	check("sorte: gemas a mais", lucky.lucky == "lucky" and lucky.gems == bal.rewards.luckyGems)
+	local hits, n = 0, 20000
+	local rng = Rng.createRng(7)
+	for _ = 1, n do
+		if Infinite.waveReward(3, false, false, rng, bal).lucky then
+			hits += 1
+		end
+	end
+	check("sorte aparece em uns 6% das ondas", hits / n > 0.05 and hits / n < 0.08, hits / n)
+
+	local BossFight = W.load("src/shared/Core/BossFight")
+	local win = BossFight.prize(save5, true, bal)
+	check("Super Chefe vencido: 350 gemas, 3 invocações e pergaminhos", win.gems == 350 and win.freeSummons == 3 and win.items.scroll_l == 3)
+	check("Super Chefe que escapa ainda paga", BossFight.prize(save5, false, bal).gems == 100)
+
+	local LB = W.load("src/client/LuckyBurst")
+	LB.show(palco, "jackpot", 300, 2, true)
+	run(W, 0.5)
+	shot(p5, "q1-jackpot")
+	check("JACKPOT aparece na tela", has(T("lucky.jackpot")))
+	run(W, 4)
+	check("e some sozinho", not has(T("lucky.jackpot")))
+
+	-- preço riscado = quanto valeria de verdade comprando separado
+	local Store = W.load("src/shared/Core/Store")
+	local Util = W.load("src/shared/Core/Util")
+	local g5 = Util.findId(Store.robuxOffers({ heroes = {}, store = {}, inventory = {}, wallet = {} }), "gems_5")
+	local value, pct = Store.saving(g5, bal)
+	check("gemas: valor real pelo pacote menor", value == math.floor(7200 * 2 / (100 / 19)) and pct > 50, `{value} {pct}`)
+	local g1 = table.clone(Util.findId(Store.STORE.robux, "gems_1"))
+	check("pacote menor sem dobro não tem desconto", Store.saving(g1, bal) == nil)
+	local mega = Util.findId(Store.STORE.robux, "combo_mega")
+	local mv, mp = Store.saving(mega, bal)
+	check("combo mostra o valor somado", mv ~= nil and mv > mega.robux * 3 and mp > 60, `{mv} {mp}`)
+	check("passe não tem preço riscado", Store.worth(Util.findId(Store.STORE.robux, "vip"), bal) == nil)
+
+	-- skins do dia: duas, mudam com o dia, desconto de verdade só nelas
+	local Skins = W.load("src/shared/Core/Skins")
+	local d1, d2 = Skins.daily(100), Skins.daily(101)
+	check("duas skins por dia", #d1 == 2 and d1[1] ~= d1[2])
+	check("as skins do dia trocam", d1[1] ~= d2[1] or d1[2] ~= d2[2])
+	check("preço da oferta: 299 vira 179", Skins.promoRobux({ robux = 299 }) == 179 and Skins.promoRobux({ robux = 199 }) == 119)
+	local today = W.load("src/shared/Core/Daily").today(W.load("src/server/PlayerData").now())
+	local dailyIds = Skins.daily(today)
+	local other = nil
+	for _, def in ipairs(Skins.LIST) do
+		if Skins.ready(def.id) and not table.find(dailyIds, def.id) then
+			other = def
+		end
+	end
+	if other then
+		save5.heroes[other.hero] = save5.heroes[other.hero] or { level = 1, seals = 0, copies = 1 }
+		check("skin fora do dia não sai pelo preço da oferta", ask("buyRobux", `{other.id}_promo`).ok == false)
+	end
+	local pick = Skins.def(dailyIds[1])
+	save5.heroes[pick.hero] = save5.heroes[pick.hero] or { level = 1, seals = 0, copies = 1 }
+	local coin, price = Skins.price(pick)
+	save5.wallet[coin] = price -- só dá com o desconto
+	local before = save5.wallet[coin]
+	check("skin do dia sai com 40% de desconto na moeda do jogo", ask("buySkin", pick.id).ok and before - save5.wallet[coin] == math.floor(price * Skins.PROMO), before - save5.wallet[coin])
+	W.load("src/server/Session").sendState(p5)
+	run(W, 0.5)
+
+	tap("+", 1, true)
+	tap(T("store.tab.skins"), 1)
+	shot(p5, "q2-skins-do-dia")
+	check("aba de skins mostra a oferta do dia", has(T("skin.dailyTitle")))
+	tap(T("store.tab.combos"), 1)
+	shot(p5, "q3-combos")
+	check("aba Combos com o valor riscado e o desconto", has(T("store.combo_mega")) and has(T("store.bestDeal")))
+	tap(T("store.tab.gems"), 1)
+	shot(p5, "q4-gemas")
+	tap(T("store.tab.offers"), 1)
+	shot(p5, "q5-ofertas")
+	tap("X", 1)
 end
 
 local silent = {}

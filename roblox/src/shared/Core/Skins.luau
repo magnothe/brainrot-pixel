@@ -36,6 +36,39 @@ function Skins.give(save: any, id: string)
 	end
 end
 
+------------------------------------------------------------ ofertas do dia
+
+-- Todo dia, duas skins prontas ficam à venda com desconto (o mesmo para todos os jogadores)
+Skins.DAILY = 2
+Skins.PROMO = 0.6 -- paga 60% do preço: 40% de desconto de verdade
+
+function Skins.daily(day: number): { string }
+	local pool = {}
+	for _, def in ipairs(Skins.LIST) do
+		if Skins.ready(def.id) then
+			table.insert(pool, def.id)
+		end
+	end
+	if #pool <= Skins.DAILY then
+		return pool
+	end
+	local out = {}
+	local start = (day * Skins.DAILY) % #pool
+	for i = 0, Skins.DAILY - 1 do
+		table.insert(out, pool[(start + i) % #pool + 1])
+	end
+	return out
+end
+
+function Skins.isDaily(id: string, day: number): boolean
+	return table.find(Skins.daily(day), id) ~= nil
+end
+
+-- Preço em Robux da oferta do dia: 299 → 179, 199 → 119
+function Skins.promoRobux(def: any): number
+	return math.floor(def.robux * Skins.PROMO / 10) * 10 + 9
+end
+
 -- Pode comprar? Precisa ter o herói, para ninguém pagar pelo que não pode usar.
 function Skins.canBuy(save: any, id: string): boolean
 	local def = Skins.def(id)
@@ -50,11 +83,15 @@ function Skins.price(def: any): (string, number)
 	return "gold", def.gold
 end
 
-function Skins.buy(save: any, id: string, balance: any): any
+-- day: com ele, a skin do dia sai pelo preço da oferta
+function Skins.buy(save: any, id: string, balance: any, day: number?): any
 	if not Skins.canBuy(save, id) then
 		return { ok = false, reason = "missing" }
 	end
 	local coin, price = Skins.price(Skins.def(id))
+	if day and Skins.isDaily(id, day) then
+		price = math.floor(price * Skins.PROMO)
+	end
 	local have = Wallet.funds(save, coin, balance)
 	if have < price then
 		return { ok = false, reason = "noFunds", coin = coin, missing = price - have }

@@ -22,6 +22,7 @@ local hex = Theme.hex
 local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 local balance, story = Game.balance, Game.story
 local LAST = Story.STAGES_PER_CHAPTER
+local AUTO_NEXT = 3 -- segundos até ir sozinho para a próxima fase
 
 local StoryScreens = {}
 
@@ -442,6 +443,10 @@ function StoryScreens.result(root: Instance, result: any, on: any): any
 		h = 222 + Kit.rewards(probe, 0, 0, W, r) + (if hero then 114 else 0) + #unlocked * 40
 		probe:Destroy()
 	end
+	local autoNext = if on.next then on.autoNext else nil -- "ir para a próxima sozinho"
+	if autoNext then
+		h += 40
+	end
 	local body, close = Kit.modal(root, t(if win then "story.victory" else "story.defeat"), W, h, nil, true)
 	local id = `{result.chapter}-{result.stage}`
 	Kit.text(body, t(if win then "story.resultWin" else "story.resultLose", { id = id }), 0, 0, W, 28, { size = 20, bold = true })
@@ -475,18 +480,40 @@ function StoryScreens.result(root: Instance, result: any, on: any): any
 		Kit.text(body, t("story.loseTip"), 0, 36, W, 44, { size = 14, color = Theme.inkSoft, wrap = true })
 	end
 
-	local function button(text: string, x: number, w: number, variant: string, fn: () -> ())
-		Kit.button(body, text, x, h - 48, w, 48, variant, function()
+	local done = false -- um botão (ou o automático) já foi usado
+	local function button(text: string, x: number, w: number, variant: string, fn: () -> ()): Frame
+		return Kit.button(body, text, x, h - 48, w, 48, variant, function()
+			if done then
+				return
+			end
+			done = true
 			close()
 			fn()
 		end)
 	end
+	local autoOn, hasNext, counter = false, on.next ~= nil, nil
 	if on.next then
 		button(t("story.toInfinite"), 0, 110, "neutral", on.home)
 		button(t("story.toMap"), 118, 90, "neutral", on.map)
 		button(t("story.retry"), 216, 150, "neutral", on.retry)
 		button(`{t(if result.stage >= LAST then "story.nextChapter" else "story.next")} >`, 374, 186, "primary", on.next)
-	else
+	end
+	if autoNext then
+		autoOn = autoNext.get()
+		local row = Kit.frame(body, 0, h - 88, W, 32)
+		local _, box = Kit.box(row, 0, 3, 26, 26, 3, hex("fff6e0"))
+		local mark = Kit.frame(box, 3, 3, 14, 14, Theme.basil)
+		mark.Visible = autoOn
+		Kit.text(row, t("story.autoNext", { n = AUTO_NEXT }), 34, 0, W - 100, 32, { size = 14, align = LEFT })
+		counter = Kit.text(row, "", W - 60, 0, 60, 32, { size = 22, color = Theme.basilDark, bold = true })
+		Kit.click(row, function()
+			autoOn = not autoOn
+			mark.Visible = autoOn
+			autoNext.set(autoOn)
+			counter.Text = ""
+		end)
+	end
+	if not on.next then
 		button(t("story.toInfinite"), 30, 150, "neutral", on.home)
 		button(t("story.toMap"), 190, 130, "neutral", on.map)
 		button(t("story.retry"), 330, 200, "primary", on.retry)
@@ -502,6 +529,16 @@ function StoryScreens.result(root: Instance, result: any, on: any): any
 			end
 			for _, f in ipairs(ticks) do
 				f(time)
+			end
+			if autoOn and not done and hasNext then
+				local left = math.ceil(AUTO_NEXT - time)
+				if left <= 0 then
+					done = true
+					close()
+					on.next()
+				elseif counter then
+					counter.Text = `{left}…`
+				end
 			end
 		end,
 	}

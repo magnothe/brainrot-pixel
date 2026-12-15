@@ -368,9 +368,10 @@ end
 function HeroesScreen:refreshList()
 	local collection = self.tab == "collection"
 	local items = self:listItems()
+	local todo = if collection then {} else (Heroes.todo(self:save(), Game.balance))
 	local key = self.tab
 	for _, it in ipairs(items) do
-		key ..= `|{it.hero.id},{it.level},{it.seals},{it.variant},{it.inTeam},{it.skin},{it.weapon}`
+		key ..= `|{it.hero.id},{it.level},{it.seals},{it.variant},{it.inTeam},{it.skin},{it.weapon},{todo[it.hero.id]}`
 	end
 	if key ~= self.listKey then
 		self.listKey = key
@@ -392,6 +393,11 @@ function HeroesScreen:refreshList()
 				local tag, tagIn = Kit.box(card.root, w - tw - 6, 22, tw, 17, 2, Theme.basil)
 				tag.ZIndex = 8
 				Kit.text(tagIn, text, 0, 0, tw - 4, 13, { size = 9, color = Theme.white })
+			end
+			if todo[id] then -- já pode subir de nível
+				local mark, red = Kit.box(card.root, w - 32, 44, 26, 26, 3, Theme.tomato)
+				mark.ZIndex = 9
+				Kit.text(red, "!", 0, 0, 20, 20, { size = 16, color = Theme.white, bold = true }).ZIndex = 10
 			end
 			local button = Kit.click(card.root, function()
 				self:select(id)

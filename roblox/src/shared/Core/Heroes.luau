@@ -225,6 +225,27 @@ function Heroes.firstFreeSlot(save: any, teamIdx: number): number
 	return if i then i - 1 else -1
 end
 
+-- O que dá para fazer agora (aviso "!"): heróis do time ativo que já podem subir de nível, e vaga livre no time
+-- quando sobra herói. Devolve os heróis prontos e quantas coisas há ao todo.
+function Heroes.todo(save: any, balance: any): ({ [string]: boolean }, number)
+	local ready: { [string]: boolean } = {}
+	local n = 0
+	for _, id in ipairs(save.teams[save.activeTeam + 1].slots) do
+		if id and not ready[id] and Heroes.levelUpQuote(save, id, balance).ok then
+			ready[id] = true
+			n += 1
+		end
+	end
+	local owned = 0
+	for _ in pairs(save.heroes) do
+		owned += 1
+	end
+	if Heroes.teamCount(save, save.activeTeam) < math.min(owned, Save.TEAM_SLOTS) then
+		n += 1
+	end
+	return ready, n
+end
+
 function Heroes.setActiveTeam(save: any, teamIdx: number): boolean
 	if Heroes.teamCount(save, teamIdx) == 0 then
 		return false

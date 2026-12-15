@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
+local Achievements = require(Shared.Core.Achievements)
 local Daily = require(Shared.Core.Daily)
 local Items = require(Shared.Core.Items)
 local Roster = require(Shared.Core.Roster)
@@ -355,20 +356,91 @@ local function progress(parent: Instance, x: number, y: number, w: number, value
 	Kit.text(parent, `{value}/{max}`, x + w - 64, y, 60, 22, { size = 14, align = RIGHT })
 end
 
+-- Conquistas: metas que não zeram, em etapas (I, II, III, IV)
+local ACHV_LOOK = {
+	waves = { pack = "sword", style = "danger" },
+	best = { pack = "trophy", style = "gold" },
+	summons = { icon = "pizza", style = "gold" },
+	heroes = { pack = "heroes", style = "heroes" },
+	level = { icon = "star", style = "missions" },
+	story = { pack = "guild", style = "heroes" },
+	levelUps = { icon = "scroll", style = "missions" },
+}
+
+local function buildAchievements(self: any, save: any, body: Instance)
+	local list = Kit.panel(body, 14, TOP, 902, 620)
+	local area, setHeight = Kit.scroll(list, 0, 0, 884, 604)
+	local done, total = 0, 0
+	for i, a in ipairs(Achievements.list(save)) do
+		done += a.tier
+		total += a.tiers
+		local y = 4 + (i - 1) * 116
+		Kit.frame(area, 4, y + 4, 856, 104, Theme.ink, 0.8)
+		local _, row = Kit.box(area, 4, y, 856, 104, 3, if a.claimable then hex("eef8e2") elseif a.maxed then hex("f3e7c8") else hex("fff6e0"))
+		if a.claimable then
+			Kit.recolor(row.Parent, Theme.basilDark)
+		end
+		local look = ACHV_LOOK[a.id] or { icon = "star", style = "gold" }
+		local _, tile = Kit.slab(row, 10, 12, 74, 76, look.style)
+		if look.pack then
+			Kit.packIcon(tile, look.pack, 11, 7, 46)
+		else
+			Kit.icon(tile, look.icon, 11, 7, 46)
+		end
+		Kit.text(row, t(`achv.{a.id}`, { n = Text.number(a.goal) }), 100, 12, 440, 26, { size = 17, align = LEFT })
+		for s = 1, a.tiers do -- etapas: cheias as já pagas
+			local star = Kit.icon(row, "star", 548 + (s - 1) * 22, 14, 20)
+			star.ImageColor3 = if s <= a.tier then Theme.white else Theme.starOff
+		end
+		if a.maxed then
+			Kit.text(row, t("achv.maxed"), 100, 50, 500, 26, { size = 16, color = Theme.basilDark, align = LEFT, bold = true })
+			Kit.text(row, "OK", 720, 28, 116, 40, { size = 24, color = Theme.basilDark, bold = true })
+		else
+			progress(row, 100, 52, 500, a.progress, a.goal, if a.claimable then Theme.basil else Theme.aqua)
+			Kit.icon(row, "gem", 616, 30, 38)
+			Kit.text(row, tostring(a.gems), 658, 35, 56, 28, { size = 22, align = LEFT, bold = true })
+			Kit.button(row, t("missions.claim"), 716, 22, 122, 54, if a.claimable then "primary" else "off", function()
+				local r = self:ask("claimAchievement", a.id)
+				if r.ok then
+					Sfx.play("claim")
+					Kit.toast(t("missions.got", { n = r.gems }), true)
+				end
+			end)
+		end
+	end
+	setHeight(8 + #Achievements.LIST * 116)
+
+	local side = Kit.panel(body, 926, TOP, 340, 620)
+	Kit.packIcon(side, "trophy", 99, 16, 120)
+	Kit.text(side, t("achv.title"), 0, 148, 318, 30, { size = 22, bold = true })
+	progress(side, 10, 190, 298, done, total, Theme.gold)
+	Kit.text(side, t("achv.hint"), 10, 230, 298, 90, { size = 13, color = Theme.inkSoft, wrap = true })
+end
+
 function Economy.Missions.open(ctx: any): any
 	return Economy.screen(ctx, {
 		title = t("menu.missions"),
 		icon = "calendar",
 		reset = true,
+		tab = "daily",
+		tabs = { "daily", "achievements" },
+		prefix = "missions.tab",
 		key = function(_, save)
 			local day = Clock.today()
 			local key = `{day}|{Daily.allMissionsState(save, day, balance).claimed}`
+			for _, a in ipairs(Achievements.list(save)) do
+				key ..= `|{a.id},{a.tier},{a.progress}`
+			end
 			for _, m in ipairs(Daily.missionList(save, day, balance)) do
 				key ..= `|{m.progress},{m.claimed}`
 			end
 			return key
 		end,
 		build = function(self, save, body)
+			if self.tab == "achievements" then
+				buildAchievements(self, save, body)
+				return
+			end
 			local day = Clock.today()
 			local list = Kit.panel(body, 14, TOP, 902, 620)
 			for i, m in ipairs(Daily.missionList(save, day, balance)) do

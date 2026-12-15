@@ -124,7 +124,7 @@ function EventScreen:openWindow()
 		icon(box)
 		Kit.text(box, text, 48, y, w - 64, 36, { size = 13, align = LEFT, wrap = true })
 	end
-	row(30, `{DATA.win.gems} gemas e ouro`, function(at)
+	row(30, t("event.prizeWin", { gems = DATA.win.gems, n = DATA.win.freeSummons or 0 }), function(at)
 		Kit.icon(at, "gem", 10, 32, 30)
 	end)
 	row(70, t("event.prizeWeapon"), function(at)
@@ -133,7 +133,7 @@ function EventScreen:openWindow()
 	row(110, t("event.prizeExclusive", { pct = DATA.win.exclusive * 100, name = WeaponView.name(special.id), n = DATA.win.pity }), function(at)
 		WeaponView.icon(at, special.id, 10, 112, 30)
 	end)
-	Kit.text(box, t("event.prizeLose", { gems = DATA.lose.gems }), 10, 156, w - 24, 30, { size = 11, color = Theme.inkSoft, align = LEFT, wrap = true })
+	Kit.text(box, t("event.prizeLose", { gems = DATA.lose.gems, n = DATA.lose.freeSummons or 0 }), 10, 156, w - 24, 30, { size = 11, color = Theme.inkSoft, align = LEFT, wrap = true })
 
 	local timer = Kit.text(body, "", x, 278, w, 30, { size = 20, bold = true })
 	local people = Kit.text(body, "", x, 308, w, 18, { size = 12, color = Theme.inkSoft })
@@ -201,7 +201,7 @@ end
 
 function EventScreen:result(r: any)
 	self:closeWindow()
-	local W, H = 560, if r.tooLittle then 250 else 340
+	local W, H = 560, if r.tooLittle then 250 else 364
 	local window: any
 	local body, close = Kit.modal(self.ctx.root, t(if r.won then "event.won" else "event.lost"), W, H, function()
 		if self.window == window then
@@ -221,10 +221,18 @@ function EventScreen:result(r: any)
 		Kit.text(body, `+{Text.number(r.gems)}`, x + 40, 44, 110, 32, { size = 20, align = LEFT, bold = true })
 		Kit.icon(body, "coin", x + 160, 44, 32)
 		Kit.text(body, `+{Text.number(r.gold)}`, x + 200, 44, w - 200, 32, { size = 20, align = LEFT, bold = true })
+		if (r.freeSummons or 0) > 0 then -- invocações grátis e pergaminhos, embaixo das moedas
+			Kit.icon(body, "pizza", x, 80, 28)
+			local extra = t("event.gotFree", { n = r.freeSummons })
+			for id, n in pairs(r.items or {}) do
+				extra ..= ` · {n}× {t(`itemShort.{id}`)}`
+			end
+			Kit.text(body, extra, x + 34, 80, w - 34, 28, { size = 15, align = LEFT, bold = true })
+		end
 		local got = r.weapon
 		if got then
 			local def = Weapons.def(got.kind)
-			local _, edge = Kit.box(body, x, 90, w, 170, 3, Theme.rarity[def.rarity])
+			local _, edge = Kit.box(body, x, 114, w, 170, 3, Theme.rarity[def.rarity])
 			if def.rarity == "Mitico" then
 				Kit.rainbow(edge)
 			end

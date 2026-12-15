@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
+local Achievements = require(Shared.Core.Achievements)
 local Daily = require(Shared.Core.Daily)
 local DailyGift = require(Shared.Core.DailyGift)
 local Gacha = require(Shared.Core.Gacha)
@@ -328,6 +329,14 @@ function handlers.claimMission(player, value)
 	return claimed(player, Daily.claimMission(save, value, today(), Game.balance))
 end
 
+-- Próxima etapa de uma conquista (as metas não zeram)
+function handlers.claimAchievement(player, value)
+	if type(value) ~= "string" then
+		return { ok = false }
+	end
+	return claimed(player, Achievements.claim(PlayerData.get(player), value))
+end
+
 function handlers.claimAll(player)
 	local save = PlayerData.get(player)
 	local bonus = if unlocked(save, "missions") then Daily.claimAllBonus(save, today(), Game.balance) else nil
@@ -412,7 +421,7 @@ function handlers.buySkin(player, value)
 	if type(value) ~= "string" then
 		return { ok = false }
 	end
-	local r = Skins.buy(PlayerData.get(player), value, Game.balance)
+	local r = Skins.buy(PlayerData.get(player), value, Game.balance, today())
 	if r.ok then
 		changed(player)
 		task.spawn(PlayerData.save, player)
@@ -442,6 +451,15 @@ function handlers.visual(player, value)
 	end
 	PlayerData.get(player).settings.visual = out
 	Session.sendState(player)
+	return { ok = true }
+end
+
+-- Na História, ir sozinho para a próxima fase depois de vencer
+function handlers.storyAuto(player, value)
+	if type(value) ~= "boolean" then
+		return { ok = false }
+	end
+	PlayerData.get(player).settings.storyAuto = value
 	return { ok = true }
 end
 

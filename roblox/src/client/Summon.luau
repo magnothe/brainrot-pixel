@@ -76,6 +76,12 @@ function Summon.open(ctx: any): any
 	self.pityRainbow = Kit.rainbow(fill)
 	self.pityL = line(36, "summon.pityLegendary", 11, hex("e9cfa5"))
 
+	-- bônus de iniciante: some depois do primeiro Mítico
+	local tag, tagFace = Kit.box(body, 536, 14, 144, 48, 3, hex("8a3dd1"))
+	Kit.text(tagFace, t("summon.beginner"), 2, 2, 136, 18, { size = 11, color = Theme.gold, bold = true })
+	Kit.text(tagFace, t("summon.beginnerHint", { n = Game.balance.gacha.firstMythic.mult }), 2, 20, 136, 20, { size = 12, color = Theme.white, bold = true })
+	self.beginnerTag = tag
+
 	self:buildTab()
 	return self
 end
@@ -277,7 +283,7 @@ function Summon:buildList(parent: Frame, w: number, h: number)
 	local y = 30 + math.ceil(#heroes / cols) * 178 + 8
 	Kit.text(area, t("summon.listRates"), 0, y, 900, 26, { size = 18, align = LEFT, bold = true })
 	y += 34
-	local odds = Gacha.oddsTable(self.pool, Game.balance, "standard", Clock.now())
+	local odds = Gacha.oddsTable(self.pool, Game.balance, "standard", Clock.now(), 1, Gacha.isBeginner(self:state(), Game.roster))
 	for i = #odds, 1, -1 do
 		local o = odds[i]
 		Kit.rarityTag(area, 0, y, o.rarity, 96)
@@ -301,7 +307,7 @@ function Summon:openOdds()
 	Kit.text(body, t("summon.oddsRate"), 120, 0, 100, 22, { size = 14, align = LEFT, bold = true })
 	Kit.frame(body, 0, 24, 600, 3, Theme.ink)
 	local area, setHeight = Kit.scroll(body, 0, 30, 600, 440)
-	local odds = Gacha.oddsTable(self.pool, Game.balance, self.tab, Clock.now(), self.luck)
+	local odds = Gacha.oddsTable(self.pool, Game.balance, self.tab, Clock.now(), self.luck, Gacha.isBeginner(self:state(), Game.roster))
 	local y = 4
 	for i = #odds, 1, -1 do
 		local o = odds[i]
@@ -444,14 +450,16 @@ end
 function Summon:refresh(all: boolean?)
 	local save = self:state()
 	local balance = Game.balance
-	local cfg = balance.gacha
+	local beginner = Gacha.isBeginner(save, Game.roster)
+	self.beginnerTag.Visible = beginner
+	local cfg = if beginner then Gacha.beginnerCfg(balance.gacha) else balance.gacha
 	self.pityM.Text = tostring(cfg.pityMythic - save.gacha.pityMythic)
 	self.pityL.Text = tostring(cfg.pityLegendary - save.gacha.pityLegendary)
 	self.pityBar(save.gacha.pityMythic / cfg.pityMythic)
 	if self.tab == "list" then
 		return
 	end
-	local rates = Gacha.luckyRates(cfg.rates, self.luck)
+	local rates = Gacha.oddsRates(balance, self.luck, beginner)
 	for r, label in pairs(self.rates) do
 		label.Text = `{pct(rates[r])}%`
 	end

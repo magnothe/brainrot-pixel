@@ -26,6 +26,8 @@ local Images = require("./Images")
 local Kit = require("./Kit")
 local LevelPrize = require("./LevelPrize")
 local Settings = require("./Settings")
+local Leaderboard = require("./Leaderboard")
+local LuckyBurst = require("./LuckyBurst")
 local Sfx = require("./Sfx")
 local Stage = require("./Stage")
 local StarterScreen = require("./StarterScreen")
@@ -114,7 +116,7 @@ local function openScreen(module: any, done: string?, arg: string?)
 			end
 		end,
 	}, arg)
-	hud.layer.Visible = not covered and (module == Summon or module == Settings or module == GiftScreen) -- as outras cobrem tudo
+	hud.layer.Visible = not covered and (module == Summon or module == Settings or module == GiftScreen or module == Leaderboard) -- as outras cobrem tudo
 end
 
 local function closeOpen()
@@ -212,6 +214,9 @@ hud = Hud.new(root, visual, {
 	settings = function()
 		openScreen(Settings)
 	end,
+	top = function()
+		openScreen(Leaderboard)
+	end,
 	event = function()
 		if save and not open then
 			event:openWindow()
@@ -284,8 +289,13 @@ local function showFinish(w: Wave)
 		Sfx.play("levelUp")
 		note(t("hud.levelUp", { n = save.player.level }), true)
 	end
-	if f.boss then
+	if f.reward.lucky then -- sorte na onda: aviso grande no meio da tela
+		LuckyBurst.show(root, f.reward.lucky, f.reward.gems, f.reward.freeSummons or 0, visual.motion)
+	elseif f.boss then
 		note(t("hud.bossReward", { gems = f.reward.gems }), true)
+		if (f.reward.freeSummons or 0) > 0 then
+			note(t("hud.bossFree", { n = f.reward.freeSummons }), true)
+		end
 	end
 	for id in pairs(f.reward.items) do
 		if not f.boss or id ~= Game.balance.rewards.bossItem then

@@ -25,6 +25,10 @@ local RobuxIds: { [string]: number } = {
 	rgold_2 = 3746068794,
 	rgold_3 = 3746068815,
 	rgold_4 = 3746068840,
+	combo_invoca = 3746347780,
+	combo_evolui = 3746347812,
+	combo_mega = 3746347846,
+	combo_lenda = 3746347899,
 	-- skins (Developer Products)
 	skin_tralalero = 3746068904,
 	skin_tungtung = 3746068928,
@@ -32,6 +36,13 @@ local RobuxIds: { [string]: number } = {
 	skin_cappuccino = 3746068979,
 	skin_ballerina = 0,
 	skin_brr = 3746069007,
+	-- ofertas do dia (as mesmas skins com desconto)
+	skin_tralalero_promo = 3746347930,
+	skin_tungtung_promo = 3746347966,
+	skin_bombardiro_promo = 3746348005,
+	skin_cappuccino_promo = 3746348042,
+	skin_ballerina_promo = 0,
+	skin_brr_promo = 3746348077,
 }
 
 return RobuxIds

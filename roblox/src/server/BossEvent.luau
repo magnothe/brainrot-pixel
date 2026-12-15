@@ -191,7 +191,8 @@ local function reward(f: Fighter, won: boolean, time: number, share: number): an
 	save.event.last = hour
 	local prize = Store.boostReward(save, BossFight.prize(save, won, Game.balance), PlayerData.now())
 	out.levelUps = Save.applyReward(save, prize, Game.balance)
-	out.gold, out.gems = prize.gold, prize.gems
+	save.freeSummons += prize.freeSummons or 0
+	out.gold, out.gems, out.freeSummons, out.items = prize.gold, prize.gems, prize.freeSummons, prize.items
 	if won then
 		save.event.wins = (save.event.wins or 0) + 1
 		local rolled = Weapons.roll(rnd, "event")
