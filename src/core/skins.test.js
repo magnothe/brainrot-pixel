@@ -21,7 +21,7 @@ describe('skins', () => {
       expect(skinPrice(s).price).toBeGreaterThan(0);
       const def = manifest.skins[s.id];
       expect(Object.keys(def.anims)).toEqual(expect.arrayContaining(Object.keys(manifest.characters[s.hero].anims)));
-      for (const f of [def.sheet, def.portrait]) expect(existsSync(new URL(`../../public/assets/${f}`, import.meta.url)), f).toBe(true);
+      for (const f of [def.sheet, def.portrait, def.art]) expect(existsSync(new URL(`../../public/assets/${f}`, import.meta.url)), f).toBe(true);
       expect(manifest.characters[s.id]).toBeUndefined(); // skin não é personagem: não pode sair na invocação
     }
   });

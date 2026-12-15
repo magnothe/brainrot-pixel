@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import story from './data/story.json';
-import { createNewSave, migrateSave } from './save.js';
+import { SAVE_VERSION, createNewSave, migrateSave } from './save.js';
 import { createInfiniteRun, stepRun, drainRunEvents } from './infinite.js';
 import {
   STAGES_PER_CHAPTER, chapterBoss, chapterById, chapterPool, completeStage, createStoryRun, dialogFor,
@@ -208,12 +208,13 @@ describe('progresso e recompensas', () => {
     expect(r).toMatchObject({ gold: p.gold, xp: p.xp, gems: p.gems });
   });
 
-  it('Infinito não tem teto desde o começo; Loja libera no Capítulo 2', () => {
+  it('Infinito não tem teto desde o começo; Loja aberta desde o início; Missões no Capítulo 3', () => {
     const save = createNewSave(balance, 0, 1);
     expect(infiniteMaxWave(save, story, balance)).toBe(Infinity);
-    expect(featureUnlocked(save, 'shop', story)).toBe(false);
-    for (const c of [1, 2]) for (let s = 1; s <= 10; s++) completeStage(save, ch(c), s, 3, ctx);
     expect(featureUnlocked(save, 'shop', story)).toBe(true);
+    expect(featureUnlocked(save, 'missions', story)).toBe(false);
+    for (const c of [1, 2, 3]) for (let s = 1; s <= 10; s++) completeStage(save, ch(c), s, 3, ctx);
+    expect(featureUnlocked(save, 'missions', story)).toBe(true);
     expect(featureUnlocked(save, 'pets', story)).toBe(true); // fora da tabela
   });
 
@@ -254,7 +255,7 @@ describe('progresso e recompensas', () => {
     const v1 = { ...createNewSave(balance, 0, 1), saveVersion: 1, stats: { wavesWon: 9, summons: 2 } };
     delete v1.story;
     const s = migrateSave(v1, balance, 0);
-    expect(s.saveVersion).toBe(2);
+    expect(s.saveVersion).toBe(SAVE_VERSION);
     expect(s.story.tutorial).toBe('done');
     const fresh = { ...createNewSave(balance, 0, 1), saveVersion: 1 };
     delete fresh.story;

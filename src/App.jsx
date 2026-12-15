@@ -5,6 +5,7 @@ import { LoginScreen } from './pages/LoginScreen.jsx';
 import { UiKitPage } from './pages/UiKitPage.jsx';
 import { firebaseReady, logout, playerStore, watchUser } from './storage/firebase.js';
 import { setCloudStorage } from './storage/index.js';
+import { setTestAccount } from './storage/testMode.js';
 import { t } from './i18n/index.js';
 import { Stage } from './ui/Stage.jsx';
 import './ui/auth.css';
@@ -26,14 +27,16 @@ export function App() {
 function AccountGate() {
   const [user, setUser] = useState(undefined); // undefined = ainda verificando
 
-  useEffect(
-    () =>
-      watchUser((u) => {
-        if (u) setCloudStorage(u.uid, playerStore(u.uid));
-        setUser(u ?? null);
-      }),
-    [],
-  );
+  useEffect(() => {
+    let last = 0;
+    return watchUser(async (u) => {
+      const turn = ++last;
+      await setTestAccount(u?.email); // recursos infinitos só na conta liberada
+      if (turn !== last) return; // trocou de conta enquanto conferia
+      if (u) setCloudStorage(u.uid, playerStore(u.uid));
+      setUser(u ?? null);
+    });
+  }, []);
 
   if (user === undefined)
     return (

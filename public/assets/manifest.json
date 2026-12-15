@@ -3272,7 +3272,9 @@
    },
    "missing": [],
    "sheet": "sprites/skin_ballerina.webp",
-   "portrait": "portraits/skin_ballerina.webp"
+   "portrait": "portraits/skin_ballerina.webp",
+   "art": "skins/skin_ballerina.webp",
+   "smooth": true
   },
   "skin_bombardiro": {
    "cellW": 304,
@@ -3335,7 +3337,9 @@
    },
    "missing": [],
    "sheet": "sprites/skin_bombardiro.webp",
-   "portrait": "portraits/skin_bombardiro.webp"
+   "portrait": "portraits/skin_bombardiro.webp",
+   "art": "skins/skin_bombardiro.webp",
+   "smooth": true
   },
   "skin_brr": {
    "cellW": 416,
@@ -3398,7 +3402,9 @@
    },
    "missing": [],
    "sheet": "sprites/skin_brr.webp",
-   "portrait": "portraits/skin_brr.webp"
+   "portrait": "portraits/skin_brr.webp",
+   "art": "skins/skin_brr.webp",
+   "smooth": true
   },
   "skin_cappuccino": {
    "cellW": 442,
@@ -3461,7 +3467,9 @@
    },
    "missing": [],
    "sheet": "sprites/skin_cappuccino.webp",
-   "portrait": "portraits/skin_cappuccino.webp"
+   "portrait": "portraits/skin_cappuccino.webp",
+   "art": "skins/skin_cappuccino.webp",
+   "smooth": true
   },
   "skin_tralalero": {
    "cellW": 338,
@@ -3524,7 +3532,9 @@
    },
    "missing": [],
    "sheet": "sprites/skin_tralalero.webp",
-   "portrait": "portraits/skin_tralalero.webp"
+   "portrait": "portraits/skin_tralalero.webp",
+   "art": "skins/skin_tralalero.webp",
+   "smooth": true
   },
   "skin_tungtung": {
    "cellW": 370,
@@ -3587,7 +3597,9 @@
    },
    "missing": [],
    "sheet": "sprites/skin_tungtung.webp",
-   "portrait": "portraits/skin_tungtung.webp"
+   "portrait": "portraits/skin_tungtung.webp",
+   "art": "skins/skin_tungtung.webp",
+   "smooth": true
   }
  }
 }

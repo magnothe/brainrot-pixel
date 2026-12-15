@@ -132,7 +132,8 @@ export function applyVariantGlow(ctx, variant, pxScale, time) {
   const st = VARIANT_STYLE[variant];
   if (!st) return;
   ctx.shadowColor = st.glow;
-  ctx.shadowBlur = Math.max(4, 22 * pxScale) * (0.8 + 0.2 * Math.sin(time * 3));
+  const m = ctx.getTransform(); // a sombra não acompanha a escala do canvas
+  ctx.shadowBlur = Math.max(4, 22 * pxScale) * Math.hypot(m.a, m.b) * (0.8 + 0.2 * Math.sin(time * 3));
 }
 
 /**

@@ -4,15 +4,15 @@ import { createRng, deriveSeed } from './rng.js';
 import { wornSkin } from './skins.js';
 import { applyWeaponToSpec, weaponOf } from './weapons.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const TEAM_SLOTS = 4;
 export const TEAM_COUNT = 3;
 
-/** Save novo (seção 8: 500 gemas, 1000 de ouro, 3 invocações grátis, Tung Tung garantido). */
+/** Save novo: 500 gemas, 1000 de ouro e nenhum herói; o time sai dos giros grátis (core/starter.js). */
 export function createNewSave(balance, now, seed) {
   const st = balance.start;
   const heroes = {};
-  for (const id of new Set([st.guaranteedHero, ...st.heroes])) heroes[id] = { level: 1, seals: 0, copies: 1, obtainedAt: now };
+  for (const id of st.heroes) heroes[id] = { level: 1, seals: 0, copies: 1, obtainedAt: now };
   const team = [...st.team, null, null, null, null].slice(0, TEAM_SLOTS).map((id) => (id && heroes[id] ? id : null));
   return {
     saveVersion: SAVE_VERSION,
@@ -22,6 +22,8 @@ export function createNewSave(balance, now, seed) {
     player: { level: 1, xp: 0 },
     wallet: { gold: st.gold, gems: st.gems, brainCoins: 0 },
     freeSummons: st.freeSummons,
+    // giros grátis da conta nova; results guarda o que já saiu, para continuar se o jogo for fechado no meio
+    starter: { done: st.heroes.length > 0, results: [] },
     heroes,
     teams: Array.from({ length: TEAM_COUNT }, (_, i) => ({ slots: i === 0 ? team : Array(TEAM_SLOTS).fill(null) })),
     activeTeam: 0,
@@ -46,6 +48,8 @@ const MIGRATIONS = {
     const played = (s.stats?.summons ?? 0) > 0 || (s.infinite?.best ?? 0) > 1;
     return { ...s, story: { stages: {}, seen: {}, tutorial: played ? 'done' : 'summon' }, saveVersion: 2 };
   },
+  // v2 → v3: giros iniciais. Conta que já existia fica com os heróis que tem.
+  2: (s) => ({ ...s, starter: { done: true, results: [] }, saveVersion: 3 }),
 };
 
 function isObj(v) {

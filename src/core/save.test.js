@@ -11,11 +11,11 @@ const NOW = 1_700_000_000_000;
 const MIN = 60_000;
 
 describe('save', () => {
-  it('save novo segue a economia inicial', () => {
+  it('save de quem já tem time: economia inicial e vagas', () => {
     const s = createNewSave(balance, NOW, 1);
     expect(s.saveVersion).toBe(SAVE_VERSION);
     expect(s.wallet).toEqual({ gold: 1000, gems: 500, brainCoins: 0 });
-    expect(s.freeSummons).toBe(3);
+    expect(s.freeSummons).toBe(0);
     expect(s.heroes.tungtung).toBeTruthy();
     expect(s.teams).toHaveLength(3);
     expect(s.teams[0].slots).toHaveLength(4);

@@ -24,11 +24,13 @@ import { Modal, Toasts } from '../ui/Modal.jsx';
 import { HeroesScreen } from '../ui/heroes/HeroesScreen.jsx';
 import { AccountBadge, EmptySlot, IdleChest, MenuRail, PizzaBoxButton } from '../ui/hud.jsx';
 import { Stage, enterFullscreen, exitFullscreen } from '../ui/Stage.jsx';
+import { needsStarter } from '../core/starter.js';
+import { StarterScreen } from '../ui/starter/StarterScreen.jsx';
 import { SummonWindow } from '../ui/summon/SummonWindow.jsx';
 import { BagScreen, MissionsScreen, ShopScreen, currentDay } from '../ui/economy/EconomyScreens.jsx';
 import { StoreScreen, formatTurbo } from '../ui/economy/StoreScreen.jsx';
 import { boostReward, cardReady, maxSpeed, turboLeft } from '../core/store.js';
-import { CAN_TOGGLE_INFINITE, infiniteOn, setInfinite } from '../storage/testMode.js';
+import { infiniteOn, isTestAccount, setInfinite } from '../storage/testMode.js';
 import { tryDropWeapon, weaponOf } from '../core/weapons.js';
 import { weaponName } from '../ui/weapons/WeaponView.jsx';
 import { missionsBadge, shopBadge } from '../core/daily.js';
@@ -131,6 +133,7 @@ export function BattleScreen({ account } = {}) {
   const capToastAt = useRef(-1e9);
   const [screen, setScreen] = useState(null); // {type:'world'} | {type:'chapter', id}
   const [dialog, setDialog] = useState(null); // {key, then}
+  const [starter, setStarter] = useState(null); // conta nova: { onDone } enquanto faz os giros grátis
   const [storyResult, setStoryResult] = useState(null);
   const [inStory, setInStory] = useState(false);
   const [toasts, setToasts] = useState([]);
@@ -188,6 +191,13 @@ export function BattleScreen({ account } = {}) {
       dirty.current = true; // grava o lastSeen/idle já na primeira rodada do autosave
       if (save.idle.pending) setModal('idle');
       if (isNew) dirty.current = true;
+
+      // conta nova: a batalha só começa depois que os giros grátis formarem o time
+      if (needsStarter(save)) {
+        await new Promise((onDone) => setStarter({ onDone }));
+        if (!alive) return;
+        setStarter(null);
+      }
 
       const { roster, manifestIds } = data;
       const run = createInfiniteRun({
@@ -707,7 +717,8 @@ export function BattleScreen({ account } = {}) {
           )}
         </>
       )}
-      {!hud && !loadError && (
+      {starter && save && <StarterScreen save={save} data={data} onChange={persistNow} onDone={starter.onDone} />}
+      {!hud && !loadError && !starter && (
         <div className="bl-hint bl-outline" style={{ left: 0, right: 0, top: 340, textAlign: 'center' }}>
           {t('common.loading')}
         </div>
@@ -1001,7 +1012,7 @@ function SettingsModal({ settings, lastSaved, account, onLogout, onChange, onRes
             </div>
           </>
         )}
-        {CAN_TOGGLE_INFINITE && (
+        {isTestAccount() && (
           <>
             <label>{t('settings.infinite')}</label>
             <div>

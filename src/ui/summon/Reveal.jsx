@@ -35,7 +35,7 @@ function featuredResults(results, count) {
   return results.filter((r) => rarityIndex(r.rarity) >= rarityIndex('Epico') || r.isNew || (r.variant && r.variant !== 'normal'));
 }
 
-export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClose }) {
+export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClose, closeLabel }) {
   const { results, count, auto } = reveal;
   const best = useMemo(() => bestRarity(results), [results]);
   const singles = useMemo(() => featuredResults(results, count), [results, count]);
@@ -168,8 +168,8 @@ export function Reveal({ reveal, roster, autoRunning, onStopAuto, onAgain, onClo
                   {t('summon.again')}
                 </Button>
               )}
-              <Button variant="neutral" onClick={onClose}>
-                {t('summon.close')}
+              <Button variant={onAgain ? 'neutral' : 'primary'} onClick={onClose}>
+                {closeLabel ?? t('summon.close')}
               </Button>
             </>
           )}

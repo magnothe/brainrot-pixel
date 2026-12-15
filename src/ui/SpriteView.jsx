@@ -1,11 +1,12 @@
 // Canvas que toca uma animação de um personagem, apoiada no chão do quadro.
 import { useEffect, useRef } from 'react';
-import { loadGameData, loadSheet, lookDef } from '../render/assets.js';
+import { loadGameData, loadImage, loadSheet, lookDef } from '../render/assets.js';
 import { animDuration, resolveAnim } from '../render/anim.js';
 import { drawAura } from '../render/aura.js';
 import { visual } from '../render/visual.js';
 import { skinDef } from '../core/skins.js';
-import { drawCharacter, drawPlaceholder } from '../render/sprites.js';
+import { pixelRatio } from '../render/resolution.js';
+import { drawCharacter, drawPlaceholder, drawStillArt } from '../render/sprites.js';
 
 /**
  * @param {object} p
@@ -49,6 +50,8 @@ export function SpriteView({
     let raf = 0;
     let alive = true;
     let img = null;
+    let art = null; // desenho grande da skin, para quando ela está parada
+    let wantSheet = null;
     let def = null;
     let start = performance.now();
     let current = null;
@@ -60,9 +63,12 @@ export function SpriteView({
 
     loadGameData().then(async ({ manifest }) => {
       def = lookDef(manifest, id);
-      if (def) img = await loadSheet(def).catch(() => null);
+      if (def?.art) art = await loadImage(def.art).catch(() => null);
+      if (def && !art) await needSheet();
       loaded = true;
     });
+    // parada, a skin nem precisa baixar a folha de animação
+    const needSheet = () => (wantSheet ??= loadSheet(def).then((i) => (img = i)).catch(() => null));
 
     const draw = (now) => {
       if (!alive) return;
@@ -71,7 +77,7 @@ export function SpriteView({
       if (!canvas) return;
       if (!visual.smooth && now - lastDraw < 80) return; // economia: ~12 quadros por segundo
       lastDraw = now;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = pixelRatio();
       const cw = Math.round(canvas.clientWidth * dpr);
       const ch = Math.round(canvas.clientHeight * dpr);
       if (!opts.current.still) frozen = false;
@@ -87,7 +93,7 @@ export function SpriteView({
       const pad = o.groundPad * dpr;
 
       if (!loaded) return;
-      if (!def || !img) {
+      if (!def || !(img || art)) {
         drawPlaceholder(ctx, {
           x: cw / 2,
           y: ch - pad,
@@ -121,6 +127,18 @@ export function SpriteView({
       }
       // com variante, sobra uma margem para o brilho não ser cortado na borda
       const fit = o.aura ? 0.82 : o.variant && o.variant !== 'normal' ? 0.9 : 1;
+      if (art && a.name === 'idle') {
+        const room = Math.min((ch - pad) * 0.97, (cw * art.naturalHeight) / art.naturalWidth);
+        const height = o.scale ? def.cellH * 0.94 * o.scale * dpr : room * (o.aura ? 0.82 : 1);
+        if (skin && !o.still) drawAura(ctx, { colors: skin.aura, x: cw / 2, y: ch - pad, h: height, w: cw * 0.8, time: now / 1000 });
+        drawStillArt(ctx, { img: art, def, t: tt, x: cw / 2, y: ch - pad, height, flip: o.flip });
+        return;
+      }
+      if (!img) {
+        needSheet(); // só agora pediram um movimento: a animação começa quando a folha chegar
+        start = now;
+        return;
+      }
       const s = (o.scale ?? Math.min((ch - pad) / def.cellH, cw / def.cellW) * fit) * (o.scale ? dpr : 1);
       const flash = o.flashEvery && (now / 1000) % 1 < 1 / 12 ? 1 : a.name === 'hurt' && tt < 1 / a.fps ? 1 : 0;
       const au = o.aura ? { rarity: o.aura, x: cw / 2, y: ch - pad - 14 * dpr, h: ch * 0.68, w: Math.min(cw * 0.62, ch * 0.8), time: now / 1000 } : null;

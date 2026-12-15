@@ -47,6 +47,7 @@ describe('gacha', () => {
   it('sem gemas não invoca; invocação grátis usa o contador', () => {
     const s = createNewSave(balance, NOW, 1);
     s.wallet.gems = 50;
+    s.freeSummons = 3;
     expect(summon(s, { count: 1 }, ctxFull).error).toBe('noGems');
     expect(summon(s, { count: 10, free: true }, ctxFull).error).toBe('noFree');
     expect(summon(s, { count: 1, free: true }, ctxFull).ok).toBe(true);

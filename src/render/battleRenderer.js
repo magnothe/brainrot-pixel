@@ -7,6 +7,7 @@ import { visual } from './visual.js';
 import { CORRUPT_TINT, drawCorruptEyes, glitchOffset } from './corruption.js';
 import { isStunned } from '../core/battle.js';
 import { skinDef } from '../core/skins.js';
+import { pixelRatio } from './resolution.js';
 import balance from '../core/data/balance.json';
 import { t } from '../i18n/index.js';
 
@@ -90,8 +91,19 @@ export class BattleRenderer {
     this.shake = 0;
     this.banner = null;
     this.particles = [];
-    canvas.width = VIEW_W;
-    canvas.height = VIEW_H;
+    this.fit();
+  }
+
+  /** Desenha na resolução de verdade da tela (no modo economia, em 1280×720). As contas seguem em 1280×720. */
+  fit() {
+    const k = visual.smooth ? Math.min(2, pixelRatio()) : 1;
+    const w = Math.round(VIEW_W * k);
+    const h = Math.round(VIEW_H * k);
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
+    this.ctx.setTransform(w / VIEW_W, 0, 0, h / VIEW_H, 0, 0);
   }
 
   setBackground(bg) {
@@ -446,6 +458,7 @@ export class BattleRenderer {
     this.realClock += realDt;
     const ctx = this.ctx;
     const b = run.battle;
+    this.fit();
     ctx.clearRect(0, 0, VIEW_W, VIEW_H);
     ctx.save();
     ctx.imageSmoothingEnabled = false;
@@ -559,7 +572,7 @@ export class BattleRenderer {
     const glow = aura ? auraGlow(u.rarity, this.realClock) : null;
     if (glow) {
       ctx.shadowColor = glow;
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = (8 * this.canvas.width) / VIEW_W; // a sombra não acompanha a escala do canvas
     }
     drawCharacter(ctx, { img: sh.img, def: sh.def, anim, t: tt, x: u.x, y: u.y, scale: s, flip, flash, tint, alpha, variant: u.skin ? null : u.variant, variantFx: visual.effects });
     if (u.corrupted && !flash) {

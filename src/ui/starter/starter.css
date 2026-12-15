@@ -1,0 +1,72 @@
+/* Giros grátis da conta nova */
+.bl-starter {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 46%, rgba(255, 196, 92, 0.32), transparent 58%), rgba(43, 21, 18, 0.94);
+}
+.bl-starter__title {
+  margin: 0;
+  font-size: 52px;
+  color: #ffe28a;
+}
+.bl-starter__hint {
+  margin: 6px 0 26px;
+  font-size: 21px;
+  color: #fff;
+}
+.bl-starter__slots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  min-height: 300px;
+}
+.bl-starter .bl-card__art {
+  height: 190px;
+}
+.bl-starter__box {
+  position: relative;
+  width: 210px;
+  height: 270px;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  background: var(--cream);
+  border: 4px solid var(--ink);
+  box-shadow: inset 0 0 0 4px var(--cream-deep), 0 6px 0 rgba(0, 0, 0, 0.45);
+  opacity: 0.55;
+}
+.bl-starter__box .bl-num {
+  position: absolute;
+  bottom: 16px;
+  font-size: 24px;
+  color: #fff;
+}
+.bl-starter__box.is-next {
+  opacity: 1;
+  cursor: pointer;
+  animation: bl-starter-hop 1.1s steps(6) infinite;
+}
+.bl-starter__box.is-next:hover {
+  filter: brightness(1.08);
+}
+.bl-starter__box:focus-visible {
+  outline: 4px solid #ffe28a;
+}
+@keyframes bl-starter-hop {
+  50% { transform: translateY(-10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bl-starter__box.is-next { animation: none; }
+}
+.bl-starter__go {
+  margin-top: 30px;
+  min-width: 320px;
+  min-height: 60px;
+  font-size: 25px;
+}

@@ -64,6 +64,11 @@ canvas {
   image-rendering: pixelated;
 }
 
+/* retrato de skin: detalhe fino, reduzido com suavização */
+.bl-card__art img.is-smooth {
+  image-rendering: auto;
+}
+
 /* arte do fundo, atrás do canvas; a sobra de 8 px cobre a tremida de tela */
 .bl-art {
   position: absolute;

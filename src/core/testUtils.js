@@ -2,7 +2,9 @@
 import { readFileSync } from 'node:fs';
 
 export const balance = JSON.parse(readFileSync(new URL('./data/balance.json', import.meta.url)));
-balance.infiniteWallet = []; // os testes de preço valem com a carteira normal
+// a maioria dos testes parte de um jogador que já tem time; a conta nova de verdade é testada em starter.test.js
+export const newPlayerBalance = structuredClone(balance);
+Object.assign(balance.start, { heroes: ['tungtung', 'tralalero', 'bombardiro'], team: ['tralalero', 'tungtung', 'bombardiro'] });
 export const roster = JSON.parse(readFileSync(new URL('../../public/assets/roster.json', import.meta.url)));
 export const manifest = JSON.parse(readFileSync(new URL('../../public/assets/manifest.json', import.meta.url)));
 

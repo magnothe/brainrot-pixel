@@ -62,7 +62,7 @@ export function HeroCard({ hero, level, seals, hp, maxHp, energy, art = 'portrai
                 showVariant && !skin ? (
                   <VariantImg src={portrait} variant={variant} />
                 ) : (
-                  <img src={portrait} alt="" draggable={false} />
+                  <img src={portrait} alt="" draggable={false} className={def.smooth ? 'is-smooth' : undefined} />
                 )
               ) : (
                 <SpriteView id={skin ?? hero.id} anim="idle" still={!visual.motion} width="100%" height="100%" variant={showVariant ? variant : null} />

@@ -18,6 +18,27 @@ export function setupCanvas(ctx) {
   return ctx;
 }
 
+/** Pixels nítidos para todos, menos as skins (def.smooth): o detalhe fino delas vira chiado sem suavização. */
+function setSmoothing(ctx, def) {
+  ctx.imageSmoothingEnabled = !!def.smooth;
+  if (def.smooth) ctx.imageSmoothingQuality = 'high';
+}
+
+/**
+ * Desenho grande da skin parada (def.art), respirando de leve, apoiado em (x, y) = pés.
+ * @param {number} o.height altura do desenho na tela
+ */
+export function drawStillArt(ctx, { img, def, t, x, y, height, flip = false }) {
+  const h = height * (1 + 0.0125 * (1 - Math.cos(t * Math.PI * 2)));
+  const w = (height * img.naturalWidth) / img.naturalHeight;
+  ctx.save();
+  setSmoothing(ctx, def);
+  ctx.translate(x, y);
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(img, -w / 2, -h, w, h);
+  ctx.restore();
+}
+
 /**
  * Desenha um quadro de animação apoiado em (x, y) = pé do personagem (bottom-center).
  * @param {object} o
@@ -79,7 +100,7 @@ export function drawCharacter(ctx, o) {
   const dh = Math.round(h * scale);
   const dir = flip ? -1 : 1;
   ctx.save();
-  ctx.imageSmoothingEnabled = false;
+  setSmoothing(ctx, def);
   ctx.globalAlpha *= alpha * fx.alpha;
   ctx.translate(Math.round(x + fx.dx * scale * dir), Math.round(y + fx.dy * scale));
   if (fx.rot) ctx.rotate(fx.rot * dir);

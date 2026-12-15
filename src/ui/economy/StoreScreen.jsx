@@ -4,7 +4,7 @@ import balance from '../../core/data/balance.json';
 import { buyWithGems, cardReady, claimCard, ensureStore, gemOffers, grantRobux, robuxOffers, turboLeft } from '../../core/store.js';
 import { funds } from '../../core/wallet.js';
 import { buySkin, equipSkin, skinDef, skinPrice, wornSkin } from '../../core/skins.js';
-import { PAYMENTS_ARE_TEST, purchase } from '../../storage/payments.js';
+import { canPurchase, purchase } from '../../storage/payments.js';
 import { sfx } from '../../audio/audio.js';
 import { formatNumber, t } from '../../i18n/index.js';
 import { heroInfo } from '../../core/heroes.js';
@@ -134,6 +134,8 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
 
   const offerName = (p) => (p.hero ? `${roster.find((h) => h.id === p.hero.id).name} (${t(`variant.${p.hero.variant}`)})` : t(`store.${p.id}`));
 
+  // sem compra de verdade na web: só a conta de teste abre a confirmação
+  const ask = (p) => (canPurchase() ? setConfirm(p) : toast(t('store.onlyRoblox')));
   const pay = async () => {
     const p = confirm;
     setBusy(true);
@@ -204,7 +206,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
                     </Button>
                   )}
                 </div>
-                <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => setConfirm(p)}>
+                <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => ask(p)}>
                   {p.owned ? t('store.owned') : <RobuxPrice n={p.robux} />}
                 </Button>
               </div>
@@ -224,7 +226,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
                     <li key={n}>{t(`store.vip.b${n}`)}</li>
                   ))}
                 </ul>
-                <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => setConfirm(p)}>
+                <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => ask(p)}>
                   {p.owned ? t('store.owned') : <RobuxPrice n={p.robux} />}
                 </Button>
               </div>
@@ -234,7 +236,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
         {tab === 'heroes' && (
           <div className="bl-store__packs is-heroes">
             {robuxOffers(save, 'heroes').map((p) => (
-              <HeroOffer key={p.id} p={p} hero={roster.find((h) => h.id === p.hero.id)} onBuy={() => setConfirm(p)} />
+              <HeroOffer key={p.id} p={p} hero={roster.find((h) => h.id === p.hero.id)} onBuy={() => ask(p)} />
             ))}
           </div>
         )}
@@ -244,7 +246,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
             <div className="bl-store__packs is-skins">
               {robuxOffers(save, 'skins').map((p) => {
                 const hero = roster.find((h) => h.id === skinDef(p.id).hero);
-                return <SkinOffer key={p.id} p={p} save={save} hero={hero} onBuy={() => setConfirm(p)} onSpend={() => spendSkin(p)} onWear={(id) => wear(hero.id, id)} />;
+                return <SkinOffer key={p.id} p={p} save={save} hero={hero} onBuy={() => ask(p)} onSpend={() => spendSkin(p)} onWear={(id) => wear(hero.id, id)} />;
               })}
             </div>
             <div className="bl-label bl-store__note">{t('skin.note')}</div>
@@ -267,7 +269,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
                 <span className="bl-label">
                   {p.pass ? t(`store.${p.id}.desc`) : p.double ? t('store.afterDouble', { n: formatNumber(p.grant.gems) }) : t(`store.grant.${tab}`)}
                 </span>
-                <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => setConfirm(p)}>
+                <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => ask(p)}>
                   {p.owned ? t('store.owned') : <RobuxPrice n={p.robux} />}
                 </Button>
               </div>
@@ -293,7 +295,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
             ))}
           </div>
         )}
-        <div className="bl-label bl-store__note">{t(PAYMENTS_ARE_TEST ? 'store.noteTest' : 'store.noteRobux')}</div>
+        <div className="bl-label bl-store__note">{t(canPurchase() ? 'store.noteTest' : 'store.onlyRoblox')}</div>
       </Panel>
 
       {confirm && (
@@ -310,7 +312,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
             <span className="bl-store__confirmprice">
               <RobuxPrice n={confirm.robux} />
             </span>
-            {PAYMENTS_ARE_TEST && <p>{t('store.testBuy')}</p>}
+            <p>{t('store.testBuy')}</p>
             <div className="bl-seg">
               <Button variant="neutral" disabled={busy} onClick={() => setConfirm(null)}>
                 {t('common.cancel')}
