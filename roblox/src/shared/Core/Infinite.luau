@@ -82,6 +82,18 @@ function Infinite.enemyBase(n: number, balance: any): (number, number)
 	return level, w.enemyStatMult * (1 + w.enemyStatGrowthPerWave * (n - 1))
 end
 
+-- a onda n dá invocação grátis? de bossFreeSummonsEvery em bossFreeSummonsEvery ondas (ou em todo chefe, sem esse número)
+function Infinite.summonWave(n: number, isBoss: boolean, balance: any): boolean
+	local r = balance.rewards
+	if not r.bossFreeSummons then
+		return false
+	end
+	if r.bossFreeSummonsEvery then
+		return n % r.bossFreeSummonsEvery == 0
+	end
+	return isBoss
+end
+
 function Infinite.waveReward(n: number, isBoss: boolean, newRecord: boolean, rng: Rng.Rng, balance: any): any
 	local r = balance.rewards
 	local out: any = {
@@ -93,9 +105,9 @@ function Infinite.waveReward(n: number, isBoss: boolean, newRecord: boolean, rng
 	if isBoss then
 		out.gems += r.bossGems
 		out.items[r.bossItem] = (out.items[r.bossItem] or 0) + 1
-		if r.bossFreeSummons and n % (r.bossFreeSummonsEvery or 1) == 0 then
-			out.freeSummons = r.bossFreeSummons
-		end
+	end
+	if Infinite.summonWave(n, isBoss, balance) then
+		out.freeSummons = r.bossFreeSummons
 	end
 	if newRecord then
 		out.gems += r.newRecordGemsPerWave

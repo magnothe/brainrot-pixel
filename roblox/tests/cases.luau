@@ -823,7 +823,7 @@ return {
 			wave = 12,
 			time = 5.466666666666653,
 			hp = { 3299, 4816, 3079, 2573, 0, 0, 0, 0 },
-			reward = { gold = 68, xp = 50, gems = 12, items = {} },
+			reward = { gold = 68, xp = 50, gems = 12, items = {}, freeSummons = 1 },
 			enemies = { "torrtuginni43", "bombombini15", "penguino35", "chef36" },
 		},
 		{
@@ -887,7 +887,7 @@ return {
 			wave = 20,
 			time = 8.98333333333336,
 			hp = { 3299, 4839, 3079, 2573, 0, 0, 0 },
-			reward = { gold = 100, xp = 74, gems = 162, items = { scroll_l = 1 }, freeSummons = 1 },
+			reward = { gold = 100, xp = 74, gems = 162, items = { scroll_l = 1 } },
 			enemies = { "bombombini15", "burbaloni19", "glorbo18" },
 		},
 		{
@@ -919,7 +919,7 @@ return {
 			wave = 24,
 			time = 9.900000000000071,
 			hp = { 3299, 4550, 3079, 2573, 0, 0, 0, 0 },
-			reward = { gold = 116, xp = 86, gems = 12, items = {} },
+			reward = { gold = 116, xp = 86, gems = 12, items = {}, freeSummons = 1 },
 			enemies = { "talpa42", "trulimero13", "bombardiro", "svinino21" },
 		},
 		{
@@ -1015,7 +1015,7 @@ return {
 			wave = 36,
 			time = 17.850000000000268,
 			hp = { 3299, 4331, 3079, 2573, 0, 0, 0, 0 },
-			reward = { gold = 164, xp = 122, gems = 12, items = { scroll_s = 1 } },
+			reward = { gold = 164, xp = 122, gems = 12, items = { scroll_s = 1 }, freeSummons = 1 },
 			enemies = { "zibra33", "ta04", "bombardiro", "tim37" },
 		},
 		{
@@ -1047,7 +1047,7 @@ return {
 			wave = 40,
 			time = 37.93333333333246,
 			hp = { 3299, 4839, 3079, 2573, 0, 0, 0 },
-			reward = { gold = 180, xp = 134, gems = 162, items = { scroll_l = 1 }, freeSummons = 1 },
+			reward = { gold = 180, xp = 134, gems = 162, items = { scroll_l = 1 } },
 			enemies = { "frigo16", "gorillo47", "bobritto20" },
 		},
 	},

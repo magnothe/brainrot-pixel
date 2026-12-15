@@ -1766,8 +1766,8 @@ do
 	local quiet = table.clone(bal)
 	quiet.rewards = table.clone(bal.rewards)
 	quiet.rewards.jackpotChance, quiet.rewards.luckyChance = 0, 0
-	local b10, b15, b20 = Infinite.waveReward(10, true, false, Rng.createRng(1), quiet), Infinite.waveReward(15, true, false, Rng.createRng(1), quiet), Infinite.waveReward(20, true, false, Rng.createRng(1), quiet)
-	check("invocação grátis do chefe só de 20 em 20 ondas", b10.freeSummons == nil and b15.freeSummons == nil and b20.freeSummons == 1, `{b10.freeSummons} / {b15.freeSummons} / {b20.freeSummons}`)
+	local b10, b12, b13, b24 = Infinite.waveReward(10, true, false, Rng.createRng(1), quiet), Infinite.waveReward(12, false, false, Rng.createRng(1), quiet), Infinite.waveReward(13, false, false, Rng.createRng(1), quiet), Infinite.waveReward(24, false, false, Rng.createRng(1), quiet)
+	check("invocação grátis de 12 em 12 ondas", b10.freeSummons == nil and b12.freeSummons == 1 and b13.freeSummons == nil and b24.freeSummons == 1, `{b10.freeSummons} / {b12.freeSummons} / {b13.freeSummons} / {b24.freeSummons}`)
 	local always = table.clone(bal)
 	always.rewards = table.clone(bal.rewards)
 	always.rewards.jackpotChance = 1
