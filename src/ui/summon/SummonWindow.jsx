@@ -2,7 +2,7 @@
 import { funds } from '../../core/wallet.js';
 import { useEffect, useRef, useState } from 'react';
 import balance from '../../core/data/balance.json';
-import { beginnerCfg, canSummon, ensureGachaState, featuredBanner, isBeginner, luckyRates, oddsTable, pullCost, shouldStopAuto, summon } from '../../core/gacha.js';
+import { freeBatch, beginnerCfg, canSummon, ensureGachaState, featuredBanner, isBeginner, luckyRates, oddsTable, pullCost, shouldStopAuto, summon } from '../../core/gacha.js';
 import { RARITIES, rarityIndex, summonablePool } from '../../core/roster.js';
 import { formatNumber, t } from '../../i18n/index.js';
 import { Button, Panel, RarityStars, RarityTag, TitleBand } from '../kit.jsx';
@@ -228,6 +228,9 @@ export function SummonWindow({ save, data, onChange, toast, onStore, onClose }) 
               </label>
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
+              {save.freeSummons > 1 && luck === 1 && (
+                <PullButton label={t('summon.freeAll')} sub={t('summon.freeAllSub', { n: freeBatch(save) })} variant="primary" blink onClick={() => doSummon(freeBatch(save), true)} />
+              )}
               {save.freeSummons > 0 && luck === 1 ? (
                 <PullButton label={t('summon.free')} sub={t('summon.freeLeft', { n: save.freeSummons })} variant="primary" blink onClick={() => doSummon(1, true)} />
               ) : (
@@ -258,11 +261,13 @@ export function SummonWindow({ save, data, onChange, toast, onStore, onClose }) 
           autoRunning={autoRef.current.running}
           onStopAuto={stopAuto}
           onAgain={
-            reveal.auto
+            reveal.auto || (reveal.free && reveal.count > 1 && save.freeSummons === 0)
               ? null
               : () => {
                   setReveal(null);
-                  setTimeout(() => doSummon(reveal.free ? 1 : reveal.count, reveal.free && save.freeSummons > 0), 0);
+                  // "Abrir todas" de novo abre as grátis que sobraram (acima de 50 por vez)
+                  const all = reveal.free && reveal.count > 1;
+                  setTimeout(() => doSummon(all ? freeBatch(save) : reveal.free ? 1 : reveal.count, reveal.free && save.freeSummons > 0), 0);
                 }
           }
           onClose={() => {

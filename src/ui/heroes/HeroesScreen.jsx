@@ -8,6 +8,7 @@ import {
 } from '../../core/heroes.js';
 import { CLASSES, RARITIES, hasSprite } from '../../core/roster.js';
 import { heroSkills } from '../../core/skills.js';
+import { sellBlock, sellHero, sellPrice, wasSold } from '../../core/sell.js';
 import { ANIM_NAMES } from '../../render/anim.js';
 import { sfx } from '../../audio/audio.js';
 import { equipSkin, heroSkins, ownedSkins, wornSkin } from '../../core/skins.js';
@@ -44,7 +45,7 @@ export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) 
   const [selected, setSelected] = useState(save.teams[save.activeTeam].slots.find(Boolean) ?? null);
   const [filters, setFilters] = useState({ search: '', cls: '', rarity: '', sort: 'power' });
   const [placing, setPlacing] = useState(null); // heroId esperando o toque numa vaga
-  const [modal, setModal] = useState(null); // 'evolve' | 'details' | 'weapon'
+  const [modal, setModal] = useState(null); // 'evolve' | 'details' | 'weapon' | 'sell'
   const [drag, setDrag] = useState(null); // { id, from, x, y, active }
   const [, bump] = useState(0);
   const rootRef = useRef(null);
@@ -300,6 +301,11 @@ export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) 
               onEvolve={() => setModal('evolve')}
               onDetails={() => setModal('details')}
               onWeapon={() => setModal('weapon')}
+              onSell={() => {
+                const why = sellBlock(save, selHero.id, balance);
+                if (why) toast(t(`sell.no.${why}`, { n: balance.sell.minKeep }));
+                else setModal('sell');
+              }}
               onStore={onStore}
               onChanged={changed}
             />
@@ -324,6 +330,21 @@ export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) 
         <WeaponPickModal save={save} roster={roster} hero={selHero} onChanged={changed} toast={toast} onClose={() => setModal(null)} />
       )}
       {modal === 'details' && selHero && <DetailsModal save={save} hero={selHero} onClose={() => setModal(null)} />}
+      {modal === 'sell' && selHero && save.heroes[selHero.id] && (
+        <SellModal
+          save={save}
+          hero={selHero}
+          onClose={() => setModal(null)}
+          onSold={(gems) => {
+            setModal(null);
+            setSelected(null);
+            sfx('buy');
+            toast(t('sell.done', { name: selHero.name, n: formatNumber(gems) }), 'good');
+            changed();
+          }}
+          toast={toast}
+        />
+      )}
     </div>
   );
 }
@@ -396,7 +417,7 @@ function GearRow({ save, hero, info, onWeapon, onStore, onChanged }) {
   );
 }
 
-function Detail({ save, hero, inTeamSlot, showTeamButtons, onRemove, onAdd, onEvolve, onDetails, onWeapon, onStore, onChanged }) {
+function Detail({ save, hero, inTeamSlot, showTeamButtons, onRemove, onAdd, onEvolve, onDetails, onWeapon, onSell, onStore, onChanged }) {
   const [anim, setAnim] = useState('idle');
   const info = heroInfo(save, hero, balance);
   const look = info.skin ?? hero.id;
@@ -414,7 +435,7 @@ function Detail({ save, hero, inTeamSlot, showTeamButtons, onRemove, onAdd, onEv
         ) : (
           <SpriteView id={hero.id} fallbackHero={hero} width="100%" height={150} />
         )}
-        {!owned && <span className="bl-detail__notowned">{t('heroes.notOwned')}</span>}
+        {!owned && <span className="bl-detail__notowned">{t(wasSold(save, hero.id) ? 'sell.soldTag' : 'heroes.notOwned')}</span>}
       </div>
       {ready && (
         <div className="bl-detail__anims">
@@ -497,7 +518,14 @@ function Detail({ save, hero, inTeamSlot, showTeamButtons, onRemove, onAdd, onEv
         <Button small variant="neutral" onClick={onDetails}>
           {t('btn.details')}
         </Button>
+        {owned && !wasSold(save, hero.id) && (
+          <Button small variant="neutral" className="bl-detail__sell" onClick={onSell} title={t('sell.hint')}>
+            <PixelIcon name="gem" size={16} />
+            <span className="bl-num">{formatNumber(sellPrice(hero, balance))}</span>
+          </Button>
+        )}
       </div>
+      {owned && wasSold(save, hero.id) && <p className="bl-label bl-detail__soldonce">{t('sell.no.soldBefore')}</p>}
     </div>
   );
 }
@@ -676,6 +704,47 @@ function DetailsModal({ save, hero, onClose }) {
   );
 }
 
+// ------------------------------------------------------------ vender
+
+function SellModal({ save, hero, onClose, onSold, toast }) {
+  const owned = save.heroes[hero.id];
+  const price = sellPrice(hero, balance);
+  const confirm = () => {
+    const r = sellHero(save, hero, balance);
+    if (r.ok) onSold(r.gems);
+    else {
+      toast(t(`sell.no.${r.reason}`, { n: balance.sell.minKeep }));
+      onClose();
+    }
+  };
+  return (
+    <Modal title={t('sell.title')} onClose={onClose} width={520}>
+      <div className="bl-sell">
+        <SpriteView id={wornSkin(owned) ?? hero.id} anim="idle" width={140} height={120} variant={owned.variant} />
+        <div className="bl-sell__body">
+          <div className="bl-detail__name" style={{ fontSize: 20 }}>
+            {hero.name}
+          </div>
+          <div className="bl-sell__price">
+            <PixelIcon name="gem" size={24} />
+            <b className="bl-num">+{formatNumber(price)}</b>
+          </div>
+          <p className="bl-label">{t('sell.warn', { lv: owned.level, seals: owned.seals ?? 0 })}</p>
+          <p className="bl-label">{t('sell.once')}</p>
+        </div>
+      </div>
+      <div className="bl-sell__buttons">
+        <Button variant="neutral" onClick={onClose}>
+          {t('common.cancel')}
+        </Button>
+        <Button variant="danger" onClick={confirm}>
+          {t('sell.confirm', { n: formatNumber(price) })}
+        </Button>
+      </div>
+    </Modal>
+  );
+}
+
 // ------------------------------------------------------------ coleção
 
 function CollectionGrid({ save, roster, manifestIds, selected, onSelect }) {
@@ -685,11 +754,13 @@ function CollectionGrid({ save, roster, manifestIds, selected, onSelect }) {
       <div className="bl-heroes__colgrid">
         {sorted.map((h) => {
           const owned = !!save.heroes[h.id];
+          const sold = !owned && wasSold(save, h.id); // já teve: aparece, com a marca de vendido
           const pending = !hasSprite(h) || !manifestIds.has(h.id);
           return (
             <div key={h.id} className="bl-heroes__cell" onClick={() => onSelect(h.id)}>
-              <HeroCard hero={h} width={112} locked={!owned && !pending} selected={h.id === selected} level={owned ? save.heroes[h.id].level : undefined} variant={owned ? save.heroes[h.id].variant : undefined} skin={wornSkin(save.heroes[h.id])} />
+              <HeroCard hero={h} width={112} locked={!owned && !sold && !pending} selected={h.id === selected} level={owned ? save.heroes[h.id].level : undefined} variant={owned ? save.heroes[h.id].variant : undefined} skin={wornSkin(save.heroes[h.id])} />
               <span className="bl-heroes__num bl-num">#{h.num}</span>
+              {sold && <span className="bl-heroes__inteam bl-heroes__sold">{t('sell.soldTag')}</span>}
             </div>
           );
         })}

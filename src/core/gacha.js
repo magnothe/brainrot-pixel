@@ -7,6 +7,11 @@ import { createRng, deriveSeed, next } from './rng.js';
 
 export const BANNERS = ['featured', 'standard'];
 export const PULL_COUNTS = [1, 10, 50];
+/** Invocações grátis abertas de uma vez, no máximo ("Abrir todas"). */
+export const FREE_MAX = 50;
+
+/** Quantas grátis o "Abrir todas" abre agora. */
+export const freeBatch = (save) => Math.min(save.freeSummons ?? 0, FREE_MAX);
 
 /** Estado do gacha dentro do save (cria se não existir). */
 export function ensureGachaState(save) {
@@ -162,14 +167,16 @@ export function pullCost(count, balance, luck = 1) {
 
 /** Pode invocar? Retorna null se sim, ou o motivo. */
 export function canSummon(save, count, { free = false, luck = 1 } = {}, balance) {
+  // grátis: de 1 até FREE_MAX de uma vez ("Abrir todas"), sempre sem Sorte
+  if (free) return Number.isInteger(count) && count >= 1 && count <= FREE_MAX && luck === 1 && save.freeSummons >= count ? null : 'noFree';
   if (!PULL_COUNTS.includes(count) || !balance.gacha.luck.some((l) => l.mult === luck)) return 'invalid';
-  if (free) return count === 1 && luck === 1 && save.freeSummons > 0 ? null : 'noFree';
   return funds(save, 'gems', balance) >= pullCost(count, balance, luck) ? null : 'noGems';
 }
 
 /**
  * Faz uma invocação ×1/×10/×50. Altera o save (gemas, heróis, selos, moedas, itens, pity).
  * ×10 garante pelo menos 1 Épico (ou melhor); ×50 = 5 blocos de ×10, cada um com a garantia.
+ * Grátis (free): count invocações de ×1, uma grátis cada (sem a garantia do ×10).
  * @returns {{ok:boolean, error?:string, cost:number, results:object[]}}
  */
 export function summon(save, { banner = 'standard', count = 1, free = false, luck = 1 }, { roster, manifestIds, balance, now }) {
@@ -186,13 +193,14 @@ export function summon(save, { banner = 'standard', count = 1, free = false, luc
   const rarityHas = new Set(pool.map((h) => h.rarity));
   const hasHeroes = (r) => rarityHas.has(r);
   const cost = free ? 0 : pullCost(count, balance, luck);
-  if (free) save.freeSummons -= 1;
+  if (free) save.freeSummons -= count;
   else pay(save, 'gems', cost, balance);
 
   const results = [];
   const minIdx = rarityIndex(cfg.tenPullMinRarity);
-  for (let block = 0; block < Math.max(1, count / 10); block++) {
-    const size = Math.min(count, 10);
+  const size = free ? 1 : Math.min(count, 10);
+  const blocks = free ? count : Math.max(1, count / 10);
+  for (let block = 0; block < blocks; block++) {
     let hasMin = false;
     for (let i = 0; i < size; i++) {
       const last = size === 10 && i === size - 1;

@@ -562,3 +562,13 @@
 .bl-vswatch--diamond { background: #8adcff; }
 .bl-vswatch--rainbow { background: linear-gradient(135deg, #ff3b3b, #ffe92e, #3ee05a, #2ec5ff, #d23cff); }
 .bl-vswatch--cosmic { background: radial-gradient(1px 1px at 30% 40%, #fff 60%, transparent 61%), radial-gradient(1px 1px at 70% 65%, #fff 60%, transparent 61%), #4a1a90; }
+
+/* vender por gemas */
+.bl-detail__actions .bl-detail__sell { grid-column: 1 / -1; gap: 6px; }
+.bl-detail__soldonce { margin: 4px 0 0; text-align: center; font-size: 12px; }
+.bl-heroes__sold { background: var(--terracotta); }
+.bl-sell { display: flex; gap: 16px; align-items: center; }
+.bl-sell__body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.bl-sell__body p { margin: 0; }
+.bl-sell__price { display: flex; align-items: center; gap: 8px; font-size: 26px; color: #2a8ca0; }
+.bl-sell__buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }

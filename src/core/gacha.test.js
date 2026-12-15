@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isBeginner, rollRarity, summon, featuredBanner, ensureGachaState, shouldStopAuto, oddsTable, canSummon, luckyRates, pullCost } from './gacha.js';
+import { FREE_MAX, freeBatch, isBeginner, rollRarity, summon, featuredBanner, ensureGachaState, shouldStopAuto, oddsTable, canSummon, luckyRates, pullCost } from './gacha.js';
 import { createNewSave } from './save.js';
 import { createRng } from './rng.js';
 import { rarityIndex } from './roster.js';
@@ -54,6 +54,26 @@ describe('gacha', () => {
     expect(summon(s, { count: 1, free: true }, ctxFull).ok).toBe(true);
     expect(s.freeSummons).toBe(2);
     expect(s.wallet.gems).toBe(30);
+  });
+
+  it('"Abrir todas": abre várias grátis de uma vez, até FREE_MAX, sem gastar gemas', () => {
+    const s = createNewSave(balance, NOW, 1);
+    s.wallet.gems = 30;
+    s.freeSummons = 7;
+    expect(freeBatch(s)).toBe(7);
+    const r = summon(s, { count: 7, free: true }, ctxFull);
+    expect(r.ok).toBe(true);
+    expect(r.results).toHaveLength(7);
+    expect(s.freeSummons).toBe(0);
+    expect(s.wallet.gems).toBe(30);
+    expect(s.stats.summons).toBe(7);
+    s.freeSummons = 80;
+    expect(freeBatch(s)).toBe(FREE_MAX);
+    expect(summon(s, { count: FREE_MAX + 1, free: true }, ctxFull).error).toBe('noFree');
+    expect(summon(s, { count: 0, free: true }, ctxFull).error).toBe('noFree');
+    expect(summon(s, { count: 2.5, free: true }, ctxFull).error).toBe('noFree');
+    expect(summon(s, { count: FREE_MAX, free: true }, ctxFull).results).toHaveLength(FREE_MAX);
+    expect(s.freeSummons).toBe(80 - FREE_MAX);
   });
 
   it('×10 sempre tem pelo menos 1 Épico ou melhor', () => {
