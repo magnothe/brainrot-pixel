@@ -115,7 +115,7 @@ function HeroModals.evolve(screen: any, hero: any, onClose: () -> ()): any
 		Kit.text(zone, `{Text.number(q.xpNeed)} XP`, px + 26, 156, 160, 20, { size = 15, color = if q.reason == "noScrolls" then Theme.tomato else Theme.ink, align = LEFT, bold = true })
 		for i, id in ipairs(Heroes.SCROLL_IDS) do
 			local y = 184 + (i - 1) * 22
-			Kit.icon(zone, "scroll", x, y, 18)
+			Kit.icon(zone, Kit.itemIconOf(id), x, y, 18)
 			Kit.text(zone, `{t(`item.{id}`)} ({balance.level.scrolls[id]} XP)`, x + 24, y, 290, 18, { size = 11, align = LEFT })
 			Kit.text(zone, `×{Text.number(Heroes.scrollCount(save, id, balance))}`, x + 306, y, 70, 18, { size = 12, align = RIGHT, bold = true })
 			local use = q.plan and q.plan.use[id]

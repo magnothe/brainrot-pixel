@@ -259,7 +259,8 @@ local function bigCard(parent: Instance, r: any): (number) -> ()
 	if hero then
 		sprite = Sprite.view(area, hero.id, iw, 290, { anim = "summon", next = "idle", variant = variant, pad = 14 })
 	else
-		Kit.icon(area, if next(r.fallback.items or {}) then "scroll" else "brainCoin", iw / 2 - 60, 85, 120)
+		local fid = next(r.fallback.items or {})
+		Kit.icon(area, if fid then Kit.itemIconOf(fid) else "brainCoin", iw / 2 - 60, 85, 120)
 	end
 	local sweep: Frame? = nil
 	if level >= 3 then
@@ -394,7 +395,7 @@ local function miniCard(parent: Instance, w: number, artH: number, dense: boolea
 				end
 			else
 				local id = next(r.fallback.items or {})
-				item.ImageRectOffset = Kit.iconOffset(if id then "scroll" else "brainCoin")
+				item.ImageRectOffset = Kit.iconOffset(if id then Kit.itemIconOf(id) else "brainCoin")
 				name.Text = if id then t(`itemShort.{id}`) else `+{r.fallback.coins or 0}`
 			end
 			if not dense then

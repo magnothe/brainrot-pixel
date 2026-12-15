@@ -616,6 +616,16 @@ function Kit.itemIcon(def: any): string
 	return if Icons.names[def.id] then def.id else def.icon
 end
 
+-- O mesmo, pelo id do item (pergaminho se o item não existir)
+function Kit.itemIconOf(id: string): string
+	for _, def in ipairs(ItemsData.items) do
+		if def.id == id then
+			return Kit.itemIcon(def)
+		end
+	end
+	return "scroll"
+end
+
 -- Balão do tutorial com a seta apontando para (tipX, tipY). right = de lado; senão, de cima.
 function Kit.arrow(parent: Instance?, text: string, w: number, tipX: number, tipY: number, right: boolean, x: number?): Frame
 	local group = Kit.frame(parent, 0, 0, 1280, 720)
