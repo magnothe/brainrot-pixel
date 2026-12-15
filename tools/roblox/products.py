@@ -133,10 +133,20 @@ def main():
     ids = {}
     try:
         have = {k: existing(key, universe, k) for k in KIND}
+        # números já anotados no jogo: um produto que mudou de nome (ex.: "8.000 de ouro" -> "100.000 de ouro")
+        # é renomeado em vez de criar outro
+        known = {k: int(v) for k, v in re.findall(r'\n\t(\w+) = (\d+),', IDS.read_text(encoding='utf8')) if int(v) > 0}
         for p in todo:
             path, _, field = KIND[p['type']]
             old = have[p['type']].get(p['name'])
             note = 'ja existia'
+            if not old and p['id'] in known:
+                old = next((x for x in have[p['type']].values() if int(x[field]) == known[p['id']]), None)
+            if old and (old.get('name') != p['name'] or (old.get('description') or '') != p['desc']):
+                body, ctype = form({'name': p['name'], 'description': p['desc']})
+                call(key, f'{path.format(universe)}/{old[field]}', body, ctype, method='PATCH')
+                note = f"nome/descricao atualizados (era {old.get('name')})"
+                time.sleep(0.5)
             if not old:
                 # Cria sem ícone e põe o ícone num segundo pedido: com os dois juntos o Roblox às vezes só responde
                 # "upstream request timeout" e nada é criado. Sem ícone a compra funciona igual (aparece o padrão).
@@ -152,7 +162,7 @@ def main():
             elif price_of(old) != p['robux'] or not old.get('isForSale'):
                 body, ctype = form({'isForSale': 'true', 'price': str(p['robux'])})
                 call(key, f'{path.format(universe)}/{old[field]}', body, ctype, method='PATCH')
-                note = f"preco {price_of(old)} -> {p['robux']}"
+                note += f" preco {price_of(old)} -> {p['robux']}"
                 time.sleep(0.5)
             ids[p['id']] = int(old[field])
             write_ids(ids)

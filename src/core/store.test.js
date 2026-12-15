@@ -10,11 +10,11 @@ describe('loja premium', () => {
     const s = fresh();
     const g = s.wallet.gems;
     grantRobux(s, 'gems_2', 'r1');
-    expect(s.wallet.gems).toBe(g + 960); // primeira compra em dobro
+    expect(s.wallet.gems).toBe(g + 4000); // primeira compra em dobro
     expect(grantRobux(s, 'gems_2', 'r1').duplicate).toBe(true);
-    expect(s.wallet.gems).toBe(g + 960);
+    expect(s.wallet.gems).toBe(g + 4000);
     grantRobux(s, 'gems_2', 'r2');
-    expect(s.wallet.gems).toBe(g + 960 + 480);
+    expect(s.wallet.gems).toBe(g + 4000 + 2000);
   });
 
   it('kit do novato e passes só podem ser comprados uma vez', () => {
@@ -53,10 +53,10 @@ describe('loja premium', () => {
     expect(cardReady(s, 5)).toBe(false);
     grantRobux(s, 'card30', 'x');
     const g = s.wallet.gems;
-    expect(claimCard(s, 5)).toBe(100);
+    expect(claimCard(s, 5)).toBe(500);
     expect(claimCard(s, 5)).toBe(0);
-    expect(claimCard(s, 9)).toBe(100);
-    expect(s.wallet.gems).toBe(g + 200);
+    expect(claimCard(s, 9)).toBe(500);
+    expect(s.wallet.gems).toBe(g + 1000);
     expect(s.store.card.daysLeft).toBe(28);
   });
 

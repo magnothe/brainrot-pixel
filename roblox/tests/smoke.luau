@@ -1619,7 +1619,7 @@ tap("299", 1)
 shot(p5, "i2-confirmar")
 tap(T("store.buy"), 1)
 shot(p5, "i3-obrigado")
-check("compra de mentira no Studio entrega", save5.store.bought.rgold_4 == 1 and save5.wallet.gold >= gold5 + 320000, save5.wallet.gold)
+check("compra de mentira no Studio entrega", save5.store.bought.rgold_4 == 1 and save5.wallet.gold >= gold5 + 3000000, save5.wallet.gold)
 
 -- prêmio por nível de conta: todo nível dá algo, de 5 em 5 melhor, de 10 em 10 o melhor
 do
@@ -1803,7 +1803,7 @@ do
 	local Util = W.load("src/shared/Core/Util")
 	local g5 = Util.findId(Store.robuxOffers({ heroes = {}, store = {}, inventory = {}, wallet = {} }), "gems_5")
 	local value, pct = Store.saving(g5, bal)
-	check("gemas: valor real pelo pacote menor", value == math.floor(7200 * 2 / (100 / 19)) and pct > 50, `{value} {pct}`)
+	check("gemas: valor real pelo pacote menor", value == math.floor(30000 * 2 / (600 / 19)) and pct > 50, `{value} {pct}`)
 	local g1 = table.clone(Util.findId(Store.STORE.robux, "gems_1"))
 	check("pacote menor sem dobro não tem desconto", Store.saving(g1, bal) == nil)
 	local mega = Util.findId(Store.STORE.robux, "combo_mega")
