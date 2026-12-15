@@ -44,6 +44,25 @@ describe('gacha', () => {
     }
   });
 
+  it('com ouro: ×1 = 2500 e ×10 = 24000, sem ×50; falta de ouro tem motivo próprio', () => {
+    const real = { ...balance, infiniteWallet: [] }; // sem a carteira infinita de teste
+    const ctx = { ...ctxFull, balance: real };
+    const s = createNewSave(real, NOW, 1);
+    s.wallet.gold = 30_000;
+    s.wallet.gems = 0;
+    const r = summon(s, { count: 10, currency: 'gold' }, ctx);
+    expect(r.cost).toBe(24000);
+    expect(s.wallet.gold).toBe(6000);
+    expect(r.results).toHaveLength(10);
+    expect(summon(s, { count: 1, currency: 'gold' }, ctx).cost).toBe(2500);
+    expect(summon(s, { count: 1, currency: 'gold' }, ctx).cost).toBe(2500);
+    expect(summon(s, { count: 1, currency: 'gold' }, ctx).error).toBe('noGold');
+    expect(s.wallet.gold).toBe(1000);
+    expect(summon(s, { count: 50, currency: 'gold' }, ctx).error).toBe('invalid');
+    expect(summon(s, { count: 1, currency: 'brainCoins' }, ctx).error).toBe('invalid');
+    expect(pullCost(1, balance, 2, 'gold')).toBe(5000);
+  });
+
   it('sem gemas não invoca; invocação grátis usa o contador', () => {
     const s = createNewSave(balance, NOW, 1);
     s.wallet.gems = 50;

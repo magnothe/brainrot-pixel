@@ -178,27 +178,40 @@ local function luckOption(balance: any, luck: number): any
 	return nil
 end
 
--- Preço em gemas. Com Sorte, o preço é multiplicado.
-function Gacha.pullCost(count: number, balance: any, luck: number?): number
+-- Moedas aceitas na invocação: gemas, ou ouro (mais caro, em balance.gacha.goldCosts)
+Gacha.PULL_CURRENCIES = { "gems", "gold" }
+
+-- Preço em gemas (ou em ouro). Com Sorte, o preço é multiplicado.
+function Gacha.pullCost(count: number, balance: any, luck: number?, currency: string?): number
 	local opt = luckOption(balance, luck or 1)
-	return if opt then Util.round(balance.gacha.costs[tostring(count)] * opt.cost) else math.huge
+	local list = if currency == "gold" then balance.gacha.goldCosts else balance.gacha.costs
+	local base = list and list[tostring(count)]
+	return if opt and base then Util.round(base * opt.cost) else math.huge
 end
 
 -- Pode invocar? nil = sim, ou o motivo.
-function Gacha.canSummon(save: any, o: { count: number, free: boolean?, luck: number? }, balance: any): string?
+function Gacha.canSummon(save: any, o: { count: number, free: boolean?, luck: number?, currency: string? }, balance: any): string?
 	local luck = o.luck or 1
+	local currency = o.currency or "gems"
 	if not table.find(Gacha.PULL_COUNTS, o.count) or not luckOption(balance, luck) then
 		return "invalid"
 	end
 	if o.free then
 		return if o.count == 1 and luck == 1 and save.freeSummons > 0 then nil else "noFree"
 	end
-	return if Wallet.funds(save, "gems", balance) >= Gacha.pullCost(o.count, balance, luck) then nil else "noGems"
+	local cost = Gacha.pullCost(o.count, balance, luck, currency)
+	if not table.find(Gacha.PULL_CURRENCIES, currency) or cost == math.huge then
+		return "invalid"
+	end
+	if Wallet.funds(save, currency, balance) >= cost then
+		return nil
+	end
+	return if currency == "gold" then "noGold" else "noGems"
 end
 
 -- Invoca ×1/×10/×50. ×10 garante pelo menos 1 Épico; ×50 = 5 blocos de ×10, cada um com a garantia.
 -- ctx = { roster, manifestIds, balance, now }. Devolve { ok, error?, cost, results }.
-function Gacha.summon(save: any, o: { banner: string?, count: number, free: boolean?, luck: number? }, ctx: any): any
+function Gacha.summon(save: any, o: { banner: string?, count: number, free: boolean?, luck: number?, currency: string? }, ctx: any): any
 	local balance = ctx.balance
 	local luck = o.luck or 1
 	local err = Gacha.canSummon(save, o, balance)
@@ -217,11 +230,12 @@ function Gacha.summon(save: any, o: { banner: string?, count: number, free: bool
 	for _, h in ipairs(pool) do
 		rarityHas[h.rarity] = true
 	end
-	local cost = if o.free then 0 else Gacha.pullCost(count, balance, luck)
+	local currency = o.currency or "gems"
+	local cost = if o.free then 0 else Gacha.pullCost(count, balance, luck, currency)
 	if o.free then
 		save.freeSummons -= 1
 	else
-		Wallet.pay(save, "gems", cost, balance)
+		Wallet.pay(save, currency, cost, balance)
 	end
 
 	local results = {}
@@ -263,14 +277,17 @@ function Gacha.bestRarity(results: { any }): string
 end
 
 -- A invocação automática para quando sai Lendário ou melhor, ou faltam gemas
-function Gacha.shouldStopAuto(save: any, lastResults: { any }, balance: any, luck: number?): string?
+function Gacha.shouldStopAuto(save: any, lastResults: { any }, balance: any, luck: number?, currency: string?): string?
 	local stopIdx = rarityIndex(balance.gacha.autoStopAt)
 	for _, r in ipairs(lastResults) do
 		if r.heroId and rarityIndex(r.rarity) >= stopIdx then
 			return "gotRare"
 		end
 	end
-	return if Wallet.funds(save, "gems", balance) < Gacha.pullCost(10, balance, luck) then "noGems" else nil
+	if Wallet.funds(save, currency or "gems", balance) < Gacha.pullCost(10, balance, luck, currency) then
+		return if currency == "gold" then "noGold" else "noGems"
+	end
+	return nil
 end
 
 -- Tabela para "Ver chances": por raridade e por herói

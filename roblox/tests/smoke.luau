@@ -379,6 +379,11 @@ local function dump(o: any): any
 			n.text, n.textSize, n.textC, n.textT = o.Text, o.TextSize, c3(o.TextColor3), o.TextTransparency
 			n.align, n.wrap = o.TextXAlignment.Name, o.TextWrapped
 			n.font = o.FontFace.Family
+			n.scaled = o.TextScaled
+			local limit = o:FindFirstChildOfClass("UITextSizeConstraint")
+			if limit then
+				n.maxText = limit.MaxTextSize
+			end
 			if o.MaxVisibleGraphemes >= 0 then
 				n.text = string.sub(n.text, 1, (utf8.offset(n.text, o.MaxVisibleGraphemes + 1) or #n.text + 1) - 1)
 			end
@@ -396,6 +401,7 @@ local function dump(o: any): any
 		n.scale = o.Scale
 	elseif o:IsA("UICorner") then
 		n.corner = o.CornerRadius.Scale
+		n.cornerPx = o.CornerRadius.Offset
 	elseif (o:IsA("UIStroke") or o:IsA("UIGradient")) and not o.Enabled then
 		return nil
 	elseif o:IsA("UIStroke") then
@@ -874,15 +880,17 @@ for _ = 1, 3 do
 end
 check("abrir e fechar telas não acumula objetos", after3 < least + 60, `{least} → {after3}`)
 
-check("Missões trancadas no começo", ask("claimAll").ok == false and ask("buyOffer", "x").ok == false)
+check("nada para pegar nas Missões e oferta inventada recusada", ask("claimAll").ok == false and ask("buyOffer", "x").ok == false)
 tap("Loja", 1)
 shot(p1, "c9a-loja-aberta")
 check("Loja abre desde o começo", not has("Bolsa"))
 tap("X", 1)
 check("Loja fecha", has("Bolsa"))
-tap("Missões", 0.3)
-shot(p1, "c9b-trancada")
-check("tela trancada não abre", has("Bolsa"))
+tap("Missões", 1)
+shot(p1, "c9b-missoes-desde-o-comeco")
+check("Missões abrem desde o começo", not has("Bolsa"))
+tap("X", 1)
+check("Missões fecham", has("Bolsa"))
 
 -- 4. História: mapa, diálogo, fases, vitória, derrota, chefe e volta ao Infinito
 for _, bad in ipairs({ { chapter = 1, stage = 2 }, { chapter = 2, stage = 1 }, { chapter = 0 / 0, stage = 1 }, { chapter = 1, stage = 11 }, { chapter = 1 }, 5 } :: { any }) do
@@ -918,11 +926,17 @@ tap("Próxima fase >", 3)
 check("próxima fase começou", has("FASE 1-2"))
 tap("Sair", 0.5)
 shot(p1, "d7-sair")
-tap("Sair", 1)
+tap("Mapa", 1)
 check("voltou ao mapa do capítulo", has(string.upper("Capítulo 1 · Praia Tralala")))
-tap("< Mapa", 1)
-tap("< Sair", 1)
-check("Infinito continua", has("Bolsa"))
+tap("Infinito", 1)
+check("do capítulo direto para o Infinito", has("Bolsa"))
+tap("Jogar", 1)
+tap("Modo História", 1.2)
+tap("Praia Tralala", 1.2)
+tap("Lutar!", 1.3)
+tap("Sair", 0.5)
+tap("Infinito", 1)
+check("da fase direto para o Infinito", has("Bolsa") and not has("FASE 1-2"))
 for _ = 1, 10 do
 	if save.stats.wavesWon == wins0 then
 		run(W, 20)
@@ -974,7 +988,7 @@ for c = 2, 5 do
 	end
 end
 W.load("src/server/Session").sendState(p1)
-tap("< Sair", 1)
+tap("< Infinito", 1)
 for _, h in pairs(save.heroes) do
 	h.level = 1
 end
@@ -988,16 +1002,19 @@ shot(p1, "e5-derrota")
 check("time fraco perde do chefe e nada é entregue", has(DEFEAT) and save.story.stages["5-10"] == nil)
 tap("Tentar de novo", 3)
 check("tentar de novo recomeça", has("FASE 5-10"))
+untilText(DEFEAT, VICTORY)
+run(W, 1)
+tap("Infinito", 1.5)
+check("do resultado direto para o Infinito", has("Bolsa") and not has(DEFEAT))
 save.story.stages["5-10"] = { stars = 3, clears = 1 }
 W.load("src/server/Session").sendState(p1)
-tap("Sair", 0.5)
-tap("Sair", 1)
-tap("< Mapa", 1)
-check("ciclo 1 continua na tela", has("Ciclo 1"))
-tap("Próximo ciclo >", 1)
+tap("Jogar", 1)
+tap("Modo História", 1)
+check("com tudo vencido, o mapa abre no ciclo 2", has("< Ciclo anterior"))
 shot(p1, "e6-ciclo2")
 tap("< Ciclo anterior", 1)
-tap("< Sair", 1)
+check("ciclo 1 continua lá", has("Próximo ciclo >"))
+tap("< Infinito", 1)
 for id, h in pairs(save.heroes) do
 	h.level = real[id] or h.level
 end
@@ -1540,6 +1557,55 @@ shot(p5, "i2-confirmar")
 tap(T("store.buy"), 1)
 shot(p5, "i3-obrigado")
 check("compra de mentira no Studio entrega", save5.store.bought.rgold_4 == 1 and save5.wallet.gold >= gold5 + 320000, save5.wallet.gold)
+
+-- prêmio por nível de conta: todo nível dá algo, de 5 em 5 melhor, de 10 em 10 o melhor
+do
+	local LR = W.load("src/shared/Core/LevelRewards")
+	local small, mid, big = LR.of(3), LR.of(5), LR.of(10)
+	check("prêmio de nível cresce: 1 < 5 < 10", small.gems < mid.gems and mid.gems < big.gems and (big.freeSummons or 0) > (mid.freeSummons or 0) and small.gold > 0)
+	for _ = 1, 3 do -- fecha a loja da compra de antes
+		if not has("Bolsa") then
+			tap("X", 1)
+		end
+	end
+	save5.story.tutorial = "done"
+	save5.levelPrize = 8
+	save5.player.level = 11
+	local gems, free = save5.wallet.gems, save5.freeSummons
+	local want = LR.total({ 9, 10, 11 })
+	W.load("src/server/Session").sendState(p5)
+	run(W, 1)
+	shot(p5, "o1-premio-nivel")
+	check("janela do prêmio de nível abre sozinha", has(T("level.claim")) and has(T("level.big")) == false and has(T("level.many", { n = 3 })))
+	tap(T("level.claim"), 1)
+	check("prêmio de nível pago uma vez", save5.levelPrize == 11 and save5.wallet.gems >= gems + want.gems and save5.freeSummons == free + 2 and ask("claimLevel").ok == false, `{save5.levelPrize} {save5.wallet.gems - gems}/{want.gems} {save5.freeSummons - free}`)
+	check("janela fecha depois de pegar", not has(T("level.claim")))
+end
+
+-- arma boa (nota 6+ e Épica ou melhor) para a tela; as outras só avisam
+do
+	local WR = W.load("src/client/WeaponReveal")
+	check("só arma boa ganha festa", WR.worth({ id = "w1", kind = "taco", grade = 7 }) and not WR.worth({ id = "w1", kind = "taco", grade = 5 }) and not WR.worth({ id = "w1", kind = "colher", grade = 10 }) and not WR.worth({ kind = "taco", grade = 9 }))
+	WR.show(palco, { id = "w9", kind = "tridente", grade = 9 }, true)
+	run(W, 0.6)
+	shot(p5, "o2-arma-mitica")
+	check("arma mítica aparece na tela", has(string.upper(T("weapon.revealMythic"))) or has(T("weapon.revealMythic")))
+	run(W, 4)
+	check("e some sozinha", not (has(string.upper(T("weapon.revealMythic"))) or has(T("weapon.revealMythic"))))
+end
+
+-- todos os brainrots e cenários baixam aos poucos depois de entrar
+do
+	run(W, 30)
+	local Images, Atlas = W.load("src/client/Images"), W.load("src/shared/Data/Atlas")
+	local missing = {}
+	for id in pairs(Atlas.heroes) do
+		if not Images.heroReady(id) then
+			table.insert(missing, id)
+		end
+	end
+	check("todos os brainrots já baixados", #missing == 0, table.concat(missing, " "))
+end
 
 local silent = {}
 for name, clip in pairs(W.load("src/shared/Data/Sounds").sfx) do

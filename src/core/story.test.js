@@ -182,12 +182,12 @@ describe('progresso e recompensas', () => {
     expect(nextStage(save, story)).toEqual({ chapter: 2, stage: 1 });
   });
 
-  it('primeira vitória dá 30 gemas; chefe 150 + invocação grátis; repetição só ouro e XP', () => {
+  it('primeira vitória dá 45 gemas; chefe 200 + invocação grátis; repetição só ouro e XP', () => {
     const save = createNewSave(balance, 0, 1);
     const gems0 = save.wallet.gems;
     const r1 = completeStage(save, ch(1), 1, 3, ctx);
-    expect(r1).toMatchObject({ first: true, gems: 30 });
-    expect(save.wallet.gems).toBe(gems0 + 30);
+    expect(r1).toMatchObject({ first: true, gems: 45 });
+    expect(save.wallet.gems).toBe(gems0 + 45);
     const again = completeStage(save, ch(1), 1, 1, ctx);
     expect(again).toMatchObject({ first: false, gems: 0, freeSummons: 0 });
     expect(again.gold).toBeGreaterThan(0);
@@ -195,7 +195,7 @@ describe('progresso e recompensas', () => {
     for (let s = 2; s <= 9; s++) completeStage(save, ch(1), s, 3, ctx);
     const free0 = save.freeSummons;
     const boss = completeStage(save, ch(1), 10, 3, ctx);
-    expect(boss).toMatchObject({ first: true, gems: 150, freeSummons: 1, unlocked: [] });
+    expect(boss).toMatchObject({ first: true, gems: 200, freeSummons: 1, unlocked: [] });
     expect(save.freeSummons).toBe(free0 + 1);
     // Tralalero já era do jogador → vira selo
     expect(boss.rescue).toMatchObject({ heroId: 'tralalero', isNew: false, seal: 1 });

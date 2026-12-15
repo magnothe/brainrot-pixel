@@ -80,6 +80,9 @@ function StoryFlow:openChapter(id: number)
 			self:openWorld(Story.chapterCycle(Game.story, id))
 		end,
 		team = self.ctx.openTeam,
+		home = function()
+			self:home()
+		end,
 		fight = function(stage: number)
 			self:start(id, stage)
 		end,
@@ -126,6 +129,13 @@ function StoryFlow:leave(chapterId: number)
 	self.ctx.ask("leaveStory", nil)
 end
 
+-- Sai da História de vez (fase, mapa ou resultado) e volta para a luta do Infinito
+function StoryFlow:home()
+	self.token += 1
+	self:show(nil)
+	self.ctx.ask("leaveStory", nil)
+end
+
 function StoryFlow:confirmLeave(chapterId: number)
 	if self:isOpen() then
 		return
@@ -135,10 +145,14 @@ function StoryFlow:confirmLeave(chapterId: number)
 	end)
 	self.screen = { tick = function() end, close = close }
 	Kit.text(body, t("story.leaveConfirm"), 0, 0, 460, 44, { size = 15, wrap = true })
-	Kit.button(body, t("common.cancel"), 170, 62, 140, 46, "neutral", close)
-	Kit.button(body, t("story.leave"), 320, 62, 140, 46, "danger", function()
+	Kit.button(body, t("common.cancel"), 0, 62, 140, 46, "neutral", close)
+	Kit.button(body, t("story.toMap"), 150, 62, 140, 46, "danger", function()
 		close()
 		self:leave(chapterId)
+	end)
+	Kit.button(body, t("story.toInfinite"), 300, 62, 160, 46, "danger", function()
+		close()
+		self:home()
 	end)
 end
 
@@ -159,6 +173,9 @@ function StoryFlow:showResult(data: any)
 	end
 	self.time = 0
 	self.over = StoryScreens.result(self.ctx.root, { win = win, chapter = chapter, stage = stage, reward = data.reward }, {
+		home = act(function()
+			self:home()
+		end),
 		map = act(function()
 			self:leave(chapter)
 		end),

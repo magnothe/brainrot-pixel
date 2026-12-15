@@ -44,6 +44,7 @@ function Summon.open(ctx: any): any
 	local self: any = setmetatable({}, Summon)
 	self.ctx = ctx
 	self.tab, self.luck, self.auto = "featured", 1, false
+	self.currency = "gems" -- ou "gold": mais caro, só ×1 e ×10
 	self.time = 0
 	self.pool = Roster.summonablePool(Game.roster, Game.manifestIds)
 	local body, close = Kit.modal(ctx.root, t("summon.title"), W, H, function()
@@ -177,7 +178,8 @@ end
 function Summon:buildFoot()
 	local save = self:state()
 	local balance = Game.balance
-	local gems = Wallet.funds(save, "gems", balance)
+	local currency = self.currency
+	local funds = Wallet.funds(save, currency, balance)
 	if self.foot then
 		self.foot:Destroy()
 	end
@@ -200,6 +202,24 @@ function Summon:buildFoot()
 		end
 		self:refresh(true)
 	end)
+	-- pagar com gemas ou com ouro
+	Kit.text(foot, t("summon.payWith"), 300, 0, 156, 18, { size = 13, color = Theme.white, outline = 1 })
+	for i, c in ipairs({ { id = "gems", icon = "gem" }, { id = "gold", icon = "coin" } }) do
+		local on = currency == c.id
+		local x = 304 + (i - 1) * 76
+		local outer, inner = Kit.box(foot, x, 22, 70, 44, 3, if on then Theme.basil else Theme.cream)
+		Kit.icon(inner, c.icon, 20, 4, 30)
+		if on then
+			local stroke = Kit.make("UIStroke", { Color = Theme.gold, Thickness = 3, Parent = outer })
+			stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		end
+		Kit.click(outer, function()
+			if self.currency ~= c.id then
+				self.currency = c.id
+				self:refresh(true)
+			end
+		end)
+	end
 
 	local function pull(i: number, label: string, cost: number?, sub: string?, variant: string, onClick: () -> ()): Frame
 		local b = Kit.button(foot, "", W - (4 - i) * 190 + 10, 0, 180, 68, variant, onClick)
@@ -209,8 +229,8 @@ function Summon:buildFoot()
 			local text = Text.number(cost)
 			local cw = Kit.textWidth(text, 17)
 			local x = 90 - (cw + 24) / 2
-			Kit.icon(b, "gem", x, top + 22, 20)
-			Kit.text(b, text, x + 24, top + 22, cw + 4, 20, { size = 17, color = if gems < cost then hex("ffb3a8") else Theme.white, align = LEFT, outline = 1 })
+			Kit.icon(b, if currency == "gold" then "coin" else "gem", x, top + 22, 20)
+			Kit.text(b, text, x + 24, top + 22, cw + 4, 20, { size = 17, color = if funds < cost then hex("ffb3a8") else Theme.white, align = LEFT, outline = 1 })
 		end
 		if sub then
 			Kit.text(b, sub, 0, if cost then top + 40 else top + 24, 180, 14, { size = 10, color = hex("fff4c8"), outline = 1 })
@@ -222,16 +242,23 @@ function Summon:buildFoot()
 			self:pull(1, true)
 		end)
 	else
-		pull(1, t("summon.x1"), Gacha.pullCost(1, balance, self.luck), nil, "neutral", function()
+		pull(1, t("summon.x1"), Gacha.pullCost(1, balance, self.luck, currency), nil, "neutral", function()
 			self:pull(1)
 		end)
 	end
-	pull(2, t("summon.x10"), Gacha.pullCost(10, balance, self.luck), t("summon.tenGuarantee"), "primary", function()
+	pull(2, t("summon.x10"), Gacha.pullCost(10, balance, self.luck, currency), t("summon.tenGuarantee"), "primary", function()
 		self:pull(10)
 	end)
-	pull(3, t("summon.x50"), Gacha.pullCost(50, balance, self.luck), nil, "danger", function()
-		self:pull(50)
-	end)
+	local cost50 = Gacha.pullCost(50, balance, self.luck, currency)
+	if cost50 == math.huge then
+		pull(3, t("summon.x50"), nil, t("summon.goldOnly"), "off", function()
+			Kit.toast(t("summon.goldOnly"))
+		end)
+	else
+		pull(3, t("summon.x50"), cost50, nil, "danger", function()
+			self:pull(50)
+		end)
+	end
 end
 
 ------------------------------------------------------------ lista completa e chances
@@ -305,15 +332,16 @@ end
 
 ------------------------------------------------------------ invocar
 
-function Summon:needGems(missing: number)
+function Summon:needFunds(currency: string, missing: number)
+	local gold = currency == "gold"
 	local body, close = Kit.modal(self.ctx.root, t("need.title"), 470, 250)
-	Kit.icon(body, "gem", 199, 0, 72)
-	Kit.text(body, t("need.gems", { n = Text.number(missing) }), 0, 78, 470, 28, { size = 20, bold = true })
-	Kit.text(body, t("need.gems.free"), 0, 112, 470, 76, { size = 13, color = Theme.inkSoft, wrap = true })
+	Kit.icon(body, if gold then "coin" else "gem", 199, 0, 72)
+	Kit.text(body, t(if gold then "need.gold" else "need.gems", { n = Text.number(missing) }), 0, 78, 470, 28, { size = 20, bold = true })
+	Kit.text(body, t(if gold then "need.gold.free" else "need.gems.free"), 0, 112, 470, 76, { size = 13, color = Theme.inkSoft, wrap = true })
 	Kit.button(body, t("need.later"), 45, 200, 180, 46, "neutral", close)
 	Kit.button(body, t("need.get"), 245, 200, 180, 46, "primary", function()
 		close()
-		self.ctx.shop("gems")
+		self.ctx.shop(if gold then "gold" else "gems")
 	end)
 end
 
@@ -323,9 +351,10 @@ function Summon:pull(count: number, free: boolean?)
 	end
 	local save = self:state()
 	local luck = if free then 1 else self.luck
-	local err = Gacha.canSummon(save, { count = count, free = free, luck = luck }, Game.balance)
-	if err == "noGems" then
-		self:needGems(Gacha.pullCost(count, Game.balance, luck) - Wallet.funds(save, "gems", Game.balance))
+	local currency = self.currency
+	local err = Gacha.canSummon(save, { count = count, free = free, luck = luck, currency = currency }, Game.balance)
+	if err == "noGems" or err == "noGold" then
+		self:needFunds(currency, Gacha.pullCost(count, Game.balance, luck, currency) - Wallet.funds(save, currency, Game.balance))
 		return
 	elseif err then
 		Kit.toast(t("summon.noFree"))
@@ -336,7 +365,7 @@ function Summon:pull(count: number, free: boolean?)
 		return
 	end
 	self.busy = true
-	local r = self.ctx.ask("summon", { banner = self.tab, count = count, free = free == true, luck = luck })
+	local r = self.ctx.ask("summon", { banner = self.tab, count = count, free = free == true, luck = luck, currency = currency })
 	self.busy = false
 	if not r.ok or self.closed then
 		return
@@ -368,9 +397,9 @@ function Summon:runAuto()
 	end
 	self.autoRun = o
 	self.busy = true
-	local banner, luck = self.tab, self.luck
+	local banner, luck, currency = self.tab, self.luck, self.currency
 	while o.running and not self.closed do
-		local r = self.ctx.ask("summon", { banner = banner, count = 10, free = false, luck = luck })
+		local r = self.ctx.ask("summon", { banner = banner, count = 10, free = false, luck = luck, currency = currency })
 		if not r.ok then
 			o.running = false
 		else
@@ -380,7 +409,7 @@ function Summon:runAuto()
 			end
 			if r.stop then
 				o.running = false
-				Kit.toast(t(if r.stop == "gotRare" then "summon.autoStopRare" else "summon.autoStopGems"), r.stop == "gotRare")
+				Kit.toast(t(if r.stop == "gotRare" then "summon.autoStopRare" elseif r.stop == "noGold" then "summon.autoStopGold" else "summon.autoStopGems"), r.stop == "gotRare")
 			end
 		end
 		if self.closed or self.autoRun ~= o then
@@ -432,10 +461,10 @@ function Summon:refresh(all: boolean?)
 		key.label.TextColor3 = if on then Theme.white else Theme.ink
 		key.edge.BackgroundColor3 = if on then Theme.basilDark else Theme.creamDeep
 	end
-	local gems = Wallet.funds(save, "gems", balance)
-	local key = `{save.freeSummons}`
+	local funds = Wallet.funds(save, self.currency, balance)
+	local key = `{save.freeSummons}{self.currency}`
 	for _, n in ipairs(Gacha.PULL_COUNTS) do
-		key ..= if gems < Gacha.pullCost(n, balance, self.luck) then "-" else "+"
+		key ..= if funds < Gacha.pullCost(n, balance, self.luck, self.currency) then "-" else "+"
 	end
 	if all or key ~= self.footKey then
 		self.footKey = key

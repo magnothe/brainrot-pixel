@@ -24,6 +24,7 @@ local HeroesScreen = require("./HeroesScreen")
 local Hud = require("./Hud")
 local Images = require("./Images")
 local Kit = require("./Kit")
+local LevelPrize = require("./LevelPrize")
 local Settings = require("./Settings")
 local Sfx = require("./Sfx")
 local Stage = require("./Stage")
@@ -31,6 +32,7 @@ local StarterScreen = require("./StarterScreen")
 local StoreScreen = require("./StoreScreen")
 local StoryFlow = require("./StoryFlow")
 local Summon = require("./Summon")
+local WeaponReveal = require("./WeaponReveal")
 local WeaponView = require("./WeaponView")
 local Theme = require("./Theme")
 
@@ -249,7 +251,9 @@ local function showWeapon(got: any)
 	if not got then
 		return
 	end
-	if got.id then
+	if got.id and WeaponReveal.worth(got) then -- arma boa: a tela para um instante para mostrar
+		WeaponReveal.show(root, got, visual.motion)
+	elseif got.id then
 		Sfx.play("claim")
 		note(t("weapon.got", { name = WeaponView.name(got.kind), n = got.grade }), true)
 	end
@@ -293,6 +297,7 @@ end
 local handlers: { [string]: (any) -> () } = {}
 local starting = false -- nos giros grátis da conta nova
 local entered = false -- o jogo já apareceu para este jogador
+local levelClose: (() -> ())? = nil -- janela do prêmio de nível aberta
 
 function handlers.state(data)
 	local first = save == nil
@@ -324,6 +329,7 @@ function handlers.state(data)
 	starting = false
 	if not entered then
 		entered = true
+		task.delay(3, Images.preloadAll) -- o resto do jogo baixa aos poucos, sem atrasar a primeira luta
 		control.auto = save.settings.autoUlt ~= false
 		refreshControls()
 		hud.layer.Visible = true
@@ -336,6 +342,12 @@ function handlers.state(data)
 			if save.story.tutorial ~= "summon" and not covered and DailyGift.state(save, Clock.today()).ready then
 				openScreen(GiftScreen)
 			end
+		end)
+	end
+	-- a conta subiu de nível: o prêmio aparece quando não atrapalha nada
+	if not levelClose and not open and not covered and not flow:isOpen() and save.story.tutorial == "done" then
+		levelClose = LevelPrize.open(save, { root = root, ask = ask }, function()
+			levelClose = nil
 		end)
 	end
 end

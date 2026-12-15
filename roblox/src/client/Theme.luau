@@ -49,6 +49,7 @@ Theme.slab = {
 	play = { hex("ffc04a"), hex("ff6a26"), hex("a3300f") },
 	gold = { hex("ffe884"), hex("ffb52e"), hex("a8650f") },
 	night = { hex("6d2438"), hex("4a1526"), hex("2c0b17") },
+	premium = { hex("ffb8f2"), hex("e23cc0"), hex("7a0f63") }, -- Loja Premium (Robux): cor que nenhum outro botão usa
 } :: { [string]: { Color3 } }
 
 Theme.rarity = {

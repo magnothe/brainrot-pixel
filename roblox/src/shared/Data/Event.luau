@@ -1,6 +1,6 @@
 -- Gerado de src/core/data/event.json. Não edite à mão: rode node tools/roblox/gen_data.mjs
 local Event: any = {
-	period = 3600,
+	period = 1800,
 	duration = 480,
 	studioPeriod = 420,
 	studioDuration = 240,

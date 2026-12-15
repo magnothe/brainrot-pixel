@@ -1,5 +1,7 @@
 --!nonstrict
 -- Prêmio diário: cartão fidelidade da pizzaria. Cada dia pego ganha um carimbo; o 7º é o prêmio grande.
+-- Visual no estilo "Daily Rewards" do pacote Steal with Spider Arms (Intelfy): cartas coloridas numa fileira,
+-- o dia 7 maior com fita de JACKPOT, faixa da sequência com a chama e o botão verde-limão grande.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
@@ -10,15 +12,18 @@ local Text = require(Shared.Text)
 local Clock = require("./Clock")
 local Images = require("./Images")
 local Kit = require("./Kit")
+local Modern = require("./Modern")
 local Sfx = require("./Sfx")
 local Theme = require("./Theme")
 
 local t = Text.t
 local hex = Theme.hex
 local LEFT = Enum.TextXAlignment.Left
-local W, H = 1010, 478
-local CARD_W, CARD_H, GAP, TOP = 218, 172, 12, 38
-local BIG_X = (CARD_W + GAP) * 3
+local W, H = 1150, 452
+local CARD_W, CARD_H, GAP, TOP = 146, 250, 10, 78
+local BIG_X = (CARD_W + GAP) * 6
+local BIG_W = W - BIG_X
+local BOTTOM = TOP + CARD_H + 22
 local SLAM = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 
 local GiftScreen = {}
@@ -96,88 +101,68 @@ local function stamp(parent: Instance, cx: number, cy: number, size: number, sla
 	end
 end
 
--- Linha picotada, como a de um cupom
-local function perforation(parent: Instance, x: number, y: number, w: number, color: Color3)
-	for i = 0, w // 12 - 1 do
-		Kit.frame(parent, x + i * 12 + 3, y, 6, 3, color)
+-- Valor curto do prêmio, para a etiqueta escura da carta
+local function short(reward: any): string
+	local list = parts(reward)
+	local names = {}
+	for i, p in ipairs(list) do
+		names[i] = p[2]
 	end
+	return table.concat(names, " + ")
 end
 
--- Um dos 6 dias menores. look: "done", "today" ou "next"
+-- Um dos 6 primeiros dias. look: "done", "today" ou "next"
 local function card(self: any, parent: Instance, n: number, look: string, slam: boolean)
-	local x, y = (n - 1) % 3 * (CARD_W + GAP), TOP + (n - 1) // 3 * (CARD_H + GAP)
 	local today, done = look == "today", look == "done"
-	if today then
-		Kit.box(parent, x - 5, y - 5, CARD_W + 10, CARD_H + 10, 3, Theme.gold)
-	end
-	local outer, paper = Kit.box(parent, x, y, CARD_W, CARD_H, 3, if done then Theme.creamDark else hex("fff6e0"))
+	local grow = if today then 14 else 0
+	local x, y = (n - 1) * (CARD_W + GAP), TOP - grow
+	local h = CARD_H + grow
+	local face = Modern.card(parent, x, y, CARD_W, h, if today then "today" elseif done then "done" else "blue")
 	local iw = CARD_W - 6
-	local head = Kit.frame(paper, 0, 0, iw, 34, Theme.white)
-	local c = Theme.slab[if today then "primary" elseif done then "off" else "night"]
-	Kit.shade(head, c[1], c[2])
-	Kit.frame(head, 0, 0, iw, 3, Theme.white, if done then 0.8 else 0.6)
-	Kit.text(head, if today then t("gift.today") else t("gift.day", { n = n }), 10, 2, iw - 20, 30, { size = 17, color = Theme.white, outline = 2, pixel = true })
-	perforation(paper, 4, 40, iw - 8, Theme.creamDeep)
-
+	Modern.text(face, if today then t("gift.today") else t("gift.day", { n = n }), 4, 8, iw - 8, 34, { size = if today then 30 else 26, stroke = 3, font = Modern.titleFont, fit = true })
 	local part = parts(DailyGift.LIST[n])[1]
 	if not done then
-		image(paper, "ui_glow", iw / 2, 88, 128, if today then 0.15 else 0.6)
+		image(face, "ui_glow", iw / 2, 104 + grow / 2, 150, if today then 0.1 else 0.55)
 	end
-	local art = Kit.icon(paper, part[1], iw / 2 - 37, 50, 74)
-	Kit.text(paper, part[2], 6, 132, iw - 12, 28, { size = 15, color = if done then Theme.inkSoft else Theme.ink, pixel = false })
+	local size = 92
+	local art = Kit.icon(face, part[1], iw / 2 - size / 2, 58 + grow / 2, size)
+	Modern.label(face, short(DailyGift.LIST[n]), 6, h - 74, iw - 12, 62, 17)
 	if done then
 		art.ImageTransparency = 0.55
-		stamp(paper, iw / 2, 86, 92, slam)
+		stamp(face, iw / 2, 104, 96, slam)
 	elseif today then
-		Kit.click(outer, self.claim)
+		Kit.click(face.Parent, self.claim)
 		table.insert(self.ticks, function(time: number)
-			art.Position = UDim2.fromOffset(iw / 2 - 37, 50 - math.floor(math.abs(math.sin(time * 4)) * 4 + 0.5) * 2)
+			art.Position = UDim2.fromOffset(iw / 2 - size / 2, 58 + grow / 2 - math.floor(math.abs(math.sin(time * 4)) * 4 + 0.5) * 2)
 		end)
 	end
 end
 
--- O 7º dia: o forno aberto, com as pizzas saindo
+-- O 7º dia: maior, roxo, com raios girando, as pizzas e a fita de JACKPOT
 local function grand(self: any, parent: Instance, look: string, slam: boolean)
-	local w, h = W - BIG_X, CARD_H * 2 + GAP
 	local today, done = look == "today", look == "done"
-	local outer, edge = Kit.box(parent, BIG_X, TOP, w, h, 3, Theme.gold)
-	if today then
-		Kit.rainbow(edge)
-	end
-	local iw, ih = w - 18, h - 18
-	local oven = Kit.frame(edge, 6, 6, iw, ih, Theme.white)
-	oven.ClipsDescendants = true
-	Kit.shade(oven, hex("5a1226"), hex("e8602a"))
-	local rays = image(oven, "ui_rays", iw / 2, 160, 460, if done then 0.85 else 0.55)
-	image(oven, "ui_glow", iw / 2, 160, 300, if done then 0.7 else 0.1)
-	local big = Kit.icon(oven, "pizza", iw / 2 - 66, 86, 132)
+	local h = CARD_H + 20
+	local face = Modern.card(parent, BIG_X, TOP - 20, BIG_W, h, if today then "today" elseif done then "done" else "purple")
+	face.ClipsDescendants = true
+	local iw = BIG_W - 6
+	local rays = image(face, "ui_rays", iw / 2, 118, 380, if done then 0.85 else 0.45)
+	image(face, "ui_glow", iw / 2, 118, 240, if done then 0.7 else 0.05)
+	Modern.text(face, if today then t("gift.today") else t("gift.day", { n = DailyGift.DAYS }), 4, 8, iw - 8, 36, { size = 30, stroke = 3, font = Modern.titleFont, fit = true })
+	local big = Kit.icon(face, "pizza", iw / 2 - 52, 58, 104)
 	big.ZIndex = 3
-	local sides = {}
 	for i = 0, 1 do
-		local side = Kit.icon(oven, "pizza", if i == 0 then 18 else iw - 106, 120, 88)
+		local side = Kit.icon(face, "pizza", if i == 0 then 6 else iw - 70, 90, 64)
 		side.Rotation = if i == 0 then -14 else 14
 		side.ZIndex = 2
-		sides[i + 1] = side
 	end
-	for i, at in ipairs({ { 0.5, 208, 54 }, { 0.29, 204, 42 }, { 0.71, 204, 42 } }) do
-		Kit.icon(oven, "gem", iw * at[1] - at[3] / 2, at[2], at[3]).ZIndex = if i == 1 then 5 else 4
+	for i, at in ipairs({ { 0.5, 150, 40 }, { 0.26, 146, 32 }, { 0.74, 146, 32 } }) do
+		Kit.icon(face, "gem", iw * at[1] - at[3] / 2, at[2], at[3]).ZIndex = if i == 1 then 5 else 4
 	end
-	local floor = Kit.frame(oven, 0, ih - 78, iw, 78, Theme.nightDark, 0.1)
-	floor.ZIndex = 6
-	Kit.frame(floor, 0, 0, iw, 3, Theme.rail)
-	local list = parts(DailyGift.LIST[DailyGift.DAYS])
-	for i, p in ipairs(list) do
-		Kit.text(floor, if i > 1 then `+ {p[2]}` else p[2], 8, if i == 1 then 8 else 42, iw - 16, if i == 1 then 34 else 28, {
-			size = if i == 1 then 22 else 16,
-			color = if i == 1 then Theme.gold else Theme.white,
-			outline = 2,
-			pixel = false,
-		})
-	end
-	local title = if today then t("gift.today") else t("gift.day", { n = DailyGift.DAYS })
-	Kit.ribbon(oven, title, 34, 10, iw - 68, 52, 24).TextSize = 24
+	local label = Modern.label(face, short(DailyGift.LIST[DailyGift.DAYS]), 6, h - 84, iw - 12, 72, 18)
+	label.ZIndex = 6
+	Modern.tag(parent, t("gift.jackpot"), BIG_X + BIG_W - 132, TOP - 42, 140, 36, { hex("ffe488"), hex("ffb21f") }, 12)
 	if done then
-		stamp(oven, iw / 2, 162, 164, slam)
+		stamp(face, iw / 2, 118, 150, slam)
 		return
 	end
 	table.insert(self.ticks, function(time: number)
@@ -187,14 +172,14 @@ local function grand(self: any, parent: Instance, look: string, slam: boolean)
 		end
 	end)
 	if today then
-		Kit.click(outer, self.claim)
+		Kit.click(face.Parent, self.claim)
 	end
 end
 
 -- ctx = { root, visual, save, ask, onClose }
 function GiftScreen.open(ctx: any): any
 	local self: any = { ticks = {}, time = 0 }
-	local body, close = Kit.modal(ctx.root, t("gift.title"), W, H, ctx.onClose)
+	local body, close = Modern.window(ctx.root, t("gift.title"), "calendar", W, H, ctx.onClose)
 
 	function self.claim()
 		if self.busy or not DailyGift.state(ctx.save(), Clock.today()).ready then
@@ -224,7 +209,8 @@ function GiftScreen.open(ctx: any): any
 		end
 		local zone = Kit.frame(body, 0, 0, W, H)
 		self.zone = zone
-		Kit.text(zone, t("gift.intro"), 0, 0, W, 28, { size = 16, pixel = false })
+		Modern.text(zone, t("gift.intro"), 0, 0, W, 30, { size = 24, color = Modern.C.cream, stroke = 2.5, font = Modern.titleFont, fit = true })
+		Modern.text(zone, t("gift.rule"), 0, 30, W, 22, { size = 16, color = hex("c9ccd6"), stroke = 0 })
 		for n = 1, DailyGift.DAYS do
 			local look = if n <= s.stamps then "done" elseif n == s.next then "today" else "next"
 			local last = slam and n == s.stamps
@@ -234,13 +220,13 @@ function GiftScreen.open(ctx: any): any
 				card(self, zone, n, look, last)
 			end
 		end
-		local y = TOP + CARD_H * 2 + GAP + 14
-		Kit.text(zone, t("gift.rule"), 0, y, 660, 56, { size = 14, color = Theme.inkSoft, align = LEFT, pixel = false })
+		local half = 560
+		Modern.streak(zone, 0, BOTTOM + 6, half, 74, t("gift.streak", { n = s.stamps, of = DailyGift.DAYS }), s.stamps, DailyGift.DAYS)
 		if s.ready then
-			Kit.button(zone, t("gift.claim"), BIG_X, y, W - BIG_X, 60, "primary", self.claim)
+			Modern.button(zone, t("gift.claim"), half + 24, BOTTOM, W - half - 24, 92, "go", self.claim)
 		else
-			Kit.button(zone, t("gift.tomorrow"), BIG_X, y, W - BIG_X, 38, "off", function() end)
-			self.wait = Kit.text(zone, Clock.resetIn(), BIG_X, y + 40, W - BIG_X, 22, { size = 12, color = Theme.inkSoft, pixel = false })
+			Modern.button(zone, t("gift.tomorrow"), half + 24, BOTTOM, W - half - 24, 66, "off")
+			self.wait = Modern.text(zone, Clock.resetIn(), half + 24, BOTTOM + 70, W - half - 24, 24, { size = 16, color = Modern.C.cream, stroke = 0 })
 		end
 	end
 

@@ -236,6 +236,9 @@ function PlayerData.load(player: Player): any
 		return nil
 	end
 	markDeveloper(player, save)
+	if save.levelPrize == nil then -- prêmio por nível chegou depois: quem já jogava conta a partir do nível de agora
+		save.levelPrize = save.player.level
+	end
 	Save.accrueIdle(save, PlayerData.now(), Game.balance)
 	profiles[player] = profile
 	return save

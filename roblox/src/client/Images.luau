@@ -14,10 +14,12 @@ local Images = {}
 -- Pressa de um grupo: NOW = vai aparecer agora; LATER = adiantado (a próxima onda). Os de agora passam na frente.
 Images.NOW = 1
 Images.LATER = 2
+Images.IDLE = 3 -- o resto do jogo, baixado aos poucos enquanto ninguém precisa
 
 -- Grupos baixando ao mesmo tempo. Com tudo de uma vez, no celular cada um terminava mais tarde
 -- e a tela esperava até pelo que só ia aparecer depois.
 local MAX_ACTIVE = 3
+local MAX_IDLE = 1 -- o que é só adiantado baixa um grupo por vez, para não roubar a vez de quem vai aparecer agora
 
 type Job = { key: string, names: { string }, priority: number }
 
@@ -71,6 +73,9 @@ function pump()
 			if waiting[i].priority < waiting[best].priority then
 				best = i
 			end
+		end
+		if waiting[best].priority >= Images.IDLE and running >= MAX_IDLE then
+			return -- só sobrou o que é para depois: espera abrir uma vaga
 		end
 		start(table.remove(waiting, best))
 	end
@@ -137,12 +142,33 @@ function Images.heroReady(id: string, gray: boolean?): boolean
 	return Images.isReady(heroKey(id, gray))
 end
 
-function Images.loadScene(name: string)
+function Images.loadScene(name: string, priority: number?)
 	local names = {}
 	for i = 1, #Atlas.scenes[name].tiles do
 		names[i] = `{if name == "logo" then "" else "bg_"}{name}_{i}`
 	end
-	Images.load(`scene:{name}`, names)
+	Images.load(`scene:{name}`, names, priority)
+end
+
+-- Baixa o jogo todo aos poucos, logo depois de entrar: todos os brainrots (e skins) e cenários. Assim um bicho novo
+-- na invocação, na loja ou na lista já chega pronto, sem aparecer borrado. Quem vai aparecer agora sempre passa na frente.
+function Images.preloadAll()
+	local ids = {}
+	for id in pairs(Atlas.heroes) do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	for _, id in ipairs(ids) do
+		Images.loadHero(id, nil, Images.IDLE)
+	end
+	local scenes = {}
+	for name in pairs(Atlas.scenes) do
+		table.insert(scenes, name)
+	end
+	table.sort(scenes)
+	for _, name in ipairs(scenes) do
+		Images.loadScene(name, Images.IDLE)
+	end
 end
 
 return Images

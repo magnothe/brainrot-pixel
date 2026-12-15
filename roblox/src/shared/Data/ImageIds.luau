@@ -822,6 +822,7 @@ local ImageIds: { [string]: string } = {
 	ui_fog = "rbxassetid://113378823517114",
 	ui_glow = "rbxassetid://104443717279125",
 	ui_icons = "rbxassetid://113618625749309",
+	ui_modern = "rbxassetid://85993010097046",
 	ui_pack = "rbxassetid://123369467777703",
 	ui_pizza = "rbxassetid://103247915716667",
 	ui_rays = "rbxassetid://95670981314216",

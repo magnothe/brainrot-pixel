@@ -130,17 +130,23 @@ function grantFallback(save, rarity, cfg) {
   return { items: { ...(fb.items ?? {}) }, coins: fb.brainCoins ?? 0 };
 }
 
-/** Preço em gemas. Com Sorte, o preço é multiplicado (balance.gacha.luck). */
-export function pullCost(count, balance, luck = 1) {
+/** Moedas aceitas na invocação: gemas, ou ouro (mais caro, em balance.gacha.goldCosts). */
+export const PULL_CURRENCIES = ['gems', 'gold'];
+
+/** Preço em gemas (ou em ouro). Com Sorte, o preço é multiplicado (balance.gacha.luck). */
+export function pullCost(count, balance, luck = 1, currency = 'gems') {
   const opt = balance.gacha.luck.find((l) => l.mult === luck);
-  return opt ? Math.round(balance.gacha.costs[String(count)] * opt.cost) : Infinity;
+  const base = (currency === 'gold' ? balance.gacha.goldCosts : balance.gacha.costs)?.[String(count)];
+  return opt && base ? Math.round(base * opt.cost) : Infinity;
 }
 
 /** Pode invocar? Retorna null se sim, ou o motivo. */
-export function canSummon(save, count, { free = false, luck = 1 } = {}, balance) {
+export function canSummon(save, count, { free = false, luck = 1, currency = 'gems' } = {}, balance) {
   if (!PULL_COUNTS.includes(count) || !balance.gacha.luck.some((l) => l.mult === luck)) return 'invalid';
   if (free) return count === 1 && luck === 1 && save.freeSummons > 0 ? null : 'noFree';
-  return funds(save, 'gems', balance) >= pullCost(count, balance, luck) ? null : 'noGems';
+  if (!PULL_CURRENCIES.includes(currency) || pullCost(count, balance, luck, currency) === Infinity) return 'invalid';
+  if (funds(save, currency, balance) >= pullCost(count, balance, luck, currency)) return null;
+  return currency === 'gold' ? 'noGold' : 'noGems';
 }
 
 /**
@@ -148,8 +154,8 @@ export function canSummon(save, count, { free = false, luck = 1 } = {}, balance)
  * ×10 garante pelo menos 1 Épico (ou melhor); ×50 = 5 blocos de ×10, cada um com a garantia.
  * @returns {{ok:boolean, error?:string, cost:number, results:object[]}}
  */
-export function summon(save, { banner = 'standard', count = 1, free = false, luck = 1 }, { roster, manifestIds, balance, now }) {
-  const err = canSummon(save, count, { free, luck }, balance);
+export function summon(save, { banner = 'standard', count = 1, free = false, luck = 1, currency = 'gems' }, { roster, manifestIds, balance, now }) {
+  const err = canSummon(save, count, { free, luck, currency }, balance);
   if (err) return { ok: false, error: err, cost: 0, results: [] };
   const cfg = { ...balance.gacha, rates: luckyRates(balance.gacha.rates, luck) };
 
@@ -159,9 +165,9 @@ export function summon(save, { banner = 'standard', count = 1, free = false, luc
   const featured = banner === 'featured' ? featuredBanner(pool, now, balance).heroes : [];
   const rarityHas = new Set(pool.map((h) => h.rarity));
   const hasHeroes = (r) => rarityHas.has(r);
-  const cost = free ? 0 : pullCost(count, balance, luck);
+  const cost = free ? 0 : pullCost(count, balance, luck, currency);
   if (free) save.freeSummons -= 1;
-  else pay(save, 'gems', cost, balance);
+  else pay(save, currency, cost, balance);
 
   const results = [];
   const minIdx = rarityIndex(cfg.tenPullMinRarity);
@@ -190,10 +196,10 @@ export function bestRarity(results) {
 }
 
 /** A invocação automática para quando sai Lendário ou melhor (de herói) ou faltam gemas. */
-export function shouldStopAuto(save, lastResults, balance, luck = 1) {
+export function shouldStopAuto(save, lastResults, balance, luck = 1, currency = 'gems') {
   const stopIdx = rarityIndex(balance.gacha.autoStopAt);
   if (lastResults.some((r) => r.heroId && rarityIndex(r.rarity) >= stopIdx)) return 'gotRare';
-  if (funds(save, 'gems', balance) < pullCost(10, balance, luck)) return 'noGems';
+  if (funds(save, currency, balance) < pullCost(10, balance, luck, currency)) return currency === 'gold' ? 'noGold' : 'noGems';
   return null;
 }
 

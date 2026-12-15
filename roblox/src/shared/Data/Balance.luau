@@ -81,16 +81,16 @@ local Balance: any = {
 	rewards = {
 		waveGoldBase = 20,
 		waveGoldPerWave = 4,
-		waveXpBase = 10,
-		waveXpPerWave = 2,
-		bossGems = 25,
+		waveXpBase = 14,
+		waveXpPerWave = 3,
+		bossGems = 40,
 		bossItem = "scroll_m",
-		newRecordGemsPerWave = 5,
+		newRecordGemsPerWave = 8,
 		itemChance = 0.04,
 		itemDrop = "scroll_s",
 	},
 	account = { maxLevel = 99, xpBase = 100, xpExp = 1.5 },
-	idle = { goldPerMinPerWave = 3, xpPerMinPerWave = 1, capHours = 8, minMinutes = 1 },
+	idle = { goldPerMinPerWave = 3, xpPerMinPerWave = 1.5, capHours = 8, minMinutes = 1 },
 	variants = {
 		list = {
 			{ id = "normal", mult = 1, chance = 0 },
@@ -103,6 +103,7 @@ local Balance: any = {
 	gacha = {
 		rates = { Comum = 55, Raro = 30, Epico = 11, Lendario = 3.5, Mitico = 0.5 },
 		costs = { ["1"] = 100, ["10"] = 950, ["50"] = 4500 },
+		goldCosts = { ["1"] = 2500, ["10"] = 24000 },
 		luck = { { mult = 1, cost = 1 }, { mult = 2, cost = 2 }, { mult = 5, cost = 4.5 }, { mult = 10, cost = 8 } },
 		pityMythic = 150,
 		pityLegendary = 50,
@@ -131,10 +132,10 @@ local Balance: any = {
 		enemies = { "tungtung", "tralalero", "bombardiro" },
 	},
 	story = {
-		firstWin = { gems = 30, items = { scroll_m = 1 } },
-		bossFirstWin = { gems = 150, freeSummons = 1, items = { scroll_l = 1 } },
+		firstWin = { gems = 45, items = { scroll_m = 1 } },
+		bossFirstWin = { gems = 200, freeSummons = 1, items = { scroll_l = 1 } },
 		goldPerWave = { 20, 4 },
-		xpPerWave = { 10, 2 },
+		xpPerWave = { 14, 3 },
 		waveStep = 0.5,
 		lastWaveExtra = 1,
 		healBetweenWaves = 0.15,
@@ -156,13 +157,13 @@ local Balance: any = {
 	},
 	missions = {
 		list = {
-			{ id = "waves", stat = "wavesWon", goal = 20, gems = 40 },
-			{ id = "summon", stat = "summons", goal = 1, gems = 20 },
-			{ id = "levelUp", stat = "levelUps", goal = 1, gems = 20 },
-			{ id = "story", stat = "storyWins", goal = 3, gems = 40 },
-			{ id = "idle", stat = "idleCollects", goal = 1, gems = 15 },
+			{ id = "waves", stat = "wavesWon", goal = 20, gems = 60 },
+			{ id = "summon", stat = "summons", goal = 1, gems = 30 },
+			{ id = "levelUp", stat = "levelUps", goal = 1, gems = 30 },
+			{ id = "story", stat = "storyWins", goal = 3, gems = 60 },
+			{ id = "idle", stat = "idleCollects", goal = 1, gems = 25 },
 		},
-		allDone = { gems = 15, items = { pizza_slice = 1, raid_key = 1 } },
+		allDone = { gems = 40, items = { pizza_slice = 1, raid_key = 1 } },
 	},
 }
 

@@ -192,6 +192,25 @@ function Hud.new(root: Frame, visual: { [string]: boolean }, on: Callbacks): any
 	self.badges.gift.label.Text = "1"
 	Kit.click(gift, on.gift)
 
+	-- Loja Premium (Robux): larga, rosa, com brilho passando e estrelinhas, para ninguém deixar de ver
+	local PW = 236 - TILE - GAP
+	local premium, premiumFace = Kit.slab(giftSide, TILE + GAP, 0, PW, TILE, "premium")
+	premiumFace.ClipsDescendants = true
+	local shine = Kit.frame(premiumFace, -60, -10, 34, TILE + 20, Theme.white, 0.55)
+	shine.Rotation = 20
+	self.premiumShine = shine
+	self.premiumIcon = Kit.icon(premiumFace, "robux", 6, 8, 46)
+	Kit.text(premiumFace, t("hud.premium1"), 54, 6, PW - 62, 26, { size = 18, color = Theme.white, outline = 2, align = LEFT, pixel = true })
+	Kit.text(premiumFace, t("hud.premium2"), 54, 30, PW - 62, 22, { size = 15, color = Theme.gold, outline = 2, align = LEFT })
+	local tag, tagIn = Kit.box(premium, PW - 58, -12, 64, 24, 2, Theme.gold)
+	Kit.text(tagIn, t("hud.premiumTag"), 0, 0, 60, 20, { size = 12, color = Theme.ink, bold = true })
+	tag.ZIndex = 5
+	self.premiumTag = tag
+	self.premium = premium
+	Kit.click(premium, function()
+		on.store("vip")
+	end)
+
 	-- chefe da hora
 	local event, eventIn = Kit.box(homeRight, RIGHT_X, 410, WIDE, 88, 3, Theme.hex("3a1458"))
 	self.eventIn = eventIn
@@ -437,6 +456,10 @@ function Hud:update(battle: any, time: number)
 		self.giftIcon.Rotation = if self.badges.gift.dot.Visible and k < 0.4 then math.sin(k / 0.4 * math.pi * 4) * 10 else 0
 		self.summonGlow.ImageTransparency = 0.3 + math.sin(time * 2.5) * 0.2
 		self.chestIcon.Rotation = if k > 0.8 then math.sin(k * 60) * 5 else 0
+		local s = time % 2.4 / 2.4 -- o brilho atravessa a Loja Premium a cada 2,4 s
+		self.premiumShine.Position = UDim2.fromOffset(-60 + s * 400, -10)
+		self.premiumIcon.Rotation = math.sin(time * 3) * 8
+		self.premiumTag.Rotation = if k < 0.25 then math.sin(k / 0.25 * math.pi * 3) * 6 else 0
 	end
 	if self.pipNow then
 		self.pipNow.BackgroundColor3 = if self.visual.motion and time % 0.8 < 0.4 then Theme.white else self.pipColor

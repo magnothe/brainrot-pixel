@@ -17,6 +17,7 @@ export type ActionName =
 	| "claimCard" | "buyGems" | "buyRobux" | "visual"
 	| "volume" | "reset"
 	| "equipWeapon" | "sellWeapon" | "sellWeak" | "equipSkin" | "buySkin" | "joinEvent" | "leaveEvent"
+	| "claimLevel"
 export type FeedName = "state" | "wave" | "waveEnd" | "command" | "clock" | "bought" | "event" | "eventEnd"
 
 function Net.create(): (RemoteFunction, RemoteEvent)

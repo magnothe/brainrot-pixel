@@ -1,6 +1,6 @@
 {
-  "_doc": "Chefe da hora (só no Roblox). Tempos em segundos. hpPerAtk = vida que cada jogador soma ao chefe, por ponto de ataque do time e segundo de luta (medido com roblox/tests/boss_calib: sozinho dá uns 90% do preciso).",
-  "period": 3600,
+  "_doc": "Chefe da meia hora (só no Roblox). Tempos em segundos. hpPerAtk = vida que cada jogador soma ao chefe, por ponto de ataque do time e segundo de luta (medido com roblox/tests/boss_calib: sozinho dá uns 90% do preciso).",
+  "period": 1800,
   "duration": 480,
   "studioPeriod": 420,
   "studioDuration": 240,

@@ -61,9 +61,10 @@ def gradient(size, g, alpha):
     return Image.fromarray(np.dstack([*bands, (1 - clear) * alpha * 255]).round().astype('uint8'), 'RGBA')
 
 
-def corner(size, scale):
+def corner(size, scale, px=0):
     mask = Image.new('L', size)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius=round(min(size) * scale), fill=255)
+    radius = min(round(min(size) * scale + px), min(size) // 2)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius=radius, fill=255)
     return mask
 
 
@@ -87,12 +88,13 @@ def draw(canvas, n, x0, y0, w0, h0, clip):
 
     grad = next((k for k in n['kids'] if k['class'] == 'UIGradient'), None)
     round_ = next((k['corner'] for k in n['kids'] if 'corner' in k), 0)
+    round_px = next((k.get('cornerPx', 0) for k in n['kids'] if 'corner' in k), 0)
     if n['bgT'] < 1 and min(size) > 0:
         layer = Image.new('RGBA', size, rgba(n['bg'], n['bgT']))
         if grad:
             layer = ImageChops.multiply(layer, gradient(size, grad, 1))
-        if round_:
-            layer.putalpha(ImageChops.multiply(layer.getchannel('A'), corner(size, round_)))
+        if round_ or round_px:
+            layer.putalpha(ImageChops.multiply(layer.getchannel('A'), corner(size, round_, round_px)))
         if n['rot']:
             layer = layer.rotate(-n['rot'], expand=True, resample=Image.BICUBIC)
         put(layer, (round(x + w / 2 - layer.width / 2), round(y + h / 2 - layer.height / 2)))
@@ -119,9 +121,22 @@ def draw(canvas, n, x0, y0, w0, h0, clip):
             im = im.rotate(-n['rot'], expand=True)
         put(im, (round(x + w / 2 - im.width / 2), round(y + h / 2 - im.height / 2)))
     if n.get('text') and n['textT'] < 1:
-        f = font(round(n['textSize'] * 0.82), n.get('font', ''))  # o TextSize do Roblox conta a altura da linha
+        size_ = n['textSize']
+        if n.get('scaled'):  # TextScaled: o maior tamanho que cabe na caixa (até o limite do UITextSizeConstraint)
+            size_ = n.get('maxText') or 100
+            while size_ > 6:
+                f = font(round(size_ * 0.82), n.get('font', ''))
+                lines = wrap(n['text'], f, w) if n['wrap'] else [n['text']]
+                if max(f.getlength(line) for line in lines) <= w and len(lines) * size_ <= h:
+                    break
+                size_ -= 1
+        f = font(round(size_ * 0.82), n.get('font', ''))  # o TextSize do Roblox conta a altura da linha
         lines = wrap(n['text'], f, w) if n['wrap'] else [n['text']]
-        lh = n['textSize']
+        lh = size_
+        text_grad = next((k for k in n['kids'] if k['class'] == 'UIGradient'), None)
+        if text_grad:  # texto com degradê: usa a cor do meio
+            mid = text_grad['keys'][len(text_grad['keys']) // 2][1]
+            n = {**n, 'textC': mid}
         layer = Image.new('RGBA', canvas.size)
         d = ImageDraw.Draw(layer)
         st = next((k for k in n['kids'] if k['class'] == 'UIStroke'), None)

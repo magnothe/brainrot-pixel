@@ -41,6 +41,7 @@ function Economy.screen(ctx: any, o: any): any
 	end
 	local frame = ScreenFrame.new(ctx.root, {
 		title = o.title,
+		icon = o.icon,
 		tabs = tabs,
 		tabWidth = o.tabWidth,
 		right = #(o.money or {}) * 120,
@@ -166,6 +167,7 @@ function Economy.Bag.open(ctx: any): any
 	local selected: string? = nil
 	return Economy.screen(ctx, {
 		title = t("menu.bag"),
+		icon = "present",
 		tab = "all",
 		tabs = { "all", "consumable", "material", "weapons" },
 		prefix = "bag.tab",
@@ -283,6 +285,7 @@ end
 function Economy.Shop.open(ctx: any): any
 	local self = Economy.screen(ctx, {
 		title = t("menu.shop"),
+		icon = "basket",
 		money = { "gold", "brainCoins" },
 		reset = true,
 		key = function(_, save)
@@ -355,6 +358,7 @@ end
 function Economy.Missions.open(ctx: any): any
 	return Economy.screen(ctx, {
 		title = t("menu.missions"),
+		icon = "calendar",
 		reset = true,
 		key = function(_, save)
 			local day = Clock.today()

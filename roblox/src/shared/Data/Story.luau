@@ -49,7 +49,7 @@ local Story: any = {
 			stageWaves = { 3, 3, 4, 4, 4, 4, 4, 5, 5, 3 },
 			waveStart = 23,
 			waveEnd = 32,
-			unlocks = { "missions" },
+			unlocks = {},
 			dialogs = { intro = "c3_intro", mid = "c3_mid", ["end"] = "c3_end" },
 		},
 		{

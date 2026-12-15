@@ -370,6 +370,7 @@ function StoreScreen.open(ctx: any, tab: string?): any
 	end
 	return Economy.screen(ctx, {
 		title = t("store.title"),
+		icon = "basket",
 		tab = if tab and table.find(tabs, tab) then tab else "vip",
 		tabs = tabs,
 		prefix = "store.tab",

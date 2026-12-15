@@ -37,7 +37,8 @@ local function hint(target: GuiObject, w: number, h: number): (number) -> ()
 end
 
 -- Fundo e cabeçalho comuns aos dois mapas
-local function mapFrame(root: Instance, scene: string, title: string, back: string, stars: string, onBack: () -> ()): GuiObject
+-- onHome (opcional) põe ao lado do voltar um botão que vai direto para a luta do Infinito
+local function mapFrame(root: Instance, scene: string, title: string, back: string, stars: string, onBack: () -> (), onHome: (() -> ())?): GuiObject
 	local screen = Kit.veil(root, 300, Theme.back, 0)
 	local painting = Arena.new(screen)
 	painting.ZIndex = -9
@@ -45,6 +46,10 @@ local function mapFrame(root: Instance, scene: string, title: string, back: stri
 	local left = math.max(14, Stage.topbarRight() + 8)
 	Kit.button(screen, `< {back}`, left, 12, 120, 64, "neutral", onBack)
 	local x = left + 130
+	if onHome then
+		Kit.button(screen, t("story.toInfinite"), x, 12, 130, 64, "primary", onHome)
+		x += 140
+	end
 	local head = Kit.panel(screen, x, 12, 1266 - x, 64)
 	Kit.band(head, title, -8, -8, 720, 58, 22)
 	local w = Kit.textWidth(stars, 17)
@@ -163,7 +168,7 @@ function StoryScreens.world(root: Instance, save: any, cycleWanted: number?, on:
 			total += Story.chapterStars(save, c.id)
 		end
 		local title = t("story.worldTitle") .. (if cycle > 1 then ` · {t("story.cycle", { n = cycle })}` else "")
-		local screen = mapFrame(root, "worldmap", title, t("story.leave"), `{total}/{#chapters * 30}`, on.back)
+		local screen = mapFrame(root, "worldmap", title, t("story.toInfinite"), `{total}/{#chapters * 30}`, on.back)
 		self.screen = screen
 		self.waves, self.fogs = {}, {} -- brilho no mar e névoa
 		self.arrow, self.hint = nil, nil
@@ -316,7 +321,7 @@ local function stagePanel(parent: Instance, save: any, chapter: any, stage: numb
 	return ticks
 end
 
--- on = { fight(fase), team, back }
+-- on = { fight(fase), team, back, home }
 function StoryScreens.chapter(root: Instance, getSave: () -> any, chapterId: number, on: any): any
 	local save = getSave()
 	local chapter = Story.chapterById(story, chapterId)
@@ -324,7 +329,7 @@ function StoryScreens.chapter(root: Instance, getSave: () -> any, chapterId: num
 	if (chapter.cycle or 1) > 1 then
 		title ..= ` · {t("story.cycle", { n = chapter.cycle })}`
 	end
-	local screen = mapFrame(root, chapter.bg, title, t("story.toMap"), `{Story.chapterStars(save, chapterId)}/30`, on.back)
+	local screen = mapFrame(root, chapter.bg, title, t("story.toMap"), `{Story.chapterStars(save, chapterId)}/30`, on.back, on.home)
 	Stage.fill(Kit.frame(screen, 0, 0, 1280, 720, hex("140804"), 0.72)).ZIndex = -8 -- escurece o cenário
 	local map = Kit.frame(screen, 0, 0, 1280, 720)
 
@@ -425,7 +430,7 @@ end
 
 ------------------------------------------------------------ resultado
 
--- result = { win, chapter, stage, reward }; on = { map, retry, next? }
+-- result = { win, chapter, stage, reward }; on = { home, map, retry, next? }
 function StoryScreens.result(root: Instance, result: any, on: any): any
 	local win, r = result.win, result.reward
 	local hero = if r and r.rescue then Roster.findHero(Game.roster, r.rescue.heroId) else nil
@@ -477,12 +482,14 @@ function StoryScreens.result(root: Instance, result: any, on: any): any
 		end)
 	end
 	if on.next then
-		button(t("story.toMap"), 0, 120, "neutral", on.map)
-		button(t("story.retry"), 130, 190, "neutral", on.retry)
-		button(`{t(if result.stage >= LAST then "story.nextChapter" else "story.next")} >`, 330, 230, "primary", on.next)
+		button(t("story.toInfinite"), 0, 110, "neutral", on.home)
+		button(t("story.toMap"), 118, 90, "neutral", on.map)
+		button(t("story.retry"), 216, 150, "neutral", on.retry)
+		button(`{t(if result.stage >= LAST then "story.nextChapter" else "story.next")} >`, 374, 186, "primary", on.next)
 	else
-		button(t("story.toMap"), 100, 150, "neutral", on.map)
-		button(t("story.retry"), 260, 200, "primary", on.retry)
+		button(t("story.toInfinite"), 30, 150, "neutral", on.home)
+		button(t("story.toMap"), 190, 130, "neutral", on.map)
+		button(t("story.retry"), 330, 200, "primary", on.retry)
 	end
 
 	return {

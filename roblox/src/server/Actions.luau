@@ -11,6 +11,7 @@ local DailyGift = require(Shared.Core.DailyGift)
 local Gacha = require(Shared.Core.Gacha)
 local Heroes = require(Shared.Core.Heroes)
 local Items = require(Shared.Core.Items)
+local LevelRewards = require(Shared.Core.LevelRewards)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
 local Skins = require(Shared.Core.Skins)
@@ -142,16 +143,31 @@ function handlers.collectIdle(player)
 	return { ok = true, gold = got.gold, xp = got.xp }
 end
 
--- { banner, count, free, luck }: o sorteio e o preço são daqui
+-- Prêmio dos níveis de conta que ainda não foram pagos (o servidor sabe quais)
+function handlers.claimLevel(player)
+	local got = LevelRewards.claim(PlayerData.get(player), Game.balance)
+	if not got then
+		return { ok = false }
+	end
+	changed(player)
+	task.spawn(PlayerData.save, player)
+	return { ok = true, levels = got.levels, reward = got.reward }
+end
+
+-- { banner, count, free, luck, currency }: o sorteio e o preço são daqui
 function handlers.summon(player, value)
 	local v = fields(value)
 	local banner = v.banner
 	local count, luck = int(v.count, 1, 50), int(v.luck, 1, 100)
+	local currency = if v.currency == nil then "gems" else v.currency
 	if type(banner) ~= "string" or not table.find(Gacha.BANNERS, banner) or not count or not luck then
 		return { ok = false }
 	end
+	if type(currency) ~= "string" or not table.find(Gacha.PULL_CURRENCIES, currency) then
+		return { ok = false }
+	end
 	local save = PlayerData.get(player)
-	local r = Gacha.summon(save, { banner = banner, count = count, free = v.free == true, luck = luck }, {
+	local r = Gacha.summon(save, { banner = banner, count = count, free = v.free == true, luck = luck, currency = currency }, {
 		roster = Game.roster,
 		manifestIds = Game.manifestIds,
 		balance = Game.balance,
@@ -161,7 +177,7 @@ function handlers.summon(player, value)
 		return { ok = false, reason = r.error }
 	end
 	changed(player)
-	return { ok = true, results = r.results, stop = Gacha.shouldStopAuto(save, r.results, Game.balance, luck) }
+	return { ok = true, results = r.results, stop = Gacha.shouldStopAuto(save, r.results, Game.balance, luck, currency) }
 end
 
 -- { id, times }: gasta ouro e pergaminhos
