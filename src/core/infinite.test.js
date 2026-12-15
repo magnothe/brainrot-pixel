@@ -60,9 +60,11 @@ describe('modo infinito', () => {
     const quiet = { ...balance, rewards: { ...balance.rewards, itemChance: 0, luckyChance: 0, jackpotChance: 0 } };
     const r = waveReward(10, { isBoss: true, newRecord: true }, createRng(1), quiet);
     expect(r).toEqual({ gold: 60, xp: 44, gems: 162, items: { scroll_l: 1 } });
-    // invocação grátis do chefe só de 20 em 20 ondas
-    expect(waveReward(20, { isBoss: true }, createRng(1), quiet).freeSummons).toBe(1);
+    // invocação grátis de 12 em 12 ondas, tenha chefe ou não
+    expect(waveReward(12, {}, createRng(1), quiet).freeSummons).toBe(1);
+    expect(waveReward(24, {}, createRng(1), quiet).freeSummons).toBe(1);
     expect(waveReward(15, { isBoss: true }, createRng(1), quiet).freeSummons).toBeUndefined();
+    expect(waveReward(13, {}, createRng(1), quiet).freeSummons).toBeUndefined();
   });
 
   it('sorte nas ondas: ~6% ganham gemas a mais e o jackpot raro dá invocações grátis', () => {

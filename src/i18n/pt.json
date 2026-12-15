@@ -106,7 +106,7 @@
   "hud.item": "Item: {name}",
   "hud.lucky": "SORTE! +{gems} gemas",
   "hud.jackpot": "JACKPOT! +{gems} gemas e {n} invocações grátis",
-  "hud.bossSummon": "+{n} invocação grátis do chefe!",
+  "hud.bossSummon": "+{n} invocação grátis! (a cada {k} ondas)",
   "idle.title": "Recompensas do descanso",
   "idle.short": "Baú!",
   "idle.away": "Seu time lutou por {time} enquanto você estava fora.",

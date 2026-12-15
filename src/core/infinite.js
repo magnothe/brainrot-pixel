@@ -60,6 +60,13 @@ export function enemyBase(n, balance) {
   };
 }
 
+/** A onda n dá invocação grátis? De bossFreeSummonsEvery em bossFreeSummonsEvery ondas (ou em todo chefe, sem esse número). */
+export function summonWave(n, isBoss, balance) {
+  const r = balance.rewards;
+  if (!r.bossFreeSummons) return false;
+  return r.bossFreeSummonsEvery ? n % r.bossFreeSummonsEvery === 0 : !!isBoss;
+}
+
 /** Recompensa de uma onda vencida (seção 8). */
 export function waveReward(n, { isBoss, newRecord }, rng, balance) {
   const r = balance.rewards;
@@ -72,8 +79,8 @@ export function waveReward(n, { isBoss, newRecord }, rng, balance) {
   if (isBoss) {
     out.gems += r.bossGems;
     out.items[r.bossItem] = (out.items[r.bossItem] ?? 0) + 1;
-    if (r.bossFreeSummons && n % (r.bossFreeSummonsEvery ?? 1) === 0) out.freeSummons = r.bossFreeSummons;
   }
+  if (summonWave(n, isBoss, balance)) out.freeSummons = r.bossFreeSummons;
   if (newRecord) out.gems += r.newRecordGemsPerWave;
   if (chance(rng, r.itemChance)) out.items[r.itemDrop] = (out.items[r.itemDrop] ?? 0) + 1;
   // sorte: de vez em quando a onda paga gemas a mais; bem raro, um jackpot

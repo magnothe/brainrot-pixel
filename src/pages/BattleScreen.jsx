@@ -2,7 +2,7 @@
 import { funds } from '../core/wallet.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import balance from '../core/data/balance.json';
-import { createInfiniteRun, drainRunEvents, isBossWave, setRunAutoUlt, setRunMaxWave, setRunTeam, stepRun } from '../core/infinite.js';
+import { createInfiniteRun, drainRunEvents, isBossWave, setRunAutoUlt, setRunMaxWave, setRunTeam, stepRun, summonWave } from '../core/infinite.js';
 import story from '../core/data/story.json';
 import {
   STAGES_PER_CHAPTER, advanceTutorial, chapterById, chapterCycle, completeStage, createStoryRun, dialogFor, featureChapter,
@@ -245,7 +245,7 @@ export function BattleScreen({ account } = {}) {
             if (ev.reward.lucky === 'jackpot') note(t('hud.jackpot', { gems: balance.rewards.jackpotGems, n: balance.rewards.jackpotFreeSummons }), 'good');
             else if (ev.reward.lucky === 'lucky') note(t('hud.lucky', { gems: balance.rewards.luckyGems }), 'good');
             if (ev.boss) note(t('hud.bossReward', { gems: ev.reward.gems }), 'good');
-            if (ev.boss && balance.rewards.bossFreeSummons && ev.wave % (balance.rewards.bossFreeSummonsEvery ?? 1) === 0) note(t('hud.bossSummon', { n: balance.rewards.bossFreeSummons }), 'good');
+            if (summonWave(ev.wave, ev.boss, balance)) note(t('hud.bossSummon', { n: balance.rewards.bossFreeSummons, k: balance.rewards.bossFreeSummonsEvery ?? balance.waves.bossEvery }), 'good');
             for (const id of Object.keys(ev.reward.items))
               if (!ev.boss || id !== balance.rewards.bossItem) note(t('hud.item', { name: t(`item.${id}`) }));
           } else if (ev.type === 'waveCap') {
