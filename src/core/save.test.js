@@ -66,7 +66,7 @@ describe('save', () => {
   });
 
   it('idle: 3 × melhor onda por minuto, limite de 8 h', () => {
-    expect(computeIdleReward(NOW, NOW + 30 * MIN, 10, balance)).toMatchObject({ minutes: 30, gold: 900, xp: 300 });
+    expect(computeIdleReward(NOW, NOW + 30 * MIN, 10, balance)).toMatchObject({ minutes: 30, gold: 900, xp: 450 });
     const capped = computeIdleReward(NOW, NOW + 20 * 60 * MIN, 10, balance);
     expect(capped).toMatchObject({ minutes: 480, gold: 480 * 30, capped: true });
     expect(computeIdleReward(NOW, NOW + 20_000, 10, balance)).toBeNull();

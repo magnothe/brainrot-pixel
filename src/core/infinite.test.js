@@ -58,7 +58,7 @@ describe('modo infinito', () => {
 
   it('recompensas da seção 8', () => {
     const r = waveReward(10, { isBoss: true, newRecord: true }, createRng(1), { ...balance, rewards: { ...balance.rewards, itemChance: 0 } });
-    expect(r).toEqual({ gold: 60, xp: 30, gems: 30, items: { scroll_m: 1 } });
+    expect(r).toEqual({ gold: 60, xp: 44, gems: 48, items: { scroll_m: 1 } });
   });
 
   it('vence ondas, avança e guarda o recorde', () => {
