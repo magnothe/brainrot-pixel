@@ -15,6 +15,7 @@ local Items = require(Shared.Core.Items)
 local LevelRewards = require(Shared.Core.LevelRewards)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
+local Sell = require(Shared.Core.Sell)
 local Skins = require(Shared.Core.Skins)
 local Starter = require(Shared.Core.Starter)
 local Store = require(Shared.Core.Store)
@@ -402,6 +403,21 @@ function handlers.sellWeak(player)
 		Session.sendState(player)
 	end
 	return { ok = n > 0, count = n, gold = gold }
+end
+
+-- Vende o herói por gemas (Core/Sell confere time, mínimo, skin, compra e se já foi vendido)
+function handlers.sellHero(player, value)
+	local save = PlayerData.get(player)
+	local id = ownedHero(save, value)
+	if not id then
+		return { ok = false, reason = "notOwned" }
+	end
+	local r = Sell.sell(save, Roster.findHero(Game.roster, id), Game.balance)
+	if r.ok then
+		changed(player)
+		task.spawn(PlayerData.save, player)
+	end
+	return r
 end
 
 -- { hero, skin }: skin = false volta ao normal

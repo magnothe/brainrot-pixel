@@ -767,7 +767,7 @@ return {
 			wave = 5,
 			time = 7.599999999999978,
 			hp = { 3299, 4839, 3079, 2573, 0, 0, 0 },
-			reward = { gold = 40, xp = 29, gems = 162, items = { scroll_l = 1 }, freeSummons = 1 },
+			reward = { gold = 40, xp = 29, gems = 162, items = { scroll_l = 1 } },
 			enemies = { "orangutini22", "la17", "orangutini22" },
 		},
 		{
@@ -807,7 +807,7 @@ return {
 			wave = 10,
 			time = 7.183333333333313,
 			hp = { 3299, 4839, 3079, 2573, 0, 0, 0 },
-			reward = { gold = 60, xp = 44, gems = 162, items = { scroll_l = 1 }, freeSummons = 1 },
+			reward = { gold = 60, xp = 44, gems = 162, items = { scroll_l = 1 } },
 			enemies = { "glorbo18", "svinino21", "il25" },
 		},
 		{
@@ -847,7 +847,7 @@ return {
 			wave = 15,
 			time = 11.783333333333498,
 			hp = { 3299, 4839, 3079, 2573, 0, 0, 0 },
-			reward = { gold = 80, xp = 59, gems = 162, items = { scroll_l = 1 }, freeSummons = 1 },
+			reward = { gold = 80, xp = 59, gems = 162, items = { scroll_l = 1 } },
 			enemies = { "cappuccino08", "tungtung", "torrtuginni43" },
 		},
 		{
@@ -927,7 +927,7 @@ return {
 			wave = 25,
 			time = 24.866666666666536,
 			hp = { 3299, 4839, 3079, 2573, 0, 0, 0 },
-			reward = { gold = 120, xp = 89, gems = 162, items = { scroll_l = 1 }, freeSummons = 1 },
+			reward = { gold = 120, xp = 89, gems = 162, items = { scroll_l = 1 } },
 			enemies = { "burbaloni19", "statutino46", "orangutini22" },
 		},
 		{
@@ -967,7 +967,7 @@ return {
 			wave = 30,
 			time = 26.666666666666433,
 			hp = { 3299, 4839, 3079, 2573, 0, 0, 0 },
-			reward = { gold = 140, xp = 104, gems = 162, items = { scroll_l = 1 }, freeSummons = 1 },
+			reward = { gold = 140, xp = 104, gems = 162, items = { scroll_l = 1 } },
 			enemies = { "brri24", "glorbo18", "strawberrelli34" },
 		},
 		{
@@ -1007,7 +1007,7 @@ return {
 			wave = 35,
 			time = 62.26666666666441,
 			hp = { 3299, 4629, 3079, 2573, 0, 0, 0 },
-			reward = { gold = 160, xp = 119, gems = 162, items = { scroll_l = 1 }, freeSummons = 1 },
+			reward = { gold = 160, xp = 119, gems = 162, items = { scroll_l = 1 } },
 			enemies = { "tungtung", "los49", "graipussi31" },
 		},
 		{

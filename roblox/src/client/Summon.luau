@@ -243,7 +243,16 @@ function Summon:buildFoot()
 		end
 		return b
 	end
-	if save.freeSummons > 0 and self.luck == 1 then
+	if save.freeSummons > 1 and self.luck == 1 then
+		-- mais de uma grátis: a vaga divide em duas, uma de cada vez ou todas de uma vez
+		local x = W - 3 * 190 + 10
+		Kit.button(foot, t("summon.free"), x, 0, 180, 33, "primary", function()
+			self:pull(1, true)
+		end)
+		self.blink = Kit.button(foot, `{t("summon.freeAll")} ({Text.number(Gacha.freeBatch(save))})`, x, 35, 180, 33, "primary", function()
+			self:pull(Gacha.freeBatch(self:state()), true)
+		end)
+	elseif save.freeSummons > 0 and self.luck == 1 then
 		self.blink = pull(1, t("summon.free"), nil, t("summon.freeLeft", { n = save.freeSummons }), "primary", function()
 			self:pull(1, true)
 		end)
@@ -378,11 +387,18 @@ function Summon:pull(count: number, free: boolean?)
 	end
 	local function again()
 		self:closeReveal()
-		self:pull(count, free and self:state().freeSummons > 0)
+		local left = self:state().freeSummons
+		if free and count > 1 then -- "Abrir todas" de novo: as grátis que sobraram (acima de 50 por vez)
+			if left > 0 then
+				self:pull(Gacha.freeBatch(self:state()), true)
+			end
+			return
+		end
+		self:pull(count, free and left > 0)
 	end
 	self.reveal = Reveal.new(self.ctx.root, {
 		results = r.results,
-		onAgain = again,
+		onAgain = if free and count > 1 and self:state().freeSummons == 0 then nil else again,
 		onClose = function()
 			self:closeReveal()
 		end,

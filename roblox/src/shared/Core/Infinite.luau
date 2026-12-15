@@ -93,7 +93,7 @@ function Infinite.waveReward(n: number, isBoss: boolean, newRecord: boolean, rng
 	if isBoss then
 		out.gems += r.bossGems
 		out.items[r.bossItem] = (out.items[r.bossItem] or 0) + 1
-		if r.bossFreeSummons then
+		if r.bossFreeSummons and n % (r.bossFreeSummonsEvery or 1) == 0 then
 			out.freeSummons = r.bossFreeSummons
 		end
 	end

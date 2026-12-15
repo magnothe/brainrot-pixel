@@ -748,6 +748,25 @@ tap("×50", 1)
 tap("Pular >", 1)
 shot(p1, "b6-x50")
 tap("Fechar")
+do -- "Abrir todas": as grátis de uma vez, sem gastar gemas
+	local n0, gems = save.stats.summons, save.wallet.gems
+	save.freeSummons = 7
+	W.load("src/server/Session").sendState(p1)
+	run(W, 1)
+	shot(p1, "b6a-abrir-todas")
+	check("botão Abrir todas aparece com o número", has("Abrir todas (7)") and has("Grátis ×1"))
+	tap("Abrir todas (7)", 2)
+	tap("Pular >", 1)
+	shot(p1, "b6b-todas-abertas")
+	check("abriu as 7 grátis de uma vez", save.freeSummons == 0 and save.stats.summons == n0 + 7 and save.wallet.gems >= gems, save.stats.summons - n0)
+	tap("Fechar")
+	save.freeSummons = 1
+	check("grátis: mais do que tem é recusado", ask("summon", { banner = "standard", count = 2, free = true, luck = 1 }).ok == false and save.freeSummons == 1)
+	check("grátis com Sorte é recusado", ask("summon", { banner = "standard", count = 1, free = true, luck = 2 }).ok == false)
+	save.freeSummons = 0
+	W.load("src/server/Session").sendState(p1)
+	run(W, 0.5)
+end
 tap("Automática")
 save.gacha.pityLegendary = 5
 local n1 = save.stats.summons
@@ -1292,6 +1311,40 @@ for _ = 1, 200 do
 end
 check("bolsa de armas tem limite (com o passe, 100)", #save.weapons.bag == 100 and Weapons.find(save, ids.martelo) ~= nil)
 Weapons.sellWeak(save)
+do -- vender herói por gemas: cada um só uma vez
+	local Sell = W.load("src/shared/Core/Sell")
+	local Skins = W.load("src/shared/Core/Skins")
+	local StoreRules = W.load("src/shared/Core/Store")
+	local pick
+	for _, h in ipairs(GameData.roster) do
+		local paid = false
+		for _, p in ipairs(StoreRules.STORE.robux) do
+			paid = paid or (p.hero ~= nil and p.hero.id == h.id)
+		end
+		local skinned = false
+		for _, sk in ipairs(Skins.LIST) do
+			skinned = skinned or sk.hero == h.id
+		end
+		if not save.heroes[h.id] and not paid and not skinned then
+			pick = h
+			break
+		end
+	end
+	save.heroes[pick.id] = { level = 5, seals = 1, copies = 2, obtainedAt = 0 }
+	local w = Weapons.add(save, { kind = "moka", grade = 10 })
+	Weapons.equip(save, pick.id, w.id)
+	local gems = save.wallet.gems
+	local r = ask("sellHero", pick.id)
+	check("vender herói dá as gemas da raridade", r.ok and r.gems == Sell.price(pick, GameData.balance) and save.wallet.gems == gems + r.gems, r.gems)
+	check("vendido sai da lista e a arma volta para a Bolsa", save.heroes[pick.id] == nil and save.sold[pick.id] == true and Weapons.find(save, w.id) ~= nil and Weapons.holder(save, w.id) == nil)
+	save.heroes[pick.id] = { level = 1, seals = 0, copies = 1, obtainedAt = 0 }
+	check("herói que voltou não vende de novo", ask("sellHero", pick.id).reason == "soldBefore" and save.heroes[pick.id] ~= nil)
+	check("herói do time não é vendido", ask("sellHero", "tralalero").reason == "inTeam" and save.heroes.tralalero ~= nil)
+	for _, bad in ipairs({ "naotem", 5, { id = "tralalero" } } :: { any }) do
+		check("venda inválida é recusada", ask("sellHero", bad).ok == false)
+	end
+	check("conta antiga ganha a lista de vendidos", W.load("src/shared/Core/Save").migrateSave({ saveVersion = 1, heroes = {} }, GameData.balance, 0).sold ~= nil)
+end
 tap("Heróis", 1)
 shot(p1, "k4-herois")
 tap(T("weapon.title"), 1)
@@ -1709,7 +1762,12 @@ do
 	local bal = GameW.balance
 	local Infinite, Rng = W.load("src/shared/Core/Infinite"), W.load("src/shared/Core/Rng")
 	local boss = Infinite.waveReward(10, true, false, Rng.createRng(1), table.clone(bal))
-	check("chefe de onda dá muitas gemas, pergaminho grande e invocação grátis", boss.gems >= 150 and boss.items.scroll_l == 1 and (boss.freeSummons or 0) >= 1, boss.gems)
+	check("chefe de onda dá muitas gemas e pergaminho grande", boss.gems >= 150 and boss.items.scroll_l == 1, boss.gems)
+	local quiet = table.clone(bal)
+	quiet.rewards = table.clone(bal.rewards)
+	quiet.rewards.jackpotChance, quiet.rewards.luckyChance = 0, 0
+	local b10, b15, b20 = Infinite.waveReward(10, true, false, Rng.createRng(1), quiet), Infinite.waveReward(15, true, false, Rng.createRng(1), quiet), Infinite.waveReward(20, true, false, Rng.createRng(1), quiet)
+	check("invocação grátis do chefe só de 20 em 20 ondas", b10.freeSummons == nil and b15.freeSummons == nil and b20.freeSummons == 1, `{b10.freeSummons} / {b15.freeSummons} / {b20.freeSummons}`)
 	local always = table.clone(bal)
 	always.rewards = table.clone(bal.rewards)
 	always.rewards.jackpotChance = 1

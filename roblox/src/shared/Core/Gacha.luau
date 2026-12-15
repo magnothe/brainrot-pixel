@@ -14,6 +14,12 @@ local rarityIndex = Roster.rarityIndex
 
 Gacha.BANNERS = { "featured", "standard" }
 Gacha.PULL_COUNTS = { 1, 10, 50 }
+Gacha.FREE_MAX = 50 -- invocações grátis abertas de uma vez, no máximo ("Abrir todas")
+
+-- Quantas grátis o "Abrir todas" abre agora
+function Gacha.freeBatch(save: any): number
+	return math.min(save.freeSummons or 0, Gacha.FREE_MAX)
+end
 
 function Gacha.ensureGachaState(save: any): any
 	save.gacha = save.gacha or {}
@@ -222,11 +228,13 @@ end
 function Gacha.canSummon(save: any, o: { count: number, free: boolean?, luck: number?, currency: string? }, balance: any): string?
 	local luck = o.luck or 1
 	local currency = o.currency or "gems"
+	if o.free then -- grátis: de 1 até FREE_MAX de uma vez ("Abrir todas"), sempre sem Sorte
+		local n = o.count
+		local ok = type(n) == "number" and n == math.floor(n) and n >= 1 and n <= Gacha.FREE_MAX
+		return if ok and luck == 1 and save.freeSummons >= n then nil else "noFree"
+	end
 	if not table.find(Gacha.PULL_COUNTS, o.count) or not luckOption(balance, luck) then
 		return "invalid"
-	end
-	if o.free then
-		return if o.count == 1 and luck == 1 and save.freeSummons > 0 then nil else "noFree"
 	end
 	local cost = Gacha.pullCost(o.count, balance, luck, currency)
 	if not table.find(Gacha.PULL_CURRENCIES, currency) or cost == math.huge then
@@ -239,6 +247,7 @@ function Gacha.canSummon(save: any, o: { count: number, free: boolean?, luck: nu
 end
 
 -- Invoca ×1/×10/×50. ×10 garante pelo menos 1 Épico; ×50 = 5 blocos de ×10, cada um com a garantia.
+-- Grátis (free): count invocações de ×1, uma grátis cada (sem a garantia do ×10).
 -- ctx = { roster, manifestIds, balance, now }. Devolve { ok, error?, cost, results }.
 function Gacha.summon(save: any, o: { banner: string?, count: number, free: boolean?, luck: number?, currency: string? }, ctx: any): any
 	local balance = ctx.balance
@@ -266,15 +275,15 @@ function Gacha.summon(save: any, o: { banner: string?, count: number, free: bool
 	local currency = o.currency or "gems"
 	local cost = if o.free then 0 else Gacha.pullCost(count, balance, luck, currency)
 	if o.free then
-		save.freeSummons -= 1
+		save.freeSummons -= count
 	else
 		Wallet.pay(save, currency, cost, balance)
 	end
 
 	local results = {}
 	local minIdx = rarityIndex(cfg.tenPullMinRarity)
-	local size = math.min(count, 10)
-	for _ = 1, math.max(1, count / 10) do
+	local size = if o.free then 1 else math.min(count, 10)
+	for _ = 1, if o.free then count else math.max(1, count / 10) do
 		local hasMin = false
 		for i = 1, size do
 			local last = size == 10 and i == size

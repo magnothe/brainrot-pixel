@@ -41,6 +41,7 @@ function Save.createNewSave(balance: any, now: number, seed: number): any
 		freeSummons = st.freeSummons,
 		starter = { done = #st.heroes > 0, results = {} }, -- giros grátis da conta nova (Core/Starter)
 		heroes = heroes,
+		sold = {}, -- heróis já vendidos (cada um só vende uma vez: Core/Sell)
 		teams = teams,
 		activeTeam = 0,
 		inventory = {},

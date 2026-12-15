@@ -25,6 +25,8 @@ export function createNewSave(balance, now, seed) {
     // giros grátis da conta nova; results guarda o que já saiu, para continuar se o jogo for fechado no meio
     starter: { done: st.heroes.length > 0, results: [] },
     heroes,
+    // heróis já vendidos (cada um só vende uma vez)
+    sold: {},
     teams: Array.from({ length: TEAM_COUNT }, (_, i) => ({ slots: i === 0 ? team : Array(TEAM_SLOTS).fill(null) })),
     activeTeam: 0,
     inventory: {},

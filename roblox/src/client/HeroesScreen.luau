@@ -9,6 +9,7 @@ local Game = require(Shared.Game)
 local Heroes = require(Shared.Core.Heroes)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
+local Sell = require(Shared.Core.Sell)
 local Skins = require(Shared.Core.Skins)
 local Util = require(Shared.Core.Util)
 local Variants = require(Shared.Core.Variants)
@@ -19,6 +20,7 @@ local HeroModals = require("./HeroModals")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local ScreenFrame = require("./ScreenFrame")
+local Sfx = require("./Sfx")
 local Sprite = require("./Sprite")
 local Stage = require("./Stage")
 local Theme = require("./Theme")
@@ -157,6 +159,45 @@ function HeroesScreen:add(id: string)
 		self.placing = id
 		Kit.toast(t("heroes.pickSlot"))
 	end
+end
+
+-- Vender por gemas: confere as regras antes (para explicar o porquê) e pede confirmação
+function HeroesScreen:sell(hero: any)
+	local why = Sell.block(self:save(), hero.id, balance)
+	if why then
+		Kit.toast(t(`sell.no.{why}`, { n = balance.sell.minKeep }))
+		return
+	end
+	local own = self:save().heroes[hero.id]
+	local price = Sell.price(hero, balance)
+	local W = 460
+	local body, close = Kit.modal(self.ctx.root, t("sell.title"), W, 200)
+	local box = Kit.frame(body, 0, 0, 130, 120)
+	local look, tint = lookOf(hero.id, own)
+	Images.loadHero(look, Variant.special(tint) ~= nil)
+	Sprite.view(box, look, 130, 120, { variant = tint })(0)
+	Kit.text(body, hero.name, 140, 0, W - 140, 26, { size = Kit.fit(hero.name, 19, W - 140), align = LEFT, bold = true })
+	Kit.icon(body, "gem", 140, 30, 26)
+	Kit.text(body, `+{Text.number(price)}`, 172, 28, 200, 30, { size = 24, color = hex("2a8ca0"), align = LEFT, bold = true })
+	local warn = t("sell.warn", { lv = own.level, seals = own.seals or 0 })
+	Kit.text(body, warn, 140, 62, W - 140, 34, { size = 11, color = Theme.inkSoft, align = LEFT, wrap = true })
+	Kit.text(body, t("sell.once"), 140, 98, W - 140, 34, { size = 11, color = Theme.inkSoft, align = LEFT, wrap = true })
+	Kit.button(body, t("common.cancel"), 0, 156, 150, 40, "neutral", close)
+	Kit.button(body, t("sell.confirm", { n = Text.number(price) }), 160, 156, W - 160, 40, "danger", function()
+		local r = self:ask("sellHero", hero.id)
+		if r.busy then
+			return
+		end
+		close()
+		if r.ok then
+			Sfx.play("buy")
+			Kit.toast(t("sell.done", { name = hero.name, n = Text.number(r.gems) }), true)
+			self.selected = nil
+			self:refresh()
+		elseif r.reason then
+			Kit.toast(t(`sell.no.{r.reason}`, { n = balance.sell.minKeep }))
+		end
+	end)
 end
 
 function HeroesScreen:select(id: string)
@@ -337,12 +378,14 @@ function HeroesScreen:listItems(): { any }
 		end)
 		for i, hero in ipairs(all) do
 			local own = save.heroes[hero.id]
+			local sold = not own and Sell.wasSold(save, hero.id) -- já teve: aparece, com a marca de vendido
 			items[i] = {
 				hero = hero,
 				level = own and own.level,
 				variant = own and own.variant,
 				skin = Skins.worn(own),
-				locked = not own,
+				locked = not own and not sold,
+				sold = sold,
 				foot = `#{hero.num}`,
 			}
 		end
@@ -371,7 +414,7 @@ function HeroesScreen:refreshList()
 	local todo = if collection then {} else (Heroes.todo(self:save(), Game.balance))
 	local key = self.tab
 	for _, it in ipairs(items) do
-		key ..= `|{it.hero.id},{it.level},{it.seals},{it.variant},{it.inTeam},{it.skin},{it.weapon},{todo[it.hero.id]}`
+		key ..= `|{it.hero.id},{it.level},{it.seals},{it.variant},{it.inTeam},{it.skin},{it.weapon},{todo[it.hero.id]},{it.sold}`
 	end
 	if key ~= self.listKey then
 		self.listKey = key
@@ -387,10 +430,10 @@ function HeroesScreen:refreshList()
 			local foot = Kit.frame(card.root, (w - fw) / 2, HeroCard.FULL_HEIGHT - 8, fw, 15, Theme.ink)
 			foot.ZIndex = 8
 			Kit.text(foot, it.foot, 0, 0, fw, 15, { size = 11, color = if collection then Theme.white else Theme.gold })
-			if it.inTeam then
-				local text = t("heroes.inTeam")
+			if it.inTeam or it.sold then
+				local text = t(if it.sold then "sell.soldTag" else "heroes.inTeam")
 				local tw = Kit.textWidth(text, 9) + 8
-				local tag, tagIn = Kit.box(card.root, w - tw - 6, 22, tw, 17, 2, Theme.basil)
+				local tag, tagIn = Kit.box(card.root, w - tw - 6, 22, tw, 17, 2, if it.sold then Theme.tomato else Theme.basil)
 				tag.ZIndex = 8
 				Kit.text(tagIn, text, 0, 0, tw - 4, 13, { size = 9, color = Theme.white })
 			end
@@ -494,7 +537,7 @@ function HeroesScreen:refreshDetail()
 	local hero = heroOf(self.selected)
 	local own = hero and save.heroes[hero.id]
 	local slot = if hero and self.tab == "team" then (table.find(self:slots(), hero.id) or 0) - 1 else -1
-	local key = `{self.selected}|{self.tab}|{slot}|{self.anim}|{self.animStart}`
+	local key = `{self.selected}|{self.tab}|{slot}|{self.anim}|{self.animStart}|{hero and Sell.wasSold(save, hero.id)}`
 	if own then
 		key ..= `|{own.level}|{own.xp}|{own.seals}|{own.variant}|{own.weapon}|{own.skin}`
 		for _, v in ipairs(Variants.VARIANT_IDS) do
@@ -583,9 +626,13 @@ function HeroesScreen:refreshDetail()
 		y += 27
 	end
 
+	-- vender por gemas (só aparece para quem ainda pode ser vendido um dia)
+	local sellRow = own ~= nil
+	local bottom = if sellRow then 522 else 560
+
 	-- habilidades
 	local skills = Skills[hero.id]
-	local area, setHeight = Kit.scroll(d, 0, y, W, 560 - y)
+	local area, setHeight = Kit.scroll(d, 0, y, W, bottom - y)
 	local sy = 0
 	for _, kind in ipairs(if skills then { "passive", "special" } else {}) do
 		local s = skills[kind]
@@ -626,6 +673,16 @@ function HeroesScreen:refreshDetail()
 	table.insert(buttons, { t("btn.details"), "neutral", function()
 		HeroModals.details(self, hero)
 	end })
+	if sellRow then
+		if Sell.wasSold(save, hero.id) then
+			Kit.text(d, t("sell.no.soldBefore"), 0, 528, W, 32, { size = 11, color = Theme.inkSoft, wrap = true })
+		else
+			local price = Text.number(Sell.price(hero, balance))
+			Kit.button(d, t("sell.confirm", { n = price }), 0, 527, W, 33, "neutral", function()
+				self:sell(hero)
+			end, "gem")
+		end
+	end
 	local bw = (W - 6 * (#buttons - 1)) / math.max(3, #buttons)
 	for i, b in ipairs(buttons) do
 		Kit.button(d, b[1], (i - 1) * (bw + 6), 566, bw, 34, b[2], b[3])
@@ -650,7 +707,7 @@ function HeroesScreen:detailStage(hero: any, own: any, W: number)
 		pad = 6,
 	})
 	if not own then
-		local text = t("heroes.notOwned")
+		local text = t(if Sell.wasSold(self:save(), hero.id) then "sell.soldTag" else "heroes.notOwned")
 		local tw = Kit.textWidth(text, 12) + 14
 		local tag, tagIn = Kit.box(stage, 6, 6, tw, 22, 2, Theme.tomato)
 		tag.ZIndex = 6

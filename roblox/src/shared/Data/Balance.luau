@@ -86,6 +86,7 @@ local Balance: any = {
 		bossGems = 150,
 		bossItem = "scroll_l",
 		bossFreeSummons = 1,
+		bossFreeSummonsEvery = 20,
 		newRecordGemsPerWave = 12,
 		itemChance = 0.04,
 		itemDrop = "scroll_s",
@@ -129,6 +130,7 @@ local Balance: any = {
 			Mitico = { brainCoins = 150 },
 		},
 	},
+	sell = { gems = { Comum = 30, Raro = 60, Epico = 180, Lendario = 600, Mitico = 1800 }, minKeep = 3 },
 	start = {
 		gems = 500,
 		gold = 1000,

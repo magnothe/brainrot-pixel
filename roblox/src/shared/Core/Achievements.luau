@@ -22,9 +22,15 @@ function Achievements.value(save: any, stat: string): number
 	if stat == "bestWave" then
 		return save.infinite and save.infinite.best or 0
 	elseif stat == "heroesOwned" then
+		-- quem foi vendido continua contando: vender não desfaz o progresso
 		local n = 0
 		for _ in pairs(save.heroes or {}) do
 			n += 1
+		end
+		for id in pairs(save.sold or {}) do
+			if not (save.heroes and save.heroes[id]) then
+				n += 1
+			end
 		end
 		return n
 	elseif stat == "playerLevel" then
