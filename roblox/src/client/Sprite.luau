@@ -57,10 +57,14 @@ function Sprite.draw(label: ImageLabel, heroId: string, anim: any, t: number, x:
 	-- a animação troca de quadro umas 10 vezes por segundo e a tela desenha 60: só mexe no que mudou
 	local last = drawn[label]
 	if not last or last.f ~= f or last.flip ~= flip or last.scale ~= scale or last.hero ~= heroId then
-		local page = Images.heroPage(heroId, f[1])
+		-- na versão leve o quadro está menor na imagem: o tamanho na tela continua o da cheia
+		local lite = Images.useLite(heroId)
+		local src = if lite then def.anims[anim.source].lite[Anim.frameAt(anim, t) + 1] else f
+		local page = Images.heroPage(heroId, src[1], lite)
+		local sw, sh = src[4], src[5]
 		label.Image = Images.get(if gray[label] then `gray_{page}` else page)
-		label.ImageRectOffset = Vector2.new(if flip then f[2] + w else f[2], f[3])
-		label.ImageRectSize = Vector2.new(if flip then -w else w, h)
+		label.ImageRectOffset = Vector2.new(if flip then src[2] + sw else src[2], src[3])
+		label.ImageRectSize = Vector2.new(if flip then -sw else sw, sh)
 		label.Size = UDim2.fromOffset(w * scale, h * scale)
 		drawn[label] = { f = f, flip = flip, scale = scale, hero = heroId }
 	end
@@ -173,9 +177,11 @@ function Sprite.still(label: ImageLabel, heroId: string, variant: string?): (num
 		return def.portrait[1], def.portrait[2]
 	end
 	local f = def.anims.idle.frames[1]
-	label.Image = Images.get(Variant.image(Images.heroPage(heroId, f[1]), variant))
-	label.ImageRectOffset = Vector2.new(f[2], f[3])
-	label.ImageRectSize = Vector2.new(f[4], f[5])
+	local lite = Images.useLite(heroId)
+	local src = if lite then def.anims.idle.lite[1] else f
+	label.Image = Images.get(Variant.image(Images.heroPage(heroId, src[1], lite), variant))
+	label.ImageRectOffset = Vector2.new(src[2], src[3])
+	label.ImageRectSize = Vector2.new(src[4], src[5])
 	return f[4], f[5]
 end
 

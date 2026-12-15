@@ -28,6 +28,9 @@ if SKINS.exists():
 MAX = 1024  # acima disso o Roblox pode reduzir a imagem
 PAD = 2  # respiro entre quadros, para um não vazar no outro
 BLEED = 1  # sobra em volta de cada pedaço de fundo, contra emendas
+# Versão leve para celular: os mesmos quadros em 60% do tamanho. Cabe em 1 ou 2 páginas por herói (a cheia usa 4 a 8),
+# e o celular não precisa jogar imagens fora da memória no meio da luta (era o que fazia o herói piscar e borrar).
+LITE = 0.6
 
 
 def bleed_alpha(im, steps=3):
@@ -93,6 +96,26 @@ def pack(sizes):
     return where, pages
 
 
+def save_pages(crops, where, pages, name):
+    for n, page in enumerate(pages):
+        w = max(x + pw for x, _, pw, _ in page.used)
+        h = max(y + ph for _, y, _, ph in page.used)
+        im = Image.new('RGBA', (w, h))
+        for c, (pn, x, y) in zip(crops, where):
+            if pn == n:
+                im.paste(c, (x, y))
+        bleed_alpha(im).save(OUT / f'{name}_{n + 1}.png')
+
+
+def lite_pages(sid, crops):
+    """Páginas leves (lite_<id>_N). Cada quadro: [página, x, y, largura, altura] na página leve; a posição no
+    herói continua a da versão cheia, o jogo só estica o quadro de volta."""
+    small = [c.resize((max(1, round(c.width * LITE)), max(1, round(c.height * LITE))), Image.LANCZOS) for c in crops]
+    where, pages = pack([c.size for c in small])
+    save_pages(small, where, pages, f'lite_{sid}')
+    return {'pages': len(pages), 'where': [[n + 1, x, y, *c.size] for (n, x, y), c in zip(where, small)]}
+
+
 def hero(sid):
     d = MANIFEST[sid]
     sheet = Image.open(ART / 'sprites' / f'{sid}.png').convert('RGBA')
@@ -114,15 +137,10 @@ def hero(sid):
             frames.append((seen[key], box[0], box[1]))
         anims[name] = {'fps': a['fps'], 'loop': a['loop'], 'frames': frames}
     where, pages = pack([c.size for c in crops])
-    for n, page in enumerate(pages):
-        w = max(x + pw for x, _, pw, _ in page.used)
-        h = max(y + ph for _, y, _, ph in page.used)
-        im = Image.new('RGBA', (w, h))
-        for c, (pn, x, y) in zip(crops, where):
-            if pn == n:
-                im.paste(c, (x, y))
-        bleed_alpha(im).save(OUT / f'hero_{sid}_{n + 1}.png')
+    save_pages(crops, where, pages, f'hero_{sid}')
+    lite = lite_pages(sid, crops)
     for a in anims.values():
+        a['lite'] = [None if f is None else lite['where'][f[0]] for f in a['frames']]
         a['frames'] = [None if f is None else [where[f[0]][0] + 1, where[f[0]][1], where[f[0]][2], *crops[f[0]].size, f[1], f[2]]
                        for f in a['frames']]
     # conferência: remonta cada quadro a partir das páginas e compara com o original
@@ -141,7 +159,7 @@ def hero(sid):
         im = bleed_alpha(Image.open(src).convert('RGBA'))
         im.save(OUT / f'portrait_{sid}.png')
         portrait = list(im.size)
-    return sid, {'cellW': cw, 'cellH': ch, 'missing': d.get('missing') or [], 'pages': len(pages), 'anims': anims,
+    return sid, {'cellW': cw, 'cellH': ch, 'missing': d.get('missing') or [], 'pages': len(pages), 'litePages': lite['pages'], 'anims': anims,
                  'portrait': portrait}
 
 
@@ -184,6 +202,7 @@ def main():
     scenes['logo'] = tiles('logo', bleed_alpha(Image.open(ART / 'marca' / 'logo.png').convert('RGBA')))
     lines = ['-- Gerado por tools/roblox/slice_art.py. Não edite à mão.',
              '-- Quadro: {página, x, y, largura, altura, deslocamento x, deslocamento y}; false = quadro vazio.',
+             '-- lite: o mesmo quadro na versão leve do celular, {página, x, y, largura, altura}.',
              'local Atlas: any = { heroes = {}, scenes = {} }']
     lines += [f'Atlas.heroes[{json.dumps(k)}] = {lua(v)}' for k, v in heroes.items()]
     lines += [f'Atlas.scenes[{json.dumps(k)}] = {lua(v)}' for k, v in scenes.items()]
@@ -192,7 +211,8 @@ def main():
     big = [f.name for f in files if max(Image.open(f).size) > MAX]
     assert not big, big
     print(f'{len(files)} imagens, {sum(f.stat().st_size for f in files) / 1e6:.0f} MB;',
-          f'{sum(h["pages"] for h in heroes.values())} páginas de sprites, todas conferidas com o original')
+          f'{sum(h["pages"] for h in heroes.values())} páginas de sprites, todas conferidas com o original;',
+          f'{sum(h["litePages"] for h in heroes.values())} páginas leves para celular')
 
 
 if __name__ == '__main__':

@@ -30,7 +30,7 @@ def save(name, rgb, alpha):
 
 
 def main():
-    files = [f for f in sorted(OUT.glob('*.png')) if f.stem.startswith(('hero_', 'portrait_'))]
+    files = [f for f in sorted(OUT.glob('*.png')) if f.stem.startswith(('hero_', 'lite_', 'portrait_'))]
     with ProcessPoolExecutor() as ex:
         list(ex.map(gray, files))
     r, ang = polar(1024)

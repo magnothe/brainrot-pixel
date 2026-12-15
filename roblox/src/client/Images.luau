@@ -1,6 +1,8 @@
 --!strict
 -- Imagens enviadas para o Roblox: nome do arquivo → endereço, e carregamento antes de usar.
 local ContentProvider = game:GetService("ContentProvider")
+local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -96,13 +98,23 @@ function Images.isReady(key: string): boolean
 	return ready[key] == true
 end
 
-function Images.heroPage(id: string, page: number): string
-	return `hero_{id}_{page}`
+-- Celular (toque sem teclado) e console usam a versão leve das animações: 1 a 3 imagens por herói em vez de 4 a 8.
+-- Com a cheia, a memória de vídeo do celular não dava conta: ele jogava imagens fora no meio da luta,
+-- e o herói piscava e ficava borrado. No PC continua a cheia.
+Images.lite = (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled) or GuiService:IsTenFootInterface()
+
+-- Este herói vai usar a versão leve? Só se ela já foi enviada (senão fica a cheia, como antes).
+function Images.useLite(id: string): boolean
+	return Images.lite and Images.has(`lite_{id}_1`)
+end
+
+function Images.heroPage(id: string, page: number, lite: boolean?): string
+	return `{if lite then "lite" else "hero"}_{id}_{page}`
 end
 
 -- A versão cinza (para tingir) existe para este herói?
 function Images.hasGray(id: string): boolean
-	return Images.has(`gray_{Images.heroPage(id, 1)}`)
+	return Images.has(`gray_{Images.heroPage(id, 1, Images.useLite(id))}`)
 end
 
 local function heroKey(id: string, gray: boolean?): string
@@ -113,9 +125,10 @@ end
 function Images.loadHero(id: string, gray: boolean?, priority: number?)
 	local prefix = if gray and Images.hasGray(id) then "gray_" else ""
 	local def = Atlas.heroes[id]
+	local lite = Images.useLite(id)
 	local names = {}
-	for p = 1, if def then def.pages else 0 do
-		names[p] = prefix .. Images.heroPage(id, p)
+	for p = 1, if not def then 0 elseif lite then def.litePages else def.pages do
+		names[p] = prefix .. Images.heroPage(id, p, lite)
 	end
 	Images.load(heroKey(id, gray), names, priority)
 end

@@ -8,6 +8,7 @@ local serde = require("@lune/serde")
 local rbx = require("@lune/roblox")
 
 local OUT = process.args[1]
+local PHONE = process.env.CELULAR ~= nil
 local TOPBAR = tonumber(process.args[3] or "110") :: number
 local SCREEN_W, SCREEN_H = string.match(process.args[2] or "1280x720", "(%d+)x(%d+)")
 local SCREEN = rbx.Vector2.new(tonumber(SCREEN_W), tonumber(SCREEN_H))
@@ -229,8 +230,11 @@ local function newWorld(jobId: string, player: any): any
 				return market.owned[id] == true
 			end,
 		},
-		GuiService = { TopbarInset = rbx.Rect.new(TOPBAR, 0, SCREEN.X, 58), GetPropertyChangedSignal = signal },
-		UserInputService = { InputBegan = signal(), InputChanged = W.inputChanged, InputEnded = W.inputEnded },
+		GuiService = { TopbarInset = rbx.Rect.new(TOPBAR, 0, SCREEN.X, 58), GetPropertyChangedSignal = signal, IsTenFootInterface = function()
+			return false
+		end },
+		-- CELULAR=1 roda como celular (toque, sem teclado): usa as animações leves
+		UserInputService = { InputBegan = signal(), InputChanged = W.inputChanged, InputEnded = W.inputEnded, TouchEnabled = PHONE, KeyboardEnabled = not PHONE },
 		SoundService = rbx.Instance.new("Folder"),
 		StarterGui = { SetCoreGuiEnabled = function() end, SetCore = function() end },
 		ContentProvider = { PreloadAsync = function()
