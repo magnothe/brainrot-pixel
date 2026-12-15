@@ -64,3 +64,20 @@
 
 /* a Loja tem muitas abas: mais estreitas, para o × não sair da tela */
 .bl-tabs.is-many .bl-tab { padding-left: 10px; padding-right: 10px; font-size: 17px; white-space: nowrap; }
+
+/* desconto de verdade (valor dos itens comprados separados) */
+.bl-store__buy { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.bl-store__saving { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #3b2418; }
+.bl-store__worth { display: inline-flex; align-items: center; gap: 3px; }
+.bl-store__worth s { font-size: 15px; text-decoration-thickness: 2px; text-decoration-color: var(--tomato); }
+.bl-store__off { padding: 1px 6px; color: #fff; background: var(--tomato); border: 2px solid var(--ink); font-size: 14px; }
+.bl-store__offers.is-combos .bl-store__bigbody { padding-bottom: 54px; }
+
+/* skins do dia */
+.bl-store__daily {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  margin-bottom: 8px; padding: 4px 12px; color: #fff; background: var(--tomato); border: 3px solid var(--ink); font-size: 18px;
+}
+.bl-store__packs.is-skins.is-daily { flex: 0 0 auto; height: 44%; grid-template-columns: repeat(2, 1fr); grid-template-rows: minmax(0, 1fr); margin-bottom: 10px; }
+.bl-store__packs.is-skins:not(.is-daily) { grid-template-columns: repeat(4, 1fr); grid-template-rows: minmax(0, 1fr); }
+.bl-store__pack.bl-store__skin.is-promo { border-color: var(--tomato); box-shadow: 0 0 0 3px #ffd23a inset; }

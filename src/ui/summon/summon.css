@@ -761,3 +761,13 @@
 .bl-luck__opt.is-on { color: #fff; background: var(--basil); box-shadow: inset 0 4px 0 rgba(0, 0, 0, 0.25); }
 .bl-luck__rate { display: flex; justify-content: space-between; }
 .bl-luck__rate b { color: #ffd23a; }
+.bl-pity__beginner {
+  margin-top: 5px;
+  padding: 2px 6px;
+  background: #7a2fb8;
+  border: 2px solid #000;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+}

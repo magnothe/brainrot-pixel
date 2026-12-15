@@ -2,7 +2,7 @@
 import { funds } from '../../core/wallet.js';
 import { useEffect, useRef, useState } from 'react';
 import balance from '../../core/data/balance.json';
-import { canSummon, ensureGachaState, featuredBanner, luckyRates, oddsTable, pullCost, shouldStopAuto, summon } from '../../core/gacha.js';
+import { beginnerCfg, canSummon, ensureGachaState, featuredBanner, isBeginner, luckyRates, oddsTable, pullCost, shouldStopAuto, summon } from '../../core/gacha.js';
 import { RARITIES, rarityIndex, summonablePool } from '../../core/roster.js';
 import { formatNumber, t } from '../../i18n/index.js';
 import { Button, Panel, RarityStars, RarityTag, TitleBand } from '../kit.jsx';
@@ -120,7 +120,10 @@ export function SummonWindow({ save, data, onChange, toast, onStore, onClose }) 
     force((x) => x + 1);
   };
 
-  const pityM = balance.gacha.pityMythic - g.pityMythic;
+  // bônus de iniciante: até o 1º Mítico, chance maior e garantia mais cedo (mostrado aqui e em Ver chances)
+  const beginner = isBeginner(save, data.roster);
+  const pityMax = beginner ? beginnerCfg(balance.gacha).pityMythic : balance.gacha.pityMythic;
+  const pityM = Math.max(1, pityMax - g.pityMythic);
   const pityL = balance.gacha.pityLegendary - g.pityLegendary;
 
   return (
@@ -148,7 +151,7 @@ export function SummonWindow({ save, data, onChange, toast, onStore, onClose }) 
               <span
                 className="bl-pity__fill bl-rainbow"
                 style={{
-                  width: `${(g.pityMythic / balance.gacha.pityMythic) * 100}%`,
+                  width: `${Math.min(100, (g.pityMythic / pityMax) * 100)}%`,
                 }}
               />
             </div>
@@ -156,6 +159,7 @@ export function SummonWindow({ save, data, onChange, toast, onStore, onClose }) 
               {t('summon.pityLegendary', { n: '' })}
               <b className="bl-num">{pityL}</b>
             </div>
+            {beginner && <div className="bl-pity__beginner">{t('summon.beginner', { n: balance.gacha.firstMythic.mult })}</div>}
           </div>
         </div>
 
@@ -244,7 +248,7 @@ export function SummonWindow({ save, data, onChange, toast, onStore, onClose }) 
       </Panel>
 
       {need > 0 && <NeedGemsModal missing={need} save={save} onStore={onStore} onClose={() => setNeed(0)} />}
-      {showOdds && <OddsModal pool={pool} banner={banner} now={now} luck={luck} onClose={() => setShowOdds(false)} />}
+      {showOdds && <OddsModal pool={pool} banner={banner} now={now} luck={luck} beginner={beginner} onClose={() => setShowOdds(false)} />}
 
       {reveal && (
         <Reveal
@@ -341,8 +345,8 @@ function ListTab({ pool }) {
   );
 }
 
-function OddsModal({ pool, banner, now, luck, onClose }) {
-  const odds = oddsTable(pool, balance, banner, now, luck);
+function OddsModal({ pool, banner, now, luck, beginner, onClose }) {
+  const odds = oddsTable(pool, balance, banner, now, luck, beginner);
   return (
     <div className="bl-modal" style={{ zIndex: 70 }} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <Panel title={luck > 1 ? t('luck.oddsTitle', { n: luck }) : t('summon.oddsTitle')} style={{ width: 620, position: 'relative' }}>

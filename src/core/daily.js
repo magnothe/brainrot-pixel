@@ -4,7 +4,7 @@ import { createRng, deriveSeed, pick } from './rng.js';
 import { grantHero } from './gacha.js';
 import { addItems } from './save.js';
 
-const DAY = 86_400_000;
+export const DAY = 86_400_000;
 
 /** Número do dia local (muda à meia-noite do fuso do jogador). */
 export function dayKey(now, tzOffsetMin = 0) {

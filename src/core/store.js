@@ -3,12 +3,16 @@
 // o mesmo recibo nunca entrega duas vezes.
 import store from './data/store.json';
 import { addItems } from './save.js';
-import { SKINS, canBuySkin, giveSkin, ownedSkins } from './skins.js';
+import { SKINS, canBuySkin, giveSkin, isDailySkin, ownedSkins, promoRobux, skinDef } from './skins.js';
 import { addVariant } from './variants.js';
 import { funds, pay } from './wallet.js';
 
 export const STORE = store;
-const SKIN_OFFERS = SKINS.map((s) => ({ id: s.id, tab: 'skins', robux: s.robux, icon: 'star', once: true, skin: true }));
+// cada skin tem a oferta normal e a do dia (_promo), que só vale no dia em que ela está em promoção
+const SKIN_OFFERS = SKINS.flatMap((s) => [
+  { id: s.id, skinId: s.id, tab: 'skins', robux: s.robux, icon: 'star', once: true, skin: true },
+  { id: `${s.id}_promo`, skinId: s.id, tab: 'skins', robux: promoRobux(s), icon: 'star', once: true, skin: true, promo: true },
+]);
 const MAX_RECEIPTS = 200;
 
 export function ensureStore(save) {
@@ -30,7 +34,7 @@ export function robuxOffers(save, tab) {
       let owned = !!p.once && !!s.bought[p.id];
       if (p.pass) owned = !!s.passes[p.pass] || (p.pass === 'speed3' && maxSpeed(save) >= 3); // já vem no 5× e no Passe Brainrot
       if (p.hero) owned = !!save.heroes[p.hero.id]?.variants?.[p.hero.variant];
-      if (p.skin) owned = !!ownedSkins(save)[p.id]; // também dá para comprar com moeda do jogo
+      if (p.skin) owned = !!ownedSkins(save)[p.skinId]; // também dá para comprar com moeda do jogo
       return { ...p, owned, double: !!p.firstDouble && !s.bought[p.id] };
     });
 }
@@ -67,22 +71,56 @@ export function maxSpeed(save) {
  * Entrega um produto já pago em Robux.
  * @returns {{ok:boolean, reason?:string, duplicate?:boolean, gems?:number}}
  */
-export function grantRobux(save, productId, receiptId, now = 0) {
+export function grantRobux(save, productId, receiptId, now = 0, day = null) {
   const s = ensureStore(save);
   if (s.receipts.includes(receiptId)) return { ok: true, duplicate: true };
   const p = robuxOffers(save).find((x) => x.id === productId);
   if (!p) return { ok: false, reason: 'missing' };
   if (p.owned) return { ok: false, reason: 'owned' };
-  if (p.skin && !canBuySkin(save, p.id)) return { ok: false, reason: 'noHero' };
+  if (p.skin && !canBuySkin(save, p.skinId)) return { ok: false, reason: 'noHero' };
+  if (p.promo && day != null && !isDailySkin(p.skinId, day)) return { ok: false, reason: 'promoOver' };
   const mult = p.double ? 2 : 1;
   give(save, p.grant, mult);
   if (p.hero) giveHero(save, p.hero, now);
   if (p.pass) s.passes[p.pass] = true;
-  if (p.skin) giveSkin(save, p.id);
+  if (p.skin) giveSkin(save, p.skinId);
   if (p.card) s.card.daysLeft += p.card.days;
   s.bought[p.id] = (s.bought[p.id] ?? 0) + 1;
   s.receipts = [...s.receipts, receiptId].slice(-MAX_RECEIPTS);
   return { ok: true, gems: (p.grant?.gems ?? 0) * mult };
+}
+
+/**
+ * Quanto o pacote valeria em Robux comprando tudo separado, pelos preços da própria loja: gemas e ouro pelo
+ * pacote mais barato, invocação grátis pelo preço de uma invocação, pergaminho grande pelo preço em gemas, cartão
+ * pelas gemas de todos os dias e a skin do dia pelo preço normal. null = não dá para comparar (passe, herói).
+ */
+export function offerWorth(p, balance) {
+  if (p.promo) return skinDef(p.skinId)?.robux ?? null;
+  const g = STORE.robux.find((x) => x.id === 'gems_1');
+  const o = STORE.robux.find((x) => x.id === 'rgold_1');
+  const sc = STORE.gems.find((x) => x.id === 'scrolls_1');
+  const gemRate = g.grant.gems / g.robux;
+  const goldRate = o.grant.gold / o.robux;
+  const scrollGems = sc.gems / sc.grant.items.scroll_l;
+  let gems = 0;
+  let gold = 0;
+  if (p.grant) {
+    gems += (p.grant.gems ?? 0) * (p.double ? 2 : 1);
+    gems += (p.grant.freeSummons ?? 0) * balance.gacha.costs['1'];
+    gems += (p.grant.items?.scroll_l ?? 0) * scrollGems;
+    gold += p.grant.gold ?? 0;
+  }
+  if (p.card) gems += p.card.days * p.card.gemsPerDay;
+  const value = Math.floor(gems / gemRate + gold / goldRate);
+  return value > 0 ? value : null;
+}
+
+/** Desconto de verdade em relação a offerWorth (só mostra a partir de 15%). */
+export function offerSaving(p, balance) {
+  const value = offerWorth(p, balance);
+  if (!value || p.robux > value * 0.85) return null;
+  return { value, pct: Math.floor((1 - p.robux / value) * 100) };
 }
 
 /** Compra com gemas (ouro, pergaminhos, Turbo). */

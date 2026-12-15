@@ -46,6 +46,27 @@ export function luckyRates(rates, luck = 1) {
   return { ...rates, Comum: (rates.Comum / low) * left, Raro: (rates.Raro / low) * left, Lendario, Mitico };
 }
 
+/** Ainda não tirou nenhum Mítico? (bônus de iniciante). Saves antigos: olha os heróis que já tem. */
+export function isBeginner(save, roster) {
+  const got = save.gacha?.gotMythic;
+  if (got != null) return !got;
+  return !Object.keys(save.heroes ?? {}).some((id) => roster.find((h) => h.id === id)?.rarity === 'Mitico');
+}
+
+/** Bônus de iniciante: Mítico × mult (o ganho sai de Comum e Raro) e a garantia de Mítico chega antes. */
+export function beginnerCfg(cfg) {
+  const b = cfg.firstMythic;
+  const r = cfg.rates;
+  const Mitico = r.Mitico * b.mult;
+  const low = r.Comum + r.Raro;
+  const left = Math.max(0, low - (Mitico - r.Mitico));
+  return {
+    ...cfg,
+    rates: { ...r, Comum: (r.Comum / low) * left, Raro: (r.Raro / low) * left, Mitico },
+    pityMythic: Math.min(cfg.pityMythic, b.pity),
+  };
+}
+
 /**
  * Banner em destaque: 2 Lendários/Míticos que trocam a cada N dias.
  * @returns {{heroes: object[], startsAt:number, endsAt:number}}
@@ -97,7 +118,10 @@ function pityRarity(g, rng, cfg, minRarity, hasHeroes) {
     rarity = rollRarity(rng, cfg.rates, minRarity);
     if (minRarity) pity = 'tenPull';
   }
-  if (rarity === 'Mitico') g.pityMythic = 0;
+  if (rarity === 'Mitico') {
+    g.pityMythic = 0;
+    g.gotMythic = true;
+  }
   if (rarityIndex(rarity) >= rarityIndex('Lendario')) g.pityLegendary = 0;
   return { rarity, pity };
 }
@@ -155,6 +179,8 @@ export function summon(save, { banner = 'standard', count = 1, free = false, luc
 
   const g = ensureGachaState(save);
   const rng = g.rng;
+  g.gotMythic ??= !isBeginner(save, roster);
+  const bcfg = beginnerCfg(cfg);
   const pool = summonablePool(roster, manifestIds);
   const featured = banner === 'featured' ? featuredBanner(pool, now, balance).heroes : [];
   const rarityHas = new Set(pool.map((h) => h.rarity));
@@ -170,7 +196,7 @@ export function summon(save, { banner = 'standard', count = 1, free = false, luc
     let hasMin = false;
     for (let i = 0; i < size; i++) {
       const last = size === 10 && i === size - 1;
-      const { rarity, pity } = pityRarity(g, rng, cfg, last && !hasMin ? cfg.tenPullMinRarity : null, hasHeroes);
+      const { rarity, pity } = pityRarity(g, rng, g.gotMythic ? cfg : bcfg, last && !hasMin ? cfg.tenPullMinRarity : null, hasHeroes);
       if (rarityIndex(rarity) >= minIdx) hasMin = true;
       const { hero, featured: isFeatured } = pickHero(rng, rarity, pool, banner, featured, cfg);
       const r = { rarity, pity, heroId: hero?.id ?? null, featured: isFeatured };
@@ -198,9 +224,10 @@ export function shouldStopAuto(save, lastResults, balance, luck = 1) {
 }
 
 /** Tabela de chances para "Ver chances": por raridade e por herói. */
-export function oddsTable(pool, balance, banner = 'standard', now = 0, luck = 1) {
+export function oddsTable(pool, balance, banner = 'standard', now = 0, luck = 1, beginner = false) {
   const cfg = balance.gacha;
-  const rates = luckyRates(cfg.rates, luck);
+  const lucky = luckyRates(cfg.rates, luck);
+  const rates = beginner ? beginnerCfg({ ...cfg, rates: lucky }).rates : lucky;
   const featured = banner === 'featured' ? featuredBanner(pool, now, balance).heroes : [];
   return RARITIES.map((rarity) => {
     const rate = rates[rarity];

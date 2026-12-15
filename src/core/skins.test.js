@@ -4,7 +4,7 @@ import { balance, hero, manifest, roster } from './testUtils.js';
 import { createBattle } from './battle.js';
 import { heroInfo } from './heroes.js';
 import { activeTeamSpecs, createNewSave } from './save.js';
-import { SKINS, buySkin, equipSkin, skinDef, skinPrice, wornSkin } from './skins.js';
+import { SKINS, buySkin, dailySkins, equipSkin, isDailySkin, promoRobux, skinDef, skinPrice, wornSkin } from './skins.js';
 import { grantRobux, robuxOffers } from './store.js';
 
 const fresh = () => {
@@ -44,7 +44,34 @@ describe('skins', () => {
     delete s.heroes.brr06;
     expect(grantRobux(s, 'skin_brr', 'a')).toEqual({ ok: false, reason: 'noHero' });
     expect(grantRobux(s, 'skin_tralalero', 'b').ok).toBe(true);
-    expect(robuxOffers(s, 'skins').filter((p) => p.owned).map((p) => p.id)).toEqual(['skin_tralalero']);
+    expect(robuxOffers(s, 'skins').filter((p) => p.owned && !p.promo).map((p) => p.id)).toEqual(['skin_tralalero']);
+  });
+
+  it('todo dia 2 skins com 40% de desconto, as mesmas para todos', () => {
+    expect(dailySkins(10)).toHaveLength(2);
+    expect(dailySkins(10)).toEqual(dailySkins(10));
+    expect(dailySkins(10)).not.toEqual(dailySkins(11));
+    const seen = new Set();
+    for (let d = 0; d < 10; d++) dailySkins(d).forEach((id) => seen.add(id));
+    expect(seen.size).toBe(SKINS.length); // todas passam pela oferta
+    expect(promoRobux({ robux: 299 })).toBe(179);
+    expect(promoRobux({ robux: 199 })).toBe(119);
+  });
+
+  it('oferta do dia: preço menor em moeda do jogo e em Robux, só no dia certo', () => {
+    const day = [...Array(10).keys()].find((d) => isDailySkin('skin_tungtung', d));
+    const other = [...Array(10).keys()].find((d) => !isDailySkin('skin_tungtung', d));
+    const s = fresh();
+    const { coin, price } = skinPrice(skinDef('skin_tungtung'));
+    s.wallet[coin] = Math.floor(price * 0.6);
+    expect(buySkin(s, 'skin_tungtung', balance, other).ok).toBe(false);
+    expect(buySkin(s, 'skin_tungtung', balance, day).ok).toBe(true);
+    expect(s.wallet[coin]).toBe(0);
+    const s2 = fresh();
+    expect(grantRobux(s2, 'skin_tungtung_promo', 'a', 0, other).reason).toBe('promoOver');
+    expect(grantRobux(s2, 'skin_tungtung_promo', 'b', 0, day).ok).toBe(true);
+    expect(wornSkin(s2.heroes.tungtung)).toBe('skin_tungtung');
+    expect(robuxOffers(s2, 'skins').find((p) => p.id === 'skin_tungtung').owned).toBe(true);
   });
 
   it('muda só o visual: aparece na luta e não mexe na força', () => {

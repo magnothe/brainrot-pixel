@@ -31,9 +31,27 @@ export function canBuySkin(save, id) {
 /** Moeda do jogo em que ela também é vendida. */
 export const skinPrice = (def) => (def.gems ? { coin: 'gems', price: def.gems } : { coin: 'gold', price: def.gold });
 
-export function buySkin(save, id, balance) {
+// Todo dia, duas skins ficam à venda com desconto (as mesmas para todos os jogadores)
+export const DAILY_SKINS = 2;
+export const SKIN_PROMO = 0.6; // paga 60% do preço: 40% de desconto de verdade
+
+export function dailySkins(day) {
+  const pool = SKINS.map((s) => s.id);
+  if (pool.length <= DAILY_SKINS) return pool;
+  const start = (day * DAILY_SKINS) % pool.length;
+  return Array.from({ length: DAILY_SKINS }, (_, i) => pool[(start + i) % pool.length]);
+}
+
+export const isDailySkin = (id, day) => dailySkins(day).includes(id);
+
+/** Preço em Robux da oferta do dia: 299 → 179, 199 → 119. */
+export const promoRobux = (def) => Math.floor((def.robux * SKIN_PROMO) / 10) * 10 + 9;
+
+/** day: com ele, a skin do dia sai pelo preço da oferta. */
+export function buySkin(save, id, balance, day) {
   if (!canBuySkin(save, id)) return { ok: false, reason: 'missing' };
-  const { coin, price } = skinPrice(skinDef(id));
+  const { coin, price: full } = skinPrice(skinDef(id));
+  const price = day != null && isDailySkin(id, day) ? Math.floor(full * SKIN_PROMO) : full;
   const have = funds(save, coin, balance);
   if (have < price) return { ok: false, reason: 'noFunds', coin, missing: price - have };
   pay(save, coin, price, balance);

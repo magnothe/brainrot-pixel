@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { balance, hero } from './testUtils.js';
 import { createNewSave, migrateSave } from './save.js';
-import { STORE, maxSpeed, boostReward, buyWithGems, cardReady, claimCard, grantRobux, robuxOffers, turboLeft } from './store.js';
+import { STORE, maxSpeed, boostReward, buyWithGems, cardReady, claimCard, grantRobux, offerSaving, offerWorth, robuxOffers, turboLeft } from './store.js';
 
 const fresh = () => createNewSave(balance, 0, 1);
 
@@ -107,5 +107,22 @@ describe('loja premium', () => {
     delete old.store;
     const s = migrateSave(old, balance, 0);
     expect(boostReward(s, { gold: 1 }, 0).gold).toBe(1);
+  });
+
+  it('desconto mostrado é de verdade: valor dos itens comprados separados na própria loja', () => {
+    const offers = robuxOffers(fresh());
+    const combos = offers.filter((p) => p.tab === 'combos');
+    expect(combos).toHaveLength(4);
+    for (const p of combos) {
+      const s = offerSaving(p, balance);
+      expect(s.value).toBe(offerWorth(p, balance));
+      expect(s.value).toBeGreaterThan(p.robux);
+      expect(s.pct).toBe(Math.floor((1 - p.robux / s.value) * 100));
+    }
+    // pacote de gemas em preço cheio não ganha preço riscado; passe não tem como comparar
+    expect(offerSaving({ ...offers.find((p) => p.id === 'gems_1'), double: false }, balance)).toBeNull();
+    expect(offerWorth(offers.find((p) => p.id === 'vip'), balance)).toBeNull();
+    const promo = offers.find((p) => p.id === 'skin_tungtung_promo');
+    expect(offerSaving(promo, balance)).toEqual({ value: offers.find((p) => p.id === 'skin_tungtung').robux, pct: expect.any(Number) });
   });
 });

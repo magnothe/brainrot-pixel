@@ -57,8 +57,27 @@ describe('modo infinito', () => {
   });
 
   it('recompensas da seção 8', () => {
-    const r = waveReward(10, { isBoss: true, newRecord: true }, createRng(1), { ...balance, rewards: { ...balance.rewards, itemChance: 0 } });
-    expect(r).toEqual({ gold: 60, xp: 44, gems: 48, items: { scroll_m: 1 } });
+    const quiet = { ...balance, rewards: { ...balance.rewards, itemChance: 0, luckyChance: 0, jackpotChance: 0 } };
+    const r = waveReward(10, { isBoss: true, newRecord: true }, createRng(1), quiet);
+    expect(r).toEqual({ gold: 60, xp: 44, gems: 162, items: { scroll_l: 1 }, freeSummons: 1 });
+  });
+
+  it('sorte nas ondas: ~6% ganham gemas a mais e o jackpot raro dá invocações grátis', () => {
+    const rng = createRng(5);
+    let lucky = 0;
+    let jackpot = 0;
+    for (let i = 0; i < 40_000; i++) {
+      const r = waveReward(3, {}, rng, balance);
+      if (r.lucky === 'lucky') lucky++;
+      if (r.lucky === 'jackpot') {
+        jackpot++;
+        expect(r.gems).toBe(balance.rewards.jackpotGems);
+        expect(r.freeSummons).toBe(balance.rewards.jackpotFreeSummons);
+      }
+    }
+    expect(lucky / 40_000).toBeCloseTo(0.06, 1);
+    expect(jackpot / 40_000).toBeGreaterThan(0.002);
+    expect(jackpot / 40_000).toBeLessThan(0.009);
   });
 
   it('vence ondas, avança e guarda o recorde', () => {

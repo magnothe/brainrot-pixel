@@ -1,9 +1,10 @@
 // Loja Premium (Robux) e compras com gemas. As regras ficam em core/store.js; o pagamento, em storage/payments.js.
 import { useEffect, useState } from 'react';
 import balance from '../../core/data/balance.json';
-import { buyWithGems, cardReady, claimCard, ensureStore, gemOffers, grantRobux, robuxOffers, turboLeft } from '../../core/store.js';
+import { buyWithGems, cardReady, claimCard, ensureStore, gemOffers, grantRobux, offerSaving, robuxOffers, turboLeft } from '../../core/store.js';
 import { funds } from '../../core/wallet.js';
-import { buySkin, equipSkin, skinDef, skinPrice, wornSkin } from '../../core/skins.js';
+import { SKIN_PROMO, buySkin, equipSkin, isDailySkin, skinDef, skinPrice, wornSkin } from '../../core/skins.js';
+import { DAY } from '../../core/daily.js';
 import { canPurchase, purchase } from '../../storage/payments.js';
 import { sfx } from '../../audio/audio.js';
 import { formatNumber, t } from '../../i18n/index.js';
@@ -13,11 +14,11 @@ import { Button, CurrencyChip, Panel, RarityTag } from '../kit.jsx';
 import { SpriteView } from '../SpriteView.jsx';
 import { VariantTag } from '../VariantArt.jsx';
 import { Modal } from '../Modal.jsx';
-import { PixelIcon } from '../PixelIcon.jsx';
+import { ItemIcon, PixelIcon } from '../PixelIcon.jsx';
 import { ScreenFrame, currentDay } from './EconomyScreens.jsx';
 import './store.css';
 
-const TABS = ['vip', 'offers', 'skins', 'heroes', 'gems', 'gold', 'boost'];
+const TABS = ['vip', 'offers', 'combos', 'skins', 'heroes', 'gems', 'gold', 'boost'];
 const GRANT_ICON = { gems: 'gem', gold: 'coin', freeSummons: 'pizza' };
 
 export function formatTurbo(ms) {
@@ -32,13 +33,13 @@ function GrantList({ grant }) {
   if (!grant) return null;
   const rows = [
     ...['gems', 'gold', 'freeSummons'].filter((k) => grant[k]).map((k) => [GRANT_ICON[k], grant[k], t(`store.grant.${k}`)]),
-    ...Object.entries(grant.items ?? {}).map(([id, n]) => ['scroll', n, t(`item.${id}`)]),
+    ...Object.entries(grant.items ?? {}).map(([id, n]) => [id, n, t(`item.${id}`), true]),
   ];
   return (
     <ul className="bl-store__grant">
-      {rows.map(([icon, n, label]) => (
+      {rows.map(([icon, n, label, item]) => (
         <li key={label}>
-          <PixelIcon name={icon} size={18} /> <b className="bl-num">{formatNumber(n)}</b> {label}
+          {item ? <ItemIcon id={icon} size={18} /> : <PixelIcon name={icon} size={18} />} <b className="bl-num">{formatNumber(n)}</b> {label}
         </li>
       ))}
     </ul>
@@ -51,6 +52,21 @@ function RobuxPrice({ n }) {
       <PixelIcon name="robux" size={20} />
       <span className="bl-num">{formatNumber(n)}</span>
     </>
+  );
+}
+
+/** Desconto de verdade: o valor riscado é quanto custaria comprar tudo separado na própria loja. */
+function Saving({ p }) {
+  const s = !p.owned && offerSaving(p, balance);
+  if (!s) return null;
+  return (
+    <span className="bl-store__saving">
+      <span className="bl-store__worth">
+        {t('store.worth')} <PixelIcon name="robux" size={14} />
+        <s className="bl-num">{formatNumber(s.value)}</s>
+      </span>
+      <span className="bl-store__off bl-num">-{s.pct}%</span>
+    </span>
   );
 }
 
@@ -83,16 +99,19 @@ function HeroOffer({ p, hero, onBuy }) {
 /** Skin à venda: por Robux ou por moeda do jogo. Comprada, dá para vestir e tirar aqui mesmo. */
 function SkinOffer({ p, save, hero, onBuy, onSpend, onWear }) {
   const own = save.heroes[hero.id];
-  const { coin, price } = skinPrice(skinDef(p.id));
-  const worn = wornSkin(own) === p.id;
+  const { coin, price: full } = skinPrice(skinDef(p.skinId));
+  const price = p.promo ? Math.floor(full * SKIN_PROMO) : full;
+  const worn = wornSkin(own) === p.skinId;
   return (
-    <div className={`bl-store__pack bl-store__hero bl-store__skin bl-rarity--${hero.rarity}`}>
-      <SpriteView id={p.id} anim="idle" width="100%" height="100%" />
+    <div className={`bl-store__pack bl-store__hero bl-store__skin bl-rarity--${hero.rarity} ${p.promo ? 'is-promo' : ''}`}>
+      {p.promo && !p.owned && <span className="bl-store__double">{t('skin.dailyTag')}</span>}
+      <SpriteView id={p.skinId} anim="idle" width="100%" height="100%" />
       <div className="bl-store__skinbody">
-        <b className="bl-store__name">{t(`store.${p.id}`)}</b>
+        <b className="bl-store__name">{t(`store.${p.skinId}`)}</b>
         <span className="bl-label">{hero.name}</span>
+        {p.promo && own && <Saving p={p} />}
         {p.owned ? (
-          <Button variant={worn ? 'neutral' : 'primary'} className="bl-store__robux" disabled={!own} onClick={() => onWear(worn ? null : p.id)}>
+          <Button variant={worn ? 'neutral' : 'primary'} className="bl-store__robux" disabled={!own} onClick={() => onWear(worn ? null : p.skinId)}>
             {t(worn ? 'skin.takeOff' : 'skin.use')}
           </Button>
         ) : own ? (
@@ -110,6 +129,34 @@ function SkinOffer({ p, save, hero, onBuy, onSpend, onWear }) {
           <span className="bl-store__skinlock">{t('skin.needHero')}</span>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Combos: vários itens juntos, com o desconto de verdade em destaque. */
+function CombosTab({ offers, onBuy }) {
+  const best = offers.reduce((a, p) => ((offerSaving(p, balance)?.pct ?? 0) > (offerSaving(a, balance)?.pct ?? 0) ? p : a), offers[0]);
+  return (
+    <div className="bl-store__offers is-combos">
+      {offers.map((p) => (
+        <div key={p.id} className={`bl-store__big is-${p.id}`}>
+          {p === best && <span className="bl-store__double">{t('store.bestDeal')}</span>}
+          <div className="bl-store__bigart">
+            <PixelIcon name={p.icon} size={88} />
+          </div>
+          <div className="bl-store__bigbody">
+            <b className="bl-store__name">{t(`store.${p.id}`)}</b>
+            <p>{t(`store.${p.id}.desc`)}</p>
+            <GrantList grant={p.grant} />
+          </div>
+          <div className="bl-store__buy">
+            <Saving p={p} />
+            <Button variant="danger" className="bl-store__robux" onClick={() => onBuy(p)}>
+              <RobuxPrice n={p.robux} />
+            </Button>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -132,7 +179,10 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
     setNow(Date.now());
   };
 
-  const offerName = (p) => (p.hero ? `${roster.find((h) => h.id === p.hero.id).name} (${t(`variant.${p.hero.variant}`)})` : t(`store.${p.id}`));
+  const offerName = (p) =>
+    p.hero ? `${roster.find((h) => h.id === p.hero.id).name} (${t(`variant.${p.hero.variant}`)})` : t(`store.${p.skinId ?? p.id}`);
+  // as skins do dia trocam à meia-noite (horário do aparelho)
+  const dayEndsIn = (day + 1) * DAY + new Date(now).getTimezoneOffset() * 60_000 - now;
 
   // sem compra de verdade na web: só a conta de teste abre a confirmação
   const ask = (p) => (canPurchase() ? setConfirm(p) : toast(t('store.onlyRoblox')));
@@ -143,7 +193,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
     setBusy(false);
     setConfirm(null);
     if (!r.ok) return;
-    const got = grantRobux(save, p.id, r.receiptId, Date.now());
+    const got = grantRobux(save, p.id, r.receiptId, Date.now(), currentDay());
     if (got.ok) done(t('store.thanks', { name: offerName(p) }), p.id);
   };
   const spend = (p) => {
@@ -155,7 +205,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
     }
   };
   const spendSkin = (p) => {
-    const r = buySkin(save, p.id, balance);
+    const r = buySkin(save, p.skinId, balance, currentDay());
     if (r.ok) done(t('store.thanks', { name: offerName(p) }), p.id);
     else if (r.reason === 'noFunds') {
       toast(t(`need.${r.coin}`, { n: formatNumber(r.missing) }));
@@ -167,6 +217,10 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
     sfx('claim');
     onChange();
     setNow(Date.now());
+  };
+  const skinCard = (p) => {
+    const hero = roster.find((h) => h.id === skinDef(p.skinId).hero);
+    return <SkinOffer key={p.id} p={p} save={save} hero={hero} onBuy={() => ask(p)} onSpend={() => spendSkin(p)} onWear={(id) => wear(hero.id, id)} />;
   };
   const card = () => {
     const g = claimCard(save, day);
@@ -206,13 +260,18 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
                     </Button>
                   )}
                 </div>
-                <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => ask(p)}>
-                  {p.owned ? t('store.owned') : <RobuxPrice n={p.robux} />}
-                </Button>
+                <div className="bl-store__buy">
+                  <Saving p={p} />
+                  <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => ask(p)}>
+                    {p.owned ? t('store.owned') : <RobuxPrice n={p.robux} />}
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
         )}
+
+        {tab === 'combos' && <CombosTab offers={robuxOffers(save, 'combos')} onBuy={ask} />}
 
         {tab === 'vip' &&
           robuxOffers(save, 'vip').map((p) => (
@@ -243,11 +302,19 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
 
         {tab === 'skins' && (
           <>
+            <div className="bl-store__daily">
+              <b>{t('skin.dailyTitle')}</b>
+              <span className="bl-num">{t('skin.dailyEnds', { time: formatTurbo(dayEndsIn) })}</span>
+            </div>
+            <div className="bl-store__packs is-skins is-daily">
+              {robuxOffers(save, 'skins')
+                .filter((p) => p.promo && isDailySkin(p.skinId, day))
+                .map((p) => skinCard(p))}
+            </div>
             <div className="bl-store__packs is-skins">
-              {robuxOffers(save, 'skins').map((p) => {
-                const hero = roster.find((h) => h.id === skinDef(p.id).hero);
-                return <SkinOffer key={p.id} p={p} save={save} hero={hero} onBuy={() => ask(p)} onSpend={() => spendSkin(p)} onWear={(id) => wear(hero.id, id)} />;
-              })}
+              {robuxOffers(save, 'skins')
+                .filter((p) => !p.promo && !isDailySkin(p.skinId, day))
+                .map((p) => skinCard(p))}
             </div>
             <div className="bl-label bl-store__note">{t('skin.note')}</div>
           </>
@@ -269,6 +336,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
                 <span className="bl-label">
                   {p.pass ? t(`store.${p.id}.desc`) : p.double ? t('store.afterDouble', { n: formatNumber(p.grant.gems) }) : t(`store.grant.${tab}`)}
                 </span>
+                <Saving p={p} />
                 <Button variant="danger" className="bl-store__robux" disabled={p.owned} onClick={() => ask(p)}>
                   {p.owned ? t('store.owned') : <RobuxPrice n={p.robux} />}
                 </Button>
@@ -302,7 +370,7 @@ export function StoreScreen({ save, roster, tab: firstTab = 'offers', onChange, 
         <Modal title={t('store.confirmTitle')} onClose={() => !busy && setConfirm(null)} width={480}>
           <div className="bl-store__confirm">
             {confirm.skin ? (
-              <SpriteView id={confirm.id} anim="victory" then="idle" width={240} height={180} />
+              <SpriteView id={confirm.skinId} anim="victory" then="idle" width={240} height={180} />
             ) : confirm.hero ? (
               <SpriteView id={confirm.hero.id} anim="victory" then="idle" variant={confirm.hero.variant} width={220} height={150} />
             ) : (

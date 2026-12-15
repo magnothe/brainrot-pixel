@@ -234,6 +234,7 @@ export function BattleScreen({ account } = {}) {
         for (const ev of events) {
           if (ev.type === 'waveWin') {
             const ups = applyReward(save, boostReward(save, ev.reward, Date.now()), balance);
+            save.freeSummons += ev.reward.freeSummons ?? 0;
             recordWave(save, { wave: ev.wave, nextWave: Math.min(ev.wave + 1, run.maxWave), best: run.best, won: true });
             for (const n of weaponNotes(tryDropWeapon(save, Math.random, ev.boss ? 'bossWave' : 'wave'))) note(...n);
             dirty.current = true;
@@ -241,7 +242,10 @@ export function BattleScreen({ account } = {}) {
               note(t('hud.levelUp', { n: save.player.level }), 'good');
               if (!document.hidden) sfx('levelUp');
             }
+            if (ev.reward.lucky === 'jackpot') note(t('hud.jackpot', { gems: balance.rewards.jackpotGems, n: balance.rewards.jackpotFreeSummons }), 'good');
+            else if (ev.reward.lucky === 'lucky') note(t('hud.lucky', { gems: balance.rewards.luckyGems }), 'good');
             if (ev.boss) note(t('hud.bossReward', { gems: ev.reward.gems }), 'good');
+            if (ev.boss && balance.rewards.bossFreeSummons) note(t('hud.bossSummon', { n: balance.rewards.bossFreeSummons }), 'good');
             for (const id of Object.keys(ev.reward.items))
               if (!ev.boss || id !== balance.rewards.bossItem) note(t('hud.item', { name: t(`item.${id}`) }));
           } else if (ev.type === 'waveCap') {

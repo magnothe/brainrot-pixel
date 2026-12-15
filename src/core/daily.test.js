@@ -62,7 +62,7 @@ describe('loja', () => {
 });
 
 describe('missões', () => {
-  it('progresso conta a partir do começo do dia e dá ~245 gemas', () => {
+  it('progresso conta a partir do começo do dia e dá ~330 gemas', () => {
     const s = fresh();
     s.stats.wavesWon = 100; // antes do dia
     let list = missionList(s, 10, balance);
@@ -83,8 +83,8 @@ describe('missões', () => {
     expect(allMissionsState(s, 10, balance).ready).toBe(true);
     total += claimAllBonus(s, 10, balance).gems;
     expect(claimAllBonus(s, 10, balance)).toBe(null);
-    expect(total).toBe(245);
-    expect(s.wallet.gems).toBe(g0 + 245);
+    expect(total).toBe(330);
+    expect(s.wallet.gems).toBe(g0 + 330);
     expect(s.inventory.raid_key).toBe(1);
     // dia novo: tudo zera
     list = missionList(s, 11, balance);
