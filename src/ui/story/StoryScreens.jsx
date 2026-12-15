@@ -3,9 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import balance from '../../core/data/balance.json';
 import story from '../../core/data/story.json';
-import itemsData from '../../core/data/items.json';
-
-const ITEM_ICON = Object.fromEntries(itemsData.items.map((it) => [it.id, it.icon]));
 import {
   STAGES_PER_CHAPTER, chapterBoss, chapterById, chapterCycle, chapterPool, chapterStars, cycleChapters, isChapterUnlocked,
   isStageCleared, isStageUnlocked, maxUnlockedCycle, nextStage, stageInfo, stageProgress, stageRewardPreview,
@@ -17,7 +14,7 @@ import { createWorldMap } from '../../render/worldmap.js';
 import { formatNumber, t } from '../../i18n/index.js';
 import { Button, Panel, TitleBand } from '../kit.jsx';
 import { Modal } from '../Modal.jsx';
-import { PixelIcon } from '../PixelIcon.jsx';
+import { ItemIcon, PixelIcon } from '../PixelIcon.jsx';
 import { SpriteView } from '../SpriteView.jsx';
 import { Silhouette } from '../HeroCard.jsx';
 import { sfx } from '../../audio/audio.js';
@@ -66,7 +63,7 @@ export function RewardList({ r }) {
       )}
       {Object.entries(r.items ?? {}).map(([id, n]) => (
         <span key={id} className="bl-reward" title={t(`item.${id}`)}>
-          <PixelIcon name={ITEM_ICON[id] ?? 'scroll'} size={18} />
+          <ItemIcon id={id} size={18} />
           <span>{t(`itemShort.${id}`)}</span>
           {n > 1 && <span className="bl-num">×{n}</span>}
         </span>

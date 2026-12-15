@@ -1,5 +1,6 @@
 // Ícones em pixel art próprios, desenhados como grade de caracteres → SVG.
 import { memo } from 'react';
+import itemsData from '../core/data/items.json';
 
 const PALETTE = {
   k: '#2a1a12', // contorno
@@ -300,6 +301,14 @@ function gridToRects(grid, palette) {
     }
   });
   return rects;
+}
+
+const ITEM_DEFS = Object.fromEntries(itemsData.items.map((it) => [it.id, it]));
+
+/** Ícone de um item do catálogo pelo id, com as cores dele (pergaminho se não existir). */
+export function ItemIcon({ id, size = 24 }) {
+  const def = ITEM_DEFS[id];
+  return <PixelIcon name={def?.icon ?? 'scroll'} size={size} palette={def?.palette} />;
 }
 
 export const PixelIcon = memo(function PixelIcon({ name, size = 24, title, palette, style, className }) {

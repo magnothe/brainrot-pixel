@@ -16,7 +16,7 @@ import { formatNumber, t } from '../../i18n/index.js';
 import { Bar, Button, Panel, RarityStars, RarityTag, TitleBand } from '../kit.jsx';
 import { HeroCard } from '../HeroCard.jsx';
 import { Modal } from '../Modal.jsx';
-import { PixelIcon } from '../PixelIcon.jsx';
+import { ItemIcon, PixelIcon } from '../PixelIcon.jsx';
 import { SpriteView } from '../SpriteView.jsx';
 import { WeaponIcon } from '../weapons/WeaponIcon.jsx';
 import { WeaponPickModal, bonusLines, weaponName } from '../weapons/WeaponView.jsx';
@@ -581,7 +581,7 @@ function EvolveModal({ save, hero, onClose, onChanged, toast, onStore }) {
               <div className="bl-evolve__inv">
                 {SCROLL_IDS_UI.map((id) => (
                   <span key={id} className="bl-evolve__scroll">
-                    <PixelIcon name="scroll" size={18} />
+                    <ItemIcon id={id} size={18} />
                     <span>
                       {t(`item.${id}`)} <span className="bl-num">({balance.level.scrolls[id]} XP)</span>
                     </span>

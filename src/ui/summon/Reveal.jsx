@@ -5,7 +5,7 @@ import { rarityIndex } from '../../core/roster.js';
 import { heroSkills } from '../../core/skills.js';
 import { t } from '../../i18n/index.js';
 import { Button, RarityStars } from '../kit.jsx';
-import { PixelIcon } from '../PixelIcon.jsx';
+import { ItemIcon, PixelIcon } from '../PixelIcon.jsx';
 import { SpriteView } from '../SpriteView.jsx';
 import { assetUrl, loadGameData, loadSheet } from '../../render/assets.js';
 import { sfx, sfxOpen } from '../../audio/audio.js';
@@ -13,7 +13,6 @@ import { VariantImg, VariantTag } from '../VariantArt.jsx';
 import { useGameData } from '../useGameData.js';
 
 const GEM = { Lendario: { a: '#d98a12', A: '#ffd84a' }, Mitico: { a: '#b32a9a', A: '#ff8af0' } };
-const ITEM_ICON = { scroll_s: 'scroll', scroll_m: 'scroll', scroll_l: 'scroll' };
 
 export function fallbackLabel(fb) {
   if (!fb) return '';
@@ -242,7 +241,7 @@ function BigCard({ result, hero }) {
               <SpriteView id={hero.id} anim="summon" then="idle" restartDelay={null} width="100%" height="100%" variant={variant} aura={result.rarity} />
             ) : (
               <div className="bl-bigcard__item">
-                <PixelIcon name={result.fallback?.coins ? 'brainCoin' : ITEM_ICON[Object.keys(result.fallback?.items ?? {})[0]] ?? 'scroll'} size={120} />
+                {result.fallback?.coins ? <PixelIcon name="brainCoin" size={120} /> : <ItemIcon id={Object.keys(result.fallback?.items ?? {})[0]} size={120} />}
               </div>
             )}
           </div>
@@ -297,7 +296,7 @@ function MiniCard({ result, hero, delay, still }) {
             <SpriteView id={hero.id} anim="idle" width="100%" height="100%" variant={variant} />
           )
         ) : (
-          <PixelIcon name={result.fallback?.coins ? 'brainCoin' : 'scroll'} size={40} />
+          result.fallback?.coins ? <PixelIcon name="brainCoin" size={40} /> : <ItemIcon id={Object.keys(result.fallback?.items ?? {})[0]} size={40} />
         )}
       </div>
       <div className={`bl-minicard__name ${hero?.name.length > 20 ? 'is-long' : ''}`}>{hero ? hero.name : shortFallback(result.fallback)}</div>
