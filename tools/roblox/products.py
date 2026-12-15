@@ -37,8 +37,10 @@ def number(n):
 def offers():
     text, roster = read('src/i18n/pt.json'), {h['id']: h for h in read('public/assets/roster.json')}
     out = []
+    sent = (ROOT / 'src/shared/Data/ImageIds.luau').read_text(encoding='utf8')
     skins = [{**s, 'type': 'product', 'tab': 'skins', 'skin': s['hero']} for s in read('src/core/data/skins.json')['list']
-             if (WEB / 'art/sprites' / f"{s['id']}.png").exists()]  # só as que já têm arte
+             if (WEB / 'art/sprites' / f"{s['id']}.png").exists()  # só as que já têm arte
+             and f"portrait_{s['id']} =" in sent]  # e cuja arte já está no Roblox (senão a skin sairia invisível)
     for p in read('src/core/data/store.json')['robux'] + skins:
         grant, card = p.get('grant', {}), p.get('card', {})
         if p.get('skin'):
@@ -132,9 +134,16 @@ def main():
             old = have[p['type']].get(p['name'])
             note = 'ja existia'
             if not old:
-                body, ctype = form({'name': p['name'], 'description': p['desc'], 'isForSale': 'true', 'price': str(p['robux'])},
-                                   'imageFile', f"{p['id']}.png", 'image/png', icon(p))
+                # Cria sem ícone e põe o ícone num segundo pedido: com os dois juntos o Roblox às vezes só responde
+                # "upstream request timeout" e nada é criado. Sem ícone a compra funciona igual (aparece o padrão).
+                body, ctype = form({'name': p['name'], 'description': p['desc'], 'isForSale': 'true', 'price': str(p['robux'])})
                 old, note = call(key, path.format(universe), body, ctype, once=True), 'criado'
+                time.sleep(0.5)
+                body, ctype = form({}, 'imageFile', f"{p['id']}.png", 'image/png', icon(p))
+                try:
+                    call(key, f'{path.format(universe)}/{old[field]}', body, ctype, method='PATCH', once=True, tries=1)
+                except Refused:
+                    note += ', SEM ICONE (o Roblox recusou; da para pôr depois no painel)'
                 time.sleep(0.5)
             elif price_of(old) != p['robux'] or not old.get('isForSale'):
                 body, ctype = form({'isForSale': 'true', 'price': str(p['robux'])})

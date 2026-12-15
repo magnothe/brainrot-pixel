@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import story from './data/story.json';
-import { createNewSave, migrateSave } from './save.js';
+import { SAVE_VERSION, createNewSave, migrateSave } from './save.js';
 import { createInfiniteRun, stepRun, drainRunEvents } from './infinite.js';
 import {
   STAGES_PER_CHAPTER, chapterBoss, chapterById, chapterPool, completeStage, createStoryRun, dialogFor,
@@ -254,7 +254,7 @@ describe('progresso e recompensas', () => {
     const v1 = { ...createNewSave(balance, 0, 1), saveVersion: 1, stats: { wavesWon: 9, summons: 2 } };
     delete v1.story;
     const s = migrateSave(v1, balance, 0);
-    expect(s.saveVersion).toBe(2);
+    expect(s.saveVersion).toBe(SAVE_VERSION);
     expect(s.story.tutorial).toBe('done');
     const fresh = { ...createNewSave(balance, 0, 1), saveVersion: 1 };
     delete fresh.story;

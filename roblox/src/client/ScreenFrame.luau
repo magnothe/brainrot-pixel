@@ -6,6 +6,7 @@ local Stage = require("./Stage")
 local Theme = require("./Theme")
 
 local ScreenFrame = {}
+local hex = Theme.hex
 
 ScreenFrame.TOP = 86 -- começo do conteúdo
 ScreenFrame.HEAD_W = 1166 -- largura útil do topo
@@ -22,18 +23,26 @@ export type Options = {
 -- Devolve { screen, head, setTab }
 function ScreenFrame.new(root: Instance, o: Options): any
 	local screen = Kit.veil(root, 400, Theme.back, 0)
-	Kit.make("ImageLabel", {
-		Size = UDim2.fromScale(1, 1),
+	Stage.fill(Kit.make("ImageLabel", {
 		BackgroundTransparency = 1,
+		ZIndex = -9,
 		Image = Images.get("ui_cloth"),
 		ScaleType = Enum.ScaleType.Tile,
 		TileSize = UDim2.fromOffset(64, 64),
 		Parent = screen,
+	}))
+	-- a toalha escurece nas bordas, para o papel saltar
+	local dark = Stage.fill(Kit.frame(screen, 0, 0, 1280, 720, hex("16060c"), 0))
+	dark.ZIndex = -8
+	Kit.make("UIGradient", {
+		Rotation = 90,
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.5, 0.8), NumberSequenceKeypoint.new(1, 0.25) }),
+		Parent = dark,
 	})
 	local head = Kit.panel(screen, 14, 12, 1188, 64)
 	local left = math.max(0, Stage.topbarRight() - 25) -- os botões do Roblox ficam neste canto
-	Kit.band(head, o.title, left, -8, 270, 58, 24)
-	Kit.button(screen, "X", 1212, 12, 54, 64, "danger", o.onClose)
+	Kit.band(head, o.title, left - 14, -14, 296, 68, 24)
+	Kit.button(screen, "X", 1208, 12, 60, 64, "danger", o.onClose)
 	local setTab = function(_: string) end
 	if o.tabs then
 		-- encolhe se não couber entre o título e as moedas

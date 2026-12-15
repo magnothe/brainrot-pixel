@@ -77,7 +77,7 @@ function tone(freq, dur, { type = 'square', gain = 0.15, slide = null, delay = 0
   o.stop(t0 + dur + 0.02);
 }
 
-function noise(dur, { freq = 1200, q = 1, type = 'bandpass', gain = 0.2, delay = 0, sweepTo = null } = {}) {
+function noise(dur, { freq = 1200, q = 1, type = 'bandpass', gain = 0.2, delay = 0, sweepTo = null, bus = sfxBus } = {}) {
   const t0 = ctx.currentTime + delay;
   const src = ctx.createBufferSource();
   src.buffer = noiseBuf;
@@ -89,7 +89,7 @@ function noise(dur, { freq = 1200, q = 1, type = 'bandpass', gain = 0.2, delay =
   const g = ctx.createGain();
   g.gain.setValueAtTime(gain, t0);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  src.connect(f).connect(g).connect(sfxBus);
+  src.connect(f).connect(g).connect(bus);
   src.start(t0);
   src.stop(t0 + dur + 0.02);
 }
@@ -230,87 +230,78 @@ export function sfxForEvents(events, battle) {
   }
 }
 
-// ------------------------------------------------------------ música (tarantela em loop)
-
-const SCALES = {
-  major: [0, 2, 4, 5, 7, 9, 11],
-  minor: [0, 2, 3, 5, 7, 8, 10],
-  phrygianDom: [0, 1, 4, 5, 7, 8, 10],
-  lydian: [0, 2, 4, 6, 7, 9, 11],
-};
-
-/** Temas: modo, nota base (MIDI), duração da colcheia (s) e timbre da melodia. */
-const THEMES = {
-  piazza_arena: { scale: 'major', root: 67, eighth: 0.2, lead: 'square' },
-  beach_tralala: { scale: 'major', root: 69, eighth: 0.19, lead: 'triangle' },
-  forest_sahur: { scale: 'minor', root: 62, eighth: 0.25, lead: 'triangle' },
-  piazza_cappuccino: { scale: 'major', root: 65, eighth: 0.22, lead: 'square' },
-  desert_cacto: { scale: 'phrygianDom', root: 64, eighth: 0.21, lead: 'square' },
-  sky_bombardiro: { scale: 'lydian', root: 72, eighth: 0.2, lead: 'triangle' },
-};
-
-// 8 compassos de 6/8 (graus da escala; null = pausa) e a nota grave de cada compasso
-const MELODY = [
-  [0, 2, 4, 4, 2, 0],
-  [1, 3, 5, 5, 4, 3],
-  [2, 4, 6, 6, 5, 4],
-  [4, 3, 2, 1, null, null],
-  [0, 2, 4, 7, 6, 5],
-  [4, 5, 6, 4, 3, 2],
-  [1, 2, 3, 4, 2, 1],
-  [0, null, 0, null, null, null],
+// ------------------------------------------------------------ música
+// "Na Gruta do Rei da Montanha" (Grieg, 1875: domínio público), tocada em 8-bit. A mesma em todos os cenários.
+// Notas conferidas com a partitura em Si menor. [nota MIDI, duração em colcheias]
+const TEMA = [
+  [59, 1], [61, 1], [62, 1], [64, 1], [66, 1], [62, 1], [66, 2], [65, 1], [61, 1], [65, 2], [64, 1], [60, 1], [64, 2],
+  [59, 1], [61, 1], [62, 1], [64, 1], [66, 1], [62, 1], [66, 1], [71, 1], [69, 1], [66, 1], [62, 1], [66, 1], [69, 4],
 ];
-const BASS = [0, 4, 2, 4, 0, 3, 4, 0];
+const SEGUNDA = [
+  [66, 1], [68, 1], [70, 1], [71, 1], [73, 1], [70, 1], [73, 2], [74, 1], [70, 1], [74, 2], [73, 1], [70, 1], [73, 2],
+  [66, 1], [68, 1], [70, 1], [71, 1], [73, 1], [70, 1], [73, 2], [74, 1], [70, 1], [74, 2], [73, 4],
+];
+const FIM = [...TEMA.slice(0, 21), [66, 1], [62, 1], [66, 1], [71, 1], [59, 4]];
+// [frase, transposição, nota grave]; cada frase tem 32 colcheias
+const PARTS = [[TEMA, 0, 47], [TEMA, 12, 47], [SEGUNDA, 0, 54], [SEGUNDA, 12, 54], [TEMA, 0, 47], [FIM, 12, 47]];
+const EIGHTH = 0.2; // segundos
 
-let music = null; // {timer, theme, step, nextTime}
+// cada colcheia da música: nota que começa nela (ou null) e nota grave da frase
+const SONG = [];
+for (const [notes, shift, root] of PARTS) {
+  const start = SONG.length;
+  for (let k = 0; k < 32; k++) SONG.push({ note: null, len: 0, root });
+  let u = start;
+  for (const [n, d] of notes) {
+    SONG[u].note = n + shift;
+    SONG[u].len = d;
+    u += d;
+  }
+}
+
+let music = null; // {timer, step, nextTime}
 let wantMusic = null;
 
 const midiHz = (m) => 440 * 2 ** ((m - 69) / 12);
-function degreeHz(theme, deg, octave = 0) {
-  const sc = SCALES[theme.scale];
-  const o = Math.floor(deg / sc.length);
-  const i = ((deg % sc.length) + sc.length) % sc.length;
-  return midiHz(theme.root + sc[i] + 12 * (o + octave));
-}
 
-function scheduleStep(theme, step, time) {
-  const bar = Math.floor(step / 6) % MELODY.length;
-  const beat = step % 6;
-  const deg = MELODY[bar][beat];
-  const e = theme.eighth;
+function scheduleStep(step, time) {
+  const { note, len, root } = SONG[step];
+  const k = step % 32;
+  const e = EIGHTH;
   const opts = (gain, type, dur, at) => ({ type, gain, attack: 0.004, bus: musicBus, delay: Math.max(0, at - ctx.currentTime), dur });
-  if (deg != null) {
-    // bandolim: a nota repete em tremolo (duas semicolcheias)
-    const f = degreeHz(theme, deg);
-    tone(f, e * 0.45, opts(0.08, theme.lead, e * 0.45, time));
-    tone(f, e * 0.4, opts(0.05, theme.lead, e * 0.4, time + e / 2));
+  if (note != null) {
+    const dur = len === 1 ? e * 0.6 : e * len * 0.85;
+    tone(midiHz(note), dur, opts(0.08, 'square', dur, time));
+    tone(midiHz(note + 12), dur * 0.8, opts(0.03, 'triangle', dur * 0.8, time));
   }
-  // baixo e "oom-pah" no 1º e 4º tempo; acorde leve no 2º/3º e 5º/6º
-  if (beat === 0 || beat === 3) tone(degreeHz(theme, BASS[bar], -2), e * 0.9, opts(0.12, 'triangle', e * 0.9, time));
-  if (beat === 1 || beat === 4) {
-    const r = BASS[bar];
-    for (const d of [r, r + 2, r + 4]) tone(degreeHz(theme, d, -1), e * 0.35, opts(0.025, 'square', e * 0.35, time));
-  }
+  // baixo marcando o tempo (tônica e quinta), bumbo, caixa e chimbal
+  if (k % 2 === 0) tone(midiHz(root + (k % 4 ? 7 : 0)), e * 1.1, opts(0.13, 'triangle', e * 1.1, time));
+  const delay = Math.max(0, time - ctx.currentTime);
+  if (k % 8 === 0 || k % 8 === 4) tone(110, 0.12, { type: 'sine', slide: 45, gain: 0.2, bus: musicBus, delay });
+  else if (k % 8 === 2 || k % 8 === 6) noise(0.08, { freq: 2200, q: 0.7, gain: 0.07, bus: musicBus, delay });
+  else noise(0.03, { freq: 7000, q: 0.8, gain: 0.025, bus: musicBus, delay });
 }
 
 function startScheduler() {
   if (!ctx || !wantMusic) return;
-  const theme = THEMES[wantMusic] ?? THEMES.piazza_arena;
-  music = { theme, step: 0, nextTime: ctx.currentTime + 0.1, timer: 0 };
+  music = { step: 0, nextTime: ctx.currentTime + 0.1, timer: 0 };
   const m = music;
   m.timer = setInterval(() => {
     if (!ctx || ctx.state !== 'running') return;
     while (m.nextTime < ctx.currentTime + 0.35) {
-      scheduleStep(m.theme, m.step, m.nextTime);
-      m.nextTime += m.theme.eighth;
-      m.step = (m.step + 1) % (MELODY.length * 6);
+      scheduleStep(m.step, m.nextTime);
+      m.nextTime += EIGHTH;
+      m.step = (m.step + 1) % SONG.length;
     }
   }, 60);
 }
 
-/** Troca a música de fundo (id do fundo/bioma). null para silêncio. */
+/** Liga a música de fundo (id do fundo/bioma; todos tocam a mesma). null para silêncio. */
 export function playMusic(id) {
-  if (wantMusic === id && music) return;
+  if (!id === !wantMusic && music) {
+    wantMusic = id;
+    return; // trocar de cenário não recomeça a música
+  }
   wantMusic = id;
   if (music) {
     clearInterval(music.timer);

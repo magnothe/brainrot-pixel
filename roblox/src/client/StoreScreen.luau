@@ -267,6 +267,30 @@ local function heroesTab(self: any, save: any, root: Instance)
 	end
 end
 
+-- Pilha de gemas ou moedas em pirâmide: quanto maior o pacote, maior a pilha
+local PILE = { { 1 }, { 1, 2 }, { 1, 2, 3 }, { 2, 3, 4 }, { 1, 2, 3, 4 } }
+local function pile(parent: Instance, icon: string, cx: number, cy: number, w: number, rank: number)
+	local rows = PILE[math.clamp(rank, 1, #PILE)]
+	local widest = rows[#rows]
+	local size = math.min(92, w / (1 + (widest - 1) * 0.62))
+	local stepX, stepY = size * 0.62, size * 0.5
+	local glow = math.min(w * 1.15, size * (1.6 + #rows * 0.5))
+	Kit.make("ImageLabel", {
+		Position = UDim2.fromOffset(cx - glow / 2, cy - glow / 2),
+		Size = UDim2.fromOffset(glow, glow),
+		BackgroundTransparency = 1,
+		Image = Images.get("ui_glow"),
+		ImageTransparency = 0.15,
+		Parent = parent,
+	})
+	local top = cy - (size + (#rows - 1) * stepY) / 2
+	for r, n in ipairs(rows) do
+		for k = 1, n do
+			Kit.icon(parent, icon, cx - size / 2 + (k - (n + 1) / 2) * stepX, top + (r - 1) * stepY, size)
+		end
+	end
+end
+
 -- Gemas, ouro e acelerar: pacotes em Robux seguidos dos pagos com gemas
 local function packsTab(self: any, save: any, root: Instance, tab: string)
 	local list = robuxList(save, tab)
@@ -288,7 +312,11 @@ local function packsTab(self: any, save: any, root: Instance, tab: string)
 		local iconH = ch - 170
 		size = math.min(size, iconH)
 		local icon = if p.icon == "scroll" then "scroll_l" else p.icon
-		Kit.icon(c, icon, (iw - size) / 2, 16 + (iconH - size) / 2, size)
+		if robux and not special then
+			pile(c, icon, iw / 2, 26 + iconH / 2, math.min(iw - 24, iconH * 1.15), i)
+		else
+			Kit.icon(c, icon, (iw - size) / 2, 16 + (iconH - size) / 2, size)
+		end
 		local title = if not robux or p.pass then t(`store.{p.id}`) else Text.number(p.grant[tab] * (if p.double then 2 else 1))
 		Kit.text(c, title, 6, ch - 146, iw - 12, 30, { size = Kit.fit(title, if robux and not p.pass then 26 else 18, iw - 12), bold = true })
 		local note

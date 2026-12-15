@@ -12,6 +12,7 @@ local Images = require("./Images")
 local Kit = require("./Kit")
 local Sfx = require("./Sfx")
 local Sprite = require("./Sprite")
+local Stage = require("./Stage")
 local Theme = require("./Theme")
 local Variant = require("./Variant")
 
@@ -26,7 +27,8 @@ local Dialogue = {}
 -- Devolve { tick }. onDone é chamado uma vez, no fim ou ao pular.
 function Dialogue.open(root: Instance, key: string, onDone: () -> ()): any
 	local speakers = Game.story.dialogs[key]
-	local veil = Kit.veil(root, 550, hex("140804"), 0.55)
+	local veil, back = Kit.veil(root, 550, hex("140804"), 0.55)
+	local bottom = Stage.edge(veil, 0, 1)
 	local line, shown, time, total = 0, 0, 0, 0
 	local label: TextLabel, nextHint: TextLabel, portrait: GuiObject, page: Frame
 	local who = ""
@@ -52,7 +54,7 @@ function Dialogue.open(root: Instance, key: string, onDone: () -> ()): any
 		if page then
 			page:Destroy()
 		end
-		page = Kit.frame(veil, 60, 492, 1160, 200)
+		page = Kit.frame(bottom, 60, 492, 1160, 200)
 		Kit.frame(page, 0, 8, 1160, 200, Theme.ink, 0.65)
 		local _, frame = Kit.box(page, 0, 0, 1160, 200, 3, accent)
 		local body = Kit.frame(frame, 3, 3, 1148, 188, if villain then hex("e7dcf0") else Theme.cream)
@@ -102,14 +104,13 @@ function Dialogue.open(root: Instance, key: string, onDone: () -> ()): any
 		end
 	end
 
-	veil.Activated:Connect(advance)
+	back.Activated:Connect(advance)
 	connection = UserInputService.InputBegan:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.Return then
 			advance()
 		end
 	end)
-	local skip = Kit.button(veil, `{t("story.skip")} >>`, 1140, 16, 122, 38, "neutral", finish)
-	skip.ZIndex = 2
+	Kit.button(Stage.edge(veil, 1, -1), `{t("story.skip")} >>`, 1140, 16, 122, 38, "neutral", finish)
 	show()
 
 	return {

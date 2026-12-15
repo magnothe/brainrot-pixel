@@ -25,7 +25,7 @@ local DATA = BossFight.DATA
 local EventScreen = {}
 EventScreen.__index = EventScreen
 
--- ctx = { root, layer, ask, busy = () → está numa fase da História? }
+-- ctx = { root, side = onde fica o placar, ask, busy = () → está numa fase da História? }
 function EventScreen.new(ctx: any): any
 	local self: any = setmetatable({}, EventScreen)
 	self.ctx = ctx
@@ -33,7 +33,7 @@ function EventScreen.new(ctx: any): any
 	self.at = 0 -- quando a situação chegou
 	self.time = 0
 	self.told = false
-	self.board = Kit.frame(ctx.layer, 16, 130, 236, 172)
+	self.board = Kit.frame(ctx.side, 0, 4, 236, 172)
 	self.board.Visible = false
 	self.fighting = false
 	return self

@@ -8,7 +8,7 @@ local Util = require("./Util")
 
 local Save = {}
 
-Save.SAVE_VERSION = 1 -- versão do save do Roblox (conta própria, separada da web)
+Save.SAVE_VERSION = 2 -- versão do save do Roblox (conta própria, separada da web)
 Save.TEAM_SLOTS = 4
 Save.TEAM_COUNT = 3
 
@@ -19,14 +19,14 @@ function Save.createNewSave(balance: any, now: number, seed: number): any
 		s = 1
 	end
 	local heroes: any = {}
-	for _, id in ipairs({ st.guaranteedHero, table.unpack(st.heroes) }) do
+	for _, id in ipairs(st.heroes) do
 		heroes[id] = { level = 1, seals = 0, copies = 1, obtainedAt = now }
 	end
 	local teams = {}
 	for t = 1, Save.TEAM_COUNT do
 		local slots = {}
 		for i = 1, Save.TEAM_SLOTS do
-			local id = if t == 1 then st.team[i] else false
+			local id = if t == 1 then st.team[i] or false else false
 			slots[i] = if id and heroes[id] then id else false
 		end
 		teams[t] = { slots = slots }
@@ -39,6 +39,7 @@ function Save.createNewSave(balance: any, now: number, seed: number): any
 		player = { level = 1, xp = 0 },
 		wallet = { gold = st.gold, gems = st.gems, brainCoins = 0 },
 		freeSummons = st.freeSummons,
+		starter = { done = #st.heroes > 0, results = {} }, -- giros grátis da conta nova (Core/Starter)
 		heroes = heroes,
 		teams = teams,
 		activeTeam = 0,
@@ -55,7 +56,13 @@ function Save.createNewSave(balance: any, now: number, seed: number): any
 end
 
 -- Migrações: cada função leva da versão N para N+1
-local MIGRATIONS: { [number]: (any) -> any } = {}
+local MIGRATIONS: { [number]: (any) -> any } = {
+	-- giros iniciais: conta que já existia fica com os heróis que tem
+	[1] = function(s)
+		s.starter = { done = true, results = {} }
+		return s
+	end,
+}
 
 -- Preenche campos que faltarem com os valores padrão, sem mexer no que existe
 local function fillDefaults(target: any, defaults: any)

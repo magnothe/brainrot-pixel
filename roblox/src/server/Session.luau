@@ -15,6 +15,7 @@ local Replay = require(Shared.Core.Replay)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
 local Skins = require(Shared.Core.Skins)
+local Starter = require(Shared.Core.Starter)
 local Store = require(Shared.Core.Store)
 local Story = require(Shared.Core.Story)
 local Weapons = require(Shared.Core.Weapons)
@@ -217,6 +218,10 @@ end
 function Session.begin(player: Player)
 	local save = PlayerData.get(player)
 	if not save or sessions[player] then
+		return
+	end
+	if Starter.needed(save) then -- conta nova: a luta só começa quando os giros grátis formarem o time
+		Session.sendState(player)
 		return
 	end
 	local settings = save.settings

@@ -5,3 +5,6 @@ dist
 .firebase
 __pycache__
 .vercel
+
+# gravação bruta do jogo (passa de 100 MB, o limite do GitHub); os vídeos prontos ficam
+art/marca/video/brutos/

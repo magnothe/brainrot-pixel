@@ -80,9 +80,7 @@
       ],
       "waveStart": 12,
       "waveEnd": 21,
-      "unlocks": [
-        "shop"
-      ],
+      "unlocks": [],
       "dialogs": {
         "intro": "c2_intro",
         "mid": "c2_mid",

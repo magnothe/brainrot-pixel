@@ -124,10 +124,11 @@ local Balance: any = {
 	start = {
 		gems = 500,
 		gold = 1000,
-		freeSummons = 3,
-		guaranteedHero = "tungtung",
-		heroes = { "tungtung", "tralalero", "bombardiro" },
-		team = { "tralalero", "tungtung", "bombardiro", false },
+		starterSpins = 3,
+		freeSummons = 0,
+		heroes = {},
+		team = {},
+		enemies = { "tungtung", "tralalero", "bombardiro" },
 	},
 	story = {
 		firstWin = { gems = 30, items = { scroll_m = 1 } },

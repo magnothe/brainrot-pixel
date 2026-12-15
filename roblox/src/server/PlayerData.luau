@@ -14,6 +14,8 @@ local Save = require(Shared.Core.Save)
 local Store = require(Shared.Core.Store)
 local Story = require(Shared.Core.Story)
 local Util = require(Shared.Core.Util)
+local Developers = require("./Developers")
+local Gravacao = require("./Gravacao")
 
 local STORE_NAME = "BrainrotPixel_v1"
 local AUTOSAVE = 60 -- segundos
@@ -23,6 +25,7 @@ local LOCK_WAIT = 5
 local MAX_TRIES = 5
 
 local JOB = if game.JobId == "" then "studio" else game.JobId
+
 local IS_STUDIO = RunService:IsStudio()
 
 local PlayerData = {}
@@ -40,7 +43,8 @@ local profiles: { [Player]: Profile } = {}
 local store: DataStore? = nil
 
 local function keyOf(player: Player): string
-	return `p_{player.UserId}`
+	local recording = Gravacao[player.UserId] -- modo gravação: outro progresso, o de verdade fica intacto
+	return if recording then `p_{player.UserId}_{recording}` else `p_{player.UserId}`
 end
 
 function PlayerData.now(): number
@@ -63,6 +67,11 @@ local function withRetry(tries: number, fn: () -> ()): (boolean, string?)
 		end
 	end
 	return false, message
+end
+
+-- Dinheiro infinito é só de quem está em server/Developers. Vale o que está lá agora, não o que foi gravado.
+local function markDeveloper(player: Player, save: any)
+	save.endless = if Developers[player.UserId] and not Gravacao[player.UserId] then true else nil
 end
 
 local function newSave(player: Player): any
@@ -210,6 +219,7 @@ function PlayerData.load(player: Player): any
 		write(player, profile, true)
 		return nil
 	end
+	markDeveloper(player, save)
 	Save.accrueIdle(save, PlayerData.now(), Game.balance)
 	profiles[player] = profile
 	return save
@@ -252,7 +262,7 @@ end
 -- Apaga o progresso. O que foi comprado em Robux continua: passes, cartão e heróis pagos.
 function PlayerData.reset(player: Player)
 	local save = PlayerData.get(player)
-	local store, event = save.store, save.event
+	local store, event, gift = save.store, save.event, save.gift
 	local fresh = newSave(player)
 	table.clear(save)
 	for k, v in pairs(fresh) do
@@ -261,6 +271,8 @@ function PlayerData.reset(player: Player)
 	save.store = store
 	save.paidRandomBlocked = PlayerData.paidRandomBlocked(player)
 	save.event = event -- recomeçar não dá outra chance no chefe desta hora
+	save.gift = gift -- nem outro prêmio diário
+	markDeveloper(player, save)
 	Store.restoreHeroes(save, PlayerData.now())
 end
 

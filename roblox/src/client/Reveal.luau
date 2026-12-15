@@ -13,6 +13,7 @@ local Images = require("./Images")
 local Kit = require("./Kit")
 local Sprite = require("./Sprite")
 local Sfx = require("./Sfx")
+local Stage = require("./Stage")
 local Theme = require("./Theme")
 local Variant = require("./Variant")
 
@@ -72,17 +73,19 @@ local function rarityStage(parent: Instance, rarity: string): (number) -> ()
 	local tint = if mythic then Theme.white else color
 	local rays, back
 	if level >= 1 then
-		rays = art(parent, name, 1700, tint, 1 - ({ 0.22, 0.4, 0.55, 0.7 })[level])
+		rays = art(parent, name, 1700 * Stage.spread(), tint, 1 - ({ 0.22, 0.4, 0.55, 0.7 })[level])
 	end
 	if level >= 3 then
-		back = art(parent, name, 1700, tint, 0.75)
+		back = art(parent, name, 1700 * Stage.spread(), tint, 0.75)
 	end
 	local spin = 360 / ({ 40, 40, 28, 20, 14 })[level + 1]
 	local bits = {}
+	local mx, my = Stage.fillX, Stage.fillY
+	local fall = 780 + 2 * my
 	for i = 1, ({ 0, 10, 22, 40, 64 })[level + 1] do
 		local s = 4 + math.random(0, 2) * 3
 		local c = if mythic then Color3.fromHSV(math.random(0, 11) / 12, 0.6, 1) elseif rarity == "Lendario" and i % 3 == 0 then hex("fff3b0") else color
-		bits[i] = { f = Kit.frame(parent, 0, 0, s, s, c), x = math.random() * 1280, v = 780 / (2.2 + math.random() * 2.6), y = math.random() * 780 }
+		bits[i] = { f = Kit.frame(parent, 0, 0, s, s, c), x = math.random() * (1280 + 2 * mx) - mx, v = fall / (2.2 + math.random() * 2.6), y = math.random() * fall }
 	end
 	local waves = {}
 	for i = 1, math.max(0, math.min(2, level - 1)) do
@@ -100,7 +103,7 @@ local function rarityStage(parent: Instance, rarity: string): (number) -> ()
 			back.Rotation = -time * 12 % 360
 		end
 		for _, b in ipairs(bits) do
-			b.f.Position = UDim2.fromOffset(b.x, (b.y + time * b.v) % 780 - 20)
+			b.f.Position = UDim2.fromOffset(b.x, (b.y + time * b.v) % fall - 20 - my)
 			b.f.Rotation = time * b.v * 0.4 % 360
 		end
 		for _, w in ipairs(waves) do
@@ -137,7 +140,7 @@ local function pizzaBox(parent: Instance, rarity: string): (string, number) -> (
 	local logo = disc(lid, 84, 1, 84, Theme.ink)
 	disc(logo, 4, 4, 76, Theme.tomato)
 	Kit.icon(logo, "pizza", 10, 10, 64)
-	local flash = Kit.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.white, BackgroundTransparency = 1, ZIndex = 9, Parent = parent })
+	local flash = Stage.fill(Kit.make("Frame", { BackgroundColor3 = Theme.white, BackgroundTransparency = 1, ZIndex = 9, Parent = parent }))
 
 	return function(phase: string, k: number) -- k = segundos na fase
 		local y, sx, rot = 0, 0, 0
@@ -419,7 +422,7 @@ end
 
 ------------------------------------------------------------ janela
 
--- o = { results, auto?, onAgain?, onStop?, onClose }
+-- o = { results, auto?, onAgain?, onStop?, onClose, closeLabel? }
 function Reveal.new(root: GuiObject, o: any): any
 	local self: any = setmetatable({}, Reveal)
 	self.o = o
@@ -430,16 +433,11 @@ function Reveal.new(root: GuiObject, o: any): any
 		else Util.filter(o.results, function(r)
 			return Roster.rarityIndex(r.rarity) >= 2 or r.isNew or Variant.special(r.variant) ~= nil
 		end)
-	self.veil = Kit.make("TextButton", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = hex("120804"),
-		BackgroundTransparency = 0.08,
-		AutoButtonColor = false,
-		Text = "",
-		ZIndex = 700,
-		Parent = root,
-	})
-	self.veil.Activated:Connect(function()
+	local veil, back = Kit.veil(root, 700, hex("120804"), 0.08)
+	self.veil = veil
+	self.top = Stage.edge(veil, 1, -1) -- canto do "Pular"
+	self.top.ZIndex = 20
+	back.Activated:Connect(function()
 		self:advance()
 	end)
 	self.glow = art(self.veil, "ui_glow", 1150, Theme.rarity[self.best], 0.55)
@@ -471,10 +469,9 @@ function Reveal:setPhase(phase: string)
 			end
 		end
 		if not self.skip then
-			self.skip = Kit.button(self.veil, `{t("summon.skip")} >`, 1152, 16, 110, 36, "neutral", function()
+			self.skip = Kit.button(self.top, `{t("summon.skip")} >`, 1152, 16, 110, 36, "neutral", function()
 				self:setPhase(if single then "done" else "summary")
 			end)
-			self.skip.ZIndex = 20
 		end
 	elseif self.skip then
 		self.skip:Destroy()
@@ -552,7 +549,7 @@ function Reveal:buildActions()
 		Kit.button(bar, t("summon.again"), 40, 0, 150, 46, "primary", o.onAgain)
 		Kit.button(bar, t("summon.close"), 210, 0, 150, 46, "neutral", o.onClose)
 	else
-		Kit.button(bar, t("summon.close"), 120, 0, 160, 46, "neutral", o.onClose)
+		Kit.button(bar, o.closeLabel or t("summon.close"), if o.closeLabel then 80 else 120, 0, if o.closeLabel then 240 else 160, 46, if o.closeLabel then "primary" else "neutral", o.onClose)
 	end
 end
 

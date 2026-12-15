@@ -295,7 +295,7 @@ function HeroesScreen:buildLeft()
 		Size = UDim2.fromOffset(226, 28),
 		BackgroundTransparency = 1,
 		FontFace = Theme.font,
-		TextSize = 12,
+		TextSize = 16,
 		TextColor3 = Theme.ink,
 		PlaceholderText = t("heroes.search"),
 		PlaceholderColor3 = Theme.inkSoft,
@@ -697,7 +697,7 @@ function HeroesScreen:tick(dt: number)
 		self.evolve.tick(time)
 	end
 	for _, s in pairs(self.slotFrames) do
-		s.outer.BackgroundColor3 = if self.placing and self.time % 0.6 < 0.3 then Theme.basil else s.base
+		Kit.recolor(s.outer, if self.placing and self.time % 0.6 < 0.3 then Theme.basil else s.base)
 	end
 	local d = self.drag
 	if d then

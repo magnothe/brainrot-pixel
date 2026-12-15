@@ -148,13 +148,14 @@
   },
 
   "start": {
+    "_nota": "Conta nova não recebe herói pronto: faz starterSpins giros grátis e o que sair é o time inicial. enemies = brainrots que sempre podem aparecer no Infinito.",
     "gems": 500,
     "gold": 1000,
-    "freeSummons": 3,
-    "guaranteedHero": "tungtung",
-    "_heroesNota": "Enquanto só existem sprites de Míticos, o time inicial tem os 3. Quando houver Comuns/Raros com sprite, deixe só o garantido: [\"tungtung\"].",
-    "heroes": ["tungtung", "tralalero", "bombardiro"],
-    "team": ["tralalero", "tungtung", "bombardiro", null]
+    "starterSpins": 3,
+    "freeSummons": 0,
+    "heroes": [],
+    "team": [],
+    "enemies": ["tungtung", "tralalero", "bombardiro"]
   },
   "story": {
     "firstWin": { "gems": 30, "items": { "scroll_m": 1 } },

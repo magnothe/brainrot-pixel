@@ -2,7 +2,7 @@
 -- sfx: nome = { início no arquivo, duração } em segundos. gain: volume de tocar com o controle no máximo.
 return {
 	sfxGain = 0.2589,
-	musicGain = 0.1086,
+	musicGain = 0.2070,
 	sfx = {
 		click = { 0.0000, 0.040 },
 		blip = { 0.3900, 0.025 },

@@ -403,8 +403,8 @@ end
 
 -- Inimigos do Infinito: os brainrots dos capítulos já liberados + os iniciais
 function Story.infinitePool(save: any, story: any, roster: { any }, manifestIds: any, balance: any): { any }
-	local ids: { [string]: boolean } = { [balance.start.guaranteedHero] = true }
-	for _, id in ipairs(balance.start.heroes) do
+	local ids: { [string]: boolean } = {}
+	for _, id in ipairs(balance.start.enemies) do
 		ids[id] = true
 	end
 	for _, c in ipairs(story.chapters) do

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
 local Daily = require(Shared.Core.Daily)
+local DailyGift = require(Shared.Core.DailyGift)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
 local Store = require(Shared.Core.Store)
@@ -13,6 +14,7 @@ local Wallet = require(Shared.Core.Wallet)
 local Text = require(Shared.Text)
 local Clock = require("./Clock")
 local HeroCard = require("./HeroCard")
+local Images = require("./Images")
 local Kit = require("./Kit")
 local Sprite = require("./Sprite")
 local Stage = require("./Stage")
@@ -37,30 +39,24 @@ export type Callbacks = {
 	bag: () -> (),
 	shop: () -> (),
 	missions: () -> (),
+	gift: () -> (),
 	store: (string) -> (),
 	settings: () -> (),
 	event: () -> (),
 }
 
--- Faixa escura com filete de madeira (conta e moedas)
-local function chip(parent: Instance, x: number, y: number, w: number, h: number): (Frame, Frame)
-	local outer, inner = Kit.box(parent, x, y, w, h, 3, Theme.wood)
-	Kit.frame(inner, 2, 2, w - 10, h - 10, Theme.hex("1e0e08"))
-	return outer, inner
-end
+-- Cada destino do menu com a sua cor e o seu desenho
+local MENU = { { "heroes", "heroes" }, { "bag", "bag" }, { "shop", "shop" }, { "missions", "missions" } }
+local RIGHT_X, TILE, GAP = 1094, 82, 6
+local WIDE = TILE * 2 + GAP
 
-local function radioKey(parent: Instance, text: string, x: number, w: number, onClick: () -> ()): any
-	local outer, inner = Kit.box(parent, x, 8, w, 34, 2, Theme.cream)
-	local base = Kit.frame(inner, 0, 26, w - 4, 4, Theme.creamDeep)
-	local label = Kit.text(inner, text, 0, 0, w - 4, 27, { size = 14 })
-	Kit.click(outer, onClick)
-	return {
-		label = label,
-		set = function(on: boolean)
-			inner.BackgroundColor3 = if on then Theme.hex("ffd36a") else Theme.cream
-			base.BackgroundColor3 = if on then Theme.hex("d9a536") else Theme.creamDeep
-		end,
-	}
+-- Bolinha vermelha de aviso no canto de uma peça
+local function badge(parent: Instance, x: number, y: number): any
+	local dot, red = Kit.box(parent, x, y, 30, 28, 3, Theme.tomato)
+	dot.ZIndex = 20
+	Kit.frame(red, 0, 0, 24, 3, Theme.white, 0.5)
+	dot.Visible = false
+	return { dot = dot, label = Kit.text(red, "", 0, 0, 24, 22, { size = 14, color = Theme.white }) }
 end
 
 function Hud.new(root: Frame, visual: { [string]: boolean }, on: Callbacks): any
@@ -71,6 +67,12 @@ function Hud.new(root: Frame, visual: { [string]: boolean }, on: Callbacks): any
 	local layer = Kit.frame(root, 0, 0, 1280, 720)
 	layer.ZIndex = 10
 	self.layer = layer
+	-- cada grupo de peças encosta na sua borda da tela
+	local leftTop, top, rightTop = Stage.edge(layer, -1, -1), Stage.edge(layer, 0, -1), Stage.edge(layer, 1, -1)
+	self.leftBottom = Stage.edge(layer, -1, 1)
+	local home = Kit.frame(layer, 0, 0, 1280, 720) -- tudo o que só aparece fora da História
+	self.home = home
+	local homeLeft, homeRight, homeCorner = Stage.edge(home, -1, -1), Stage.edge(home, 1, -1), Stage.edge(home, 1, 1)
 
 	local function soon(name: string): () -> ()
 		return function()
@@ -79,139 +81,159 @@ function Hud.new(root: Frame, visual: { [string]: boolean }, on: Callbacks): any
 	end
 
 	-- nível da conta
-	local account = Kit.frame(layer, 16, 12, 216, 34)
-	local _, accountIn = chip(account, 0, 0, 216, 34)
-	self.accountLv = Kit.text(accountIn, "", 8, 2, 66, 24, { size = 15, color = Theme.gold, align = LEFT })
-	Kit.frame(accountIn, 78, 7, 122, 14, Theme.ink)
-	Kit.frame(accountIn, 80, 9, 118, 10, Theme.hex("3b2418"))
-	self.accountXp = Kit.frame(accountIn, 80, 9, 0, 10, Theme.aqua)
-	Kit.text(accountIn, "XP", 170, 7, 26, 14, { size = 9, color = Theme.white, align = Enum.TextXAlignment.Right })
-	local function placeAccount()
-		-- os botões do Roblox ficam no canto de cima: a conta anda para o lado deles
-		account.Position = UDim2.fromOffset(math.max(16, Stage.topbarRight() + 8), 12)
+	local account = Kit.frame(leftTop, 16, 12, 236, 40)
+	local _, accountIn = Kit.box(account, 0, 0, 236, 40, 3, Theme.nightDark)
+	local level = Kit.frame(accountIn, 0, 0, 76, 34, Theme.gold)
+	Kit.shade(level, Theme.slab.gold[1], Theme.slab.gold[2])
+	self.accountLv = Kit.text(level, "", 0, 0, 76, 33, { size = 17, pixel = true })
+	Kit.frame(accountIn, 76, 0, 3, 34, Theme.ink)
+	self.accountXp = Kit.bar(accountIn, 87, 8, 134, 18, Theme.aqua)
+	self.accountXpText = Kit.text(accountIn, "", 87, 8, 134, 17, { size = 12, color = Theme.white, outline = 1.5, pixel = true })
+	-- controles da luta
+	local controls = Kit.frame(leftTop, 16, 62, 236, 50)
+	local function control(text: string, x: number, w: number, style: string, onClick: () -> ()): any
+		local outer, face, paint = Kit.slab(controls, x, 0, w, 50, style)
+		local label = Kit.text(face, text, 0, 0, w - 6, 37, { size = 19, color = Theme.white, outline = 2, pixel = true })
+		Kit.click(outer, onClick)
+		return { label = label, set = paint }
 	end
-	placeAccount()
-	Stage.changed.Event:Connect(placeAccount)
+	self.pauseKey = control("II", 0, 58, "clay", on.pause)
+	self.speedKey = control("1×", 64, 68, "neutral", on.speed)
+	self.autoKey = control(t("battle.auto"), 138, 98, "primary", on.auto)
 
-	-- rádio de controles
-	local radio, radioIn = Kit.box(layer, 16, 62, 206, 56, 3, Theme.hex("be8848"))
-	Kit.frame(radioIn, 0, 0, 200, 3, Theme.hex("ffe6b4"), 0.6)
-	Kit.frame(radioIn, 0, 46, 200, 4, Theme.hex("3c1e0a"), 0.6)
-	self.pauseKey = radioKey(radio, "II", 11, 40, on.pause)
-	self.speedKey = radioKey(radio, "1×", 57, 46, on.speed)
-	self.autoKey = radioKey(radio, t("battle.auto"), 109, 58, on.auto)
-	local dial = Kit.frame(radio, 174, 14, 22, 22, Theme.ink)
-	Kit.frame(dial, 3, 3, 16, 16, Theme.hex("3b2418"))
-	Kit.frame(dial, 3, 3, 16, 4, Theme.hex("6b4a32"))
-	Kit.frame(dial, 3, 3, 4, 16, Theme.hex("6b4a32"))
+	-- embaixo deles: o prêmio diário, ou o placar do chefe
+	self.side = Kit.frame(leftTop, 16, 126, 236, 180)
+	local giftSide = Kit.frame(homeLeft, 16, 126, 236, 180)
 
-	-- placa de madeira pendurada
-	local sign = Kit.frame(layer, 500, 0, 280, 90)
-	for _, x in ipairs({ 28, 248 }) do
-		Kit.frame(sign, x, 0, 4, 24, Theme.hex("74522f"))
+	-- os botões do Roblox ficam neste canto: a conta e os controles vão para o lado deles ou, se não couber, para baixo
+	local function placeLeft()
+		local barX, barY = Stage.topbar()
+		local aside = math.max(16, barX + 8)
+		local down = 0
+		local fits = aside + 236 <= 470 + Stage.marginX - 12
+		if not fits then
+			aside, down = 16, math.max(0, barY - 6)
+		end
+		account.Position = UDim2.fromOffset(aside, 12 + down)
+		controls.Position = UDim2.fromOffset(if barY > 60 then aside else 16, 62 + down)
+		local y = math.max(126 + down, barY + 8)
+		self.side.Position = UDim2.fromOffset(16, y)
+		giftSide.Position = UDim2.fromOffset(16, y)
 	end
-	Kit.frame(sign, 0, 26, 280, 68, Theme.ink, 0.45)
-	local _, board = Kit.box(sign, 0, 22, 280, 68, 3, Theme.hex("a96e3b"))
-	for y = 14, 62, 16 do
-		Kit.frame(board, 0, y, 274, 2, Theme.hex("3c1e0a"), 0.65)
-	end
-	Kit.frame(board, 0, 0, 274, 3, Theme.hex("ffdca0"), 0.65)
-	self.signWave = Kit.text(board, "", 0, 4, 274, 34, { size = 28, color = Theme.white, outline = 2, bold = true })
-	self.signSub = Kit.text(board, "", 0, 38, 274, 18, { size = 12, color = Theme.hex("ffe8c0"), outline = 1 })
-	self.sign = sign
+	placeLeft()
+	Stage.changed.Event:Connect(placeLeft)
+
+	-- onda: faixa com o nome, e embaixo o caminho até o chefe
+	local sign = Kit.frame(top, 470, 8, 340, 112)
+	local _, plate = Kit.box(sign, 46, 44, 248, 58, 3, Theme.nightDark)
+	Kit.frame(plate, 0, 48, 242, 4, Theme.rail)
+	self.pips = Kit.frame(plate, 0, 10, 242, 18)
+	self.signSub = Kit.text(plate, "", 4, 29, 234, 18, { size = 13, color = Theme.hex("ffe8c0"), pixel = false })
+	self.signWave = Kit.ribbon(sign, "", 0, 0, 340, 54, 28)
+	self.signWave.TextSize = 28
 
 	-- moedas e configurações
 	local function money(x: number, icon: string, onAdd: () -> ()): TextLabel
-		local outer, inner = chip(layer, x, 12, 150, 36)
-		Kit.icon(inner, icon, 5, 3, 24)
-		Kit.button(outer, "+", 116, 5, 28, 26, "primary", onAdd)
-		return Kit.text(inner, "", 33, 2, 78, 26, { size = 14, color = Theme.white, align = LEFT })
+		local outer, inner = Kit.box(rightTop, x, 12, 162, 40, 3, Theme.nightDark)
+		Kit.frame(inner, 0, 0, 156, 2, Theme.rail)
+		Kit.icon(inner, icon, -10, -3, 40)
+		Kit.button(outer, "+", 126, 3, 34, 34, "primary", onAdd)
+		return Kit.text(inner, "", 34, 2, 88, 31, { size = 17, color = Theme.white, align = LEFT })
 	end
-	self.gold = money(956, "coin", function()
+	self.gold = money(930, "coin", function()
 		on.store("gold")
 	end)
-	self.gems = money(1114, "gem", function()
+	self.gems = money(1104, "gem", function()
 		on.store(if Store.cardReady(self.save, Clock.today()) then "offers" else "gems")
 	end)
-	local turbo, turboIn = chip(layer, 1060, 60, 146, 36) -- Turbo ligado: quanto falta
-	Kit.icon(turboIn, "coffee", 6, 3, 24)
-	self.turboText = Kit.text(turboIn, "", 34, 2, 102, 26, { size = 13, color = Theme.gold, align = LEFT })
+	local turbo, turboIn = Kit.box(rightTop, 944, 60, 136, 36, 3, Theme.nightDark) -- Turbo ligado: quanto falta
+	Kit.packIcon(turboIn, "turbo", -4, -2, 34)
+	self.turboText = Kit.text(turboIn, "", 34, 1, 92, 28, { size = 14, color = Theme.gold, align = LEFT })
 	self.turbo = turbo
 	turbo.Visible = false
-	Kit.button(layer, "", 1216, 56, 48, 44, "neutral", on.settings, "gear")
+	local gear, gearFace = Kit.slab(rightTop, 1216, 58, 48, 44, "night")
+	Kit.packIcon(gearFace, "gear", 6, 1, 30)
+	Kit.click(gear, on.settings)
 
-	-- tudo o que só aparece fora da História
-	local home = Kit.frame(layer, 0, 0, 1280, 720)
-	self.home = home
-	self.leave = Kit.button(layer, t("story.leave"), 1150, 110, 114, 44, "danger", on.leave)
+	self.leave = Kit.button(rightTop, t("story.leave"), 1084, 58, 124, 44, "danger", on.leave)
 	self.leave.Visible = false
 
-	-- menu lateral
-	Kit.text(home, t("menu.title"), 1142, 108, 124, 16, { size = 12, color = Theme.white, outline = 2 })
+	-- menu lateral: duas colunas de peças coloridas, e Jogar em destaque
 	self.menuLocks, self.badges = {}, {}
-	local items = { { "heroes", "heroes" }, { "bag", "chest" }, { "play", "play" }, { "shop", "shop" }, { "missions", "mission" } }
-	for i, it in ipairs(items) do
-		local name = t(`menu.{it[1]}`)
-		local b, inner = Kit.box(home, 1142, 130 + (i - 1) * 58, 124, 50, 3, Theme.cream)
-		Kit.frame(inner, 0, 39, 118, 5, Theme.creamDeep)
-		Kit.frame(inner, 0, 0, 4, 44, Theme.terracotta)
-		Kit.icon(inner, it[2], 9, 7, 28)
-		Kit.text(inner, name, 42, 0, 76, 40, { size = 13, align = LEFT })
-		local lock = Kit.icon(inner, "lock", 100, 3, 14)
+	for i, it in ipairs(MENU) do
+		local x, y = RIGHT_X + (i - 1) % 2 * (TILE + GAP), 110 + (i - 1) // 2 * (TILE + GAP)
+		local b, face = Kit.slab(homeRight, x, y, TILE, TILE, it[1])
+		Kit.packIcon(face, it[2], 15, 2, 48)
+		Kit.text(b, t(`menu.{it[1]}`), 1, 49, TILE - 2, 26, { size = 14, color = Theme.white, outline = 2 })
+		local lock = Kit.frame(b, 3, 3, TILE - 6, TILE - 6, Theme.ink, 0.45)
+		Kit.icon(lock, "lock", 23, 14, 30)
 		lock.Visible = false
 		self.menuLocks[it[1]] = lock
-		-- bolinha vermelha: quantas coisas há para pegar
-		local dot = Kit.frame(b, 108, -8, 24, 24, Theme.ink)
-		Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = dot })
-		local red = Kit.frame(dot, 2, 2, 20, 20, Theme.tomato)
-		Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = red })
-		self.badges[it[1]] = { dot = dot, label = Kit.text(dot, "", 0, 0, 24, 23, { size = 11, color = Theme.white }) }
-		dot.Visible = false
+		self.badges[it[1]] = badge(b, TILE - 22, -10)
 		Kit.click(b, (on :: any)[it[1]])
 	end
-	for i, it in ipairs({ { "pets", "paw" }, { "guild", "flag" }, { "pvp", "swords" } }) do
-		local b, inner = Kit.box(home, 1142 + (i - 1) * 43, 424, 38, 36, 3, Theme.hex("a79d8c"))
-		Kit.icon(inner, it[2], 6, 4, 20).ImageColor3 = Theme.hex("9a9a9a")
-		Kit.icon(inner, "lock", 20, 0, 11)
+	local play, playFace = Kit.slab(homeRight, RIGHT_X, 286, WIDE, 68, "play")
+	Kit.packIcon(playFace, "play", 10, 4, 46)
+	Kit.text(playFace, t("menu.play"), 56, 0, WIDE - 70, 54, { size = 22, color = Theme.white, outline = 2.5 })
+	Kit.click(play, on.play)
+	for i, it in ipairs({ { "pets", "pets" }, { "guild", "guild" }, { "pvp", "sword" } }) do
+		local b, face = Kit.slab(homeRight, RIGHT_X + (i - 1) * 58, 360, 54, 42, "night")
+		local icon = Kit.packIcon(face, it[2], 9, 1, 30)
+		icon.ImageTransparency = 0.45
+		Kit.icon(b, "lock", 34, 18, 20)
 		Kit.click(b, soon(t(`menu.{it[1]}`)))
 	end
 
+	-- prêmio diário, sozinho do outro lado da tela
+	local gift, giftFace = Kit.slab(giftSide, 0, 0, TILE, TILE, "danger")
+	self.giftIcon = Kit.packIcon(giftFace, "gift", 15, 2, 48)
+	Kit.text(gift, t("menu.gift"), 1, 49, TILE - 2, 26, { size = 14, color = Theme.white, outline = 2 })
+	self.badges.gift = badge(gift, TILE - 22, -8)
+	self.badges.gift.label.Text = "1"
+	Kit.click(gift, on.gift)
+
 	-- chefe da hora
-	local event, eventIn = Kit.box(home, 1142, 468, 124, 96, 3, Theme.hex("3a1458"))
+	local event, eventIn = Kit.box(homeRight, RIGHT_X, 410, WIDE, 88, 3, Theme.hex("3a1458"))
 	self.eventIn = eventIn
-	self.eventFace = Kit.frame(eventIn, 0, 18, 118, 52)
+	self.eventFace = Kit.frame(eventIn, 74, 0, 90, 82)
 	self.eventFace.ClipsDescendants = true
-	Kit.text(eventIn, t("event.short"), 0, 2, 118, 18, { size = 13, color = Theme.gold, bold = true })
-	local strip = Kit.frame(eventIn, 0, 70, 118, 20, Theme.ink)
-	self.eventText = Kit.text(strip, "", 0, 0, 118, 20, { size = 13, color = Theme.white })
+	Kit.frame(eventIn, 0, 0, WIDE - 6, 3, Theme.white, 0.6)
+	Kit.text(eventIn, t("event.short"), 6, 8, 92, 38, { size = 15, color = Theme.gold, outline = 2, align = LEFT, wrap = true }).ZIndex = 3
+	local strip = Kit.frame(eventIn, 0, 58, WIDE - 6, 24, Theme.ink, 0.25)
+	strip.ZIndex = 3
+	self.eventText = Kit.text(strip, "", 8, 0, WIDE - 16, 24, { size = 14, color = Theme.white, align = LEFT })
 	Kit.click(event, on.event)
 
-	-- caixa de pizza (Invocar)
-	local box = Kit.frame(home, 1114, 578, 150, 128)
-	Kit.frame(box, 0, 13, 150, 120, Theme.ink, 0.4)
-	local _, lid = Kit.box(box, 0, 8, 150, 90, 3, Theme.hex("d9a35f"))
-	Kit.frame(lid, 0, 0, 144, 4, Theme.hex("ffebbe"), 0.5)
-	Kit.frame(lid, 0, 78, 144, 6, Theme.hex("a8713a"))
-	local plate = Kit.frame(box, 44, 18, 62, 62, Theme.ink)
-	Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = plate })
-	local red = Kit.frame(plate, 3, 3, 56, 56, Theme.tomato)
-	Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = red })
-	Kit.icon(box, "pizza", 55, 28, 40)
-	local ribbon = Kit.frame(box, -4, 94, 158, 34, Theme.ink)
-	for i = 1, 3 do
-		Kit.frame(ribbon, 3 + (i - 1) * 51, 3, if i == 3 then 50 else 51, 28, Theme.flag[i])
-	end
-	Kit.text(ribbon, t("btn.summon"), 0, 0, 158, 33, { size = 20, color = Theme.white, outline = 2 })
-	local badge, badgeIn = Kit.box(box, 76, -6, 82, 24, 3, Theme.gold)
-	self.freeText = Kit.text(badgeIn, "", 0, 0, 76, 18, { size = 11 })
-	self.freeBadge = badge
+	-- caixa de pizza (Invocar): o botão mais importante da tela
+	local box = Kit.frame(homeCorner, RIGHT_X - 4, 512, WIDE + 8, 196)
 	self.pizzaBox = box
+	local _, lid, _ = Kit.slab(box, 4, 10, WIDE, 150, "gold")
+	for i = 0, 1 do -- abas do papelão
+		Kit.frame(lid, if i == 0 then 8 else WIDE - 22, 8, 8, 100, Theme.hex("a8650f"), 0.75)
+	end
+	local rays = Kit.make("ImageLabel", {
+		Position = UDim2.fromOffset(WIDE / 2 - 63, -2),
+		Size = UDim2.fromOffset(120, 120),
+		BackgroundTransparency = 1,
+		Image = Images.get("ui_glow"),
+		ImageTransparency = 0.25,
+		Parent = lid,
+	})
+	self.summonGlow = rays
+	self.summonPizza = Kit.icon(box, "pizza", WIDE / 2 - 44, 20, 96)
+	Kit.ribbon(box, t("btn.summon"), 0, 130, WIDE + 8, 58, 21)
+	local free, freeIn = Kit.box(box, WIDE - 84, -2, 94, 30, 3, Theme.basil)
+	Kit.shade(freeIn, Theme.slab.primary[1], Theme.slab.primary[2])
+	self.freeText = Kit.text(freeIn, "", 0, 0, 88, 23, { size = 14, color = Theme.white, outline = 1.5, pixel = true })
+	free.ZIndex = 5
+	self.freeBadge = free
 	Kit.click(box, on.summon)
 
 	-- baú do descanso
-	local chest = Kit.frame(home, 16, 490, 60, 62)
-	Kit.icon(chest, "chest", 8, 0, 44)
-	Kit.text(chest, t("idle.short"), 0, 44, 60, 18, { size = 14, color = Theme.gold, outline = 2 })
+	local chest = Kit.frame(Stage.edge(home, -1, 1), 16, 462, 84, 84)
+	Kit.make("ImageLabel", { Position = UDim2.fromOffset(-18, -24), Size = UDim2.fromOffset(120, 120), BackgroundTransparency = 1, Image = Images.get("ui_glow"), ImageTransparency = 0.3, Parent = chest })
+	self.chestIcon = Kit.icon(chest, "chest", 10, 0, 64)
+	Kit.text(chest, t("idle.short"), -8, 58, 100, 24, { size = 15, color = Theme.gold, outline = 2 })
 	chest.Visible = false
 	Kit.click(chest, function()
 		self:openIdle()
@@ -220,12 +242,12 @@ function Hud.new(root: Frame, visual: { [string]: boolean }, on: Callbacks): any
 
 	-- setas do tutorial
 	self.arrows = {
-		summon = Kit.arrow(home, t("tutorial.summon"), 250, 1190, 565, false, 980),
-		team = Kit.arrow(home, t("tutorial.team"), 224, 1126, 151, true),
-		play = Kit.arrow(home, t("tutorial.play"), 224, 1126, 271, true),
+		summon = Kit.arrow(homeCorner, t("tutorial.summon"), 250, RIGHT_X + WIDE / 2, 502, false, 1004),
+		team = Kit.arrow(homeRight, t("tutorial.team"), 224, RIGHT_X - 6, 150, true),
+		play = Kit.arrow(homeRight, t("tutorial.play"), 224, RIGHT_X - 6, 318, true),
 	}
 
-	self.hint = Kit.text(layer, t("battle.manualHint"), 16, 540, 700, 20, { size = 13, color = Theme.white, outline = 2, align = LEFT })
+	self.hint = Kit.text(self.leftBottom, t("battle.manualHint"), 16, 528, 700, 22, { size = 13, color = Theme.white, outline = 2, align = LEFT })
 	self.hint.Visible = false
 
 	-- time
@@ -237,7 +259,41 @@ function Hud.new(root: Frame, visual: { [string]: boolean }, on: Callbacks): any
 end
 
 local function cardX(slot: number): number
-	return 16 + slot * (HeroCard.WIDTH + 10)
+	return 16 + slot * (HeroCard.WIDTH + 8)
+end
+local CARD_Y = 720 - HeroCard.HEIGHT - 12
+
+-- Caminho até o chefe: n de `of` quadradinhos; o último é o do chefe
+function Hud:setPips(n: number, of: number)
+	local key = `{n}/{of}`
+	if key == self.pipKey then
+		return
+	end
+	self.pipKey = key
+	self.pips:ClearAllChildren()
+	self.pipNow = nil
+	local step = math.min(38, 216 // math.max(1, of))
+	local x0 = (242 - of * step) // 2
+	for i = 1, of do
+		local last = i == of
+		local s = if last then 18 else 14
+		local x = x0 + (i - 1) * step + (step - s) // 2
+		if i < of then
+			Kit.frame(self.pips, x + s, 7, step - s + 2, 4, if i < n then Theme.rail else Theme.nightLight)
+		end
+		local dot = Kit.frame(self.pips, x, (18 - s) // 2, s, s, Theme.ink)
+		dot.ZIndex = 2
+		local fill = Kit.frame(dot, 2, 2, s - 4, s - 4, if i < n then Theme.rail elseif last then Theme.tomato else Theme.nightLight)
+		if last then
+			Kit.frame(fill, 3, 4, 3, 3, Theme.white)
+			Kit.frame(fill, 8, 4, 3, 3, Theme.white)
+			Kit.frame(fill, 4, 9, 6, 2, Theme.white)
+		end
+		if i == n then
+			self.pipNow = fill
+			self.pipColor = if last then Theme.tomato else Theme.aqua
+		end
+	end
 end
 
 -- Save novo vindo do servidor
@@ -246,9 +302,11 @@ function Hud:setState(save: any)
 	local balance = Game.balance
 	local p = save.player
 	self.accountLv.Text = t("common.level", { n = p.level })
-	self.accountXp.Size = UDim2.fromOffset(118 * math.clamp(p.xp / Save.xpToNext(p.level, balance), 0, 1), 10)
-	self.gold.Text = Text.number(Wallet.funds(save, "gold", balance))
-	self.gems.Text = Text.number(Wallet.funds(save, "gems", balance))
+	local xp = math.clamp(p.xp / Save.xpToNext(p.level, balance), 0, 1)
+	self.accountXp(xp)
+	self.accountXpText.Text = `XP {math.floor(xp * 100)}%`
+	Kit.setNumber(self.gold, Text.number(Wallet.funds(save, "gold", balance)), 18)
+	Kit.setNumber(self.gems, Text.number(Wallet.funds(save, "gems", balance)), 18)
 	self.freeBadge.Visible = save.freeSummons > 0
 	self.freeText.Text = t("hud.free", { n = save.freeSummons })
 	self.chest.Visible = save.idle.pending ~= nil
@@ -259,6 +317,7 @@ function Hud:setState(save: any)
 		self.badges[feature].dot.Visible = open and count > 0
 		self.badges[feature].label.Text = tostring(count)
 	end
+	self.badges.gift.dot.Visible = DailyGift.state(save, day).ready
 	for step, group in pairs(self.arrows) do
 		group.Visible = save.story.tutorial == step
 	end
@@ -269,12 +328,12 @@ function Hud:setEvent(status: any, left: number)
 	if self.eventBoss ~= status.boss then
 		self.eventBoss = status.boss
 		self.eventFace:ClearAllChildren()
-		Sprite.portrait(self.eventFace, status.boss, 118, 52).ImageColor3 = Theme.corrupt
+		Sprite.portrait(self.eventFace, status.boss, 90, 82).ImageColor3 = Theme.corrupt
 	end
 	local live = status.open and not status.done
 	self.eventIn.BackgroundColor3 = if live and left % 1 < 0.5 then Theme.tomato elseif live then Theme.tomatoDark else Theme.hex("3a1458")
 	self.eventText.Text = `{if live then `{t("event.live")} ` else ""}{Clock.short(left * 1000)}`
-	self.eventText.TextSize = if live then 10 else 13
+	self.eventText.TextSize = if live then 12 else 14
 	if self.event then
 		self.signSub.Text = t("event.left", { time = Clock.short(left * 1000) })
 	end
@@ -283,9 +342,9 @@ end
 function Hud:setControls(speed: number, paused: boolean, auto: boolean)
 	self.auto = auto
 	self.pauseKey.label.Text = if paused then ">" else "II"
-	self.pauseKey.set(paused)
+	self.pauseKey.set(if paused then "danger" else "clay")
 	self.speedKey.label.Text = `{speed}×`
-	self.autoKey.set(auto)
+	self.autoKey.set(if auto then "primary" else "off")
 	self.hint.Visible = not auto
 end
 
@@ -299,17 +358,20 @@ function Hud:setWave(wave: any)
 	if self.event then
 		self.signWave.Text = string.upper(t("event.name"))
 		self.signSub.Text = ""
+		self:setPips(1, 1)
 		return
 	end
 	if story then
 		self.signWave.Text = string.upper(t("story.stage", { id = `{wave.chapter}-{wave.stage}` }))
 		self.signSub.Text = if wave.boss then t("story.bossWave") else t("story.waveOf", { n = wave.wave, of = wave.of })
+		self:setPips(wave.wave, wave.of)
 		return
 	end
 	local every = balance.waves.bossEvery
 	self.signWave.Text = string.upper(`{t("battle.waveLabel")} {wave.wave}`)
 	local bossText = if wave.boss then t("battle.bossNow") else t("battle.bossIn", { n = every - wave.wave % every })
 	self.signSub.Text = t("battle.record", { n = wave.best }) .. " · " .. bossText
+	self:setPips((wave.wave - 1) % every + 1, every)
 end
 
 -- Cards do time que está lutando (mudanças no time valem a partir da próxima onda)
@@ -337,16 +399,20 @@ function Hud:update(battle: any, time: number)
 			end
 			c.heroId = id
 			if u then
-				c.view = HeroCard.new(self.layer, cardX(slot), 566, Roster.findHero(Game.roster, u.heroId), u.variant, function()
+				c.view = HeroCard.new(self.leftBottom, cardX(slot), CARD_Y, Roster.findHero(Game.roster, u.heroId), u.variant, function()
 					if not self.auto then
 						self.on.ult(slot)
 					end
 				end, u.skin)
 			else
-				local empty = Kit.frame(self.layer, cardX(slot), 566, HeroCard.WIDTH, HeroCard.HEIGHT, Theme.cream, 0.82)
-				Kit.make("UIStroke", { Color = Theme.cream, Transparency = 0.35, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = empty })
-				Kit.text(empty, "+", 0, 30, HeroCard.WIDTH, 44, { size = 36, color = Theme.cream })
-				Kit.text(empty, t("hud.emptySlot"), 0, 80, HeroCard.WIDTH, 16, { size = 11, color = Theme.cream })
+				local empty, emptyIn = Kit.box(self.leftBottom, cardX(slot), CARD_Y, HeroCard.WIDTH, HeroCard.HEIGHT, 3, Theme.nightDark, 0.35)
+				for _, c in ipairs(empty:GetChildren()) do
+					if c.Name == "Borda" then
+						c.BackgroundTransparency = 0.6
+					end
+				end
+				Kit.text(emptyIn, "+", 0, 28, HeroCard.WIDTH - 6, 50, { size = 44, color = Theme.rail })
+				Kit.text(emptyIn, t("hud.emptySlot"), 0, 84, HeroCard.WIDTH - 6, 22, { size = 13, color = Theme.cream })
 				Kit.click(empty, self.on.heroes)
 				c.view = {
 					update = function() end,
@@ -361,22 +427,31 @@ function Hud:update(battle: any, time: number)
 		end
 	end
 	if self.visual.motion then
-		self.sign.Rotation = math.sin(time * math.pi / 2)
 		local bob = if time % 1 < 0.5 then 0 else -8
 		self.arrows.summon.Position = UDim2.fromOffset(0, bob)
 		self.arrows.team.Position = UDim2.fromOffset(bob, 0)
 		self.arrows.play.Position = UDim2.fromOffset(bob, 0)
 		local free = self.freeBadge.Visible
-		local k = time % 1.2 / 1.2
-		self.pizzaBox.Rotation = if free and k > 0.65 and k < 0.95 then (if k < 0.8 then -3 else 3) else 0
+		local k = time % 1.6 / 1.6
+		self.summonPizza.Rotation = if free and k > 0.6 then math.sin((k - 0.6) / 0.4 * math.pi * 4) * 9 else 0 -- há giro grátis: a fatia balança
+		self.giftIcon.Rotation = if self.badges.gift.dot.Visible and k < 0.4 then math.sin(k / 0.4 * math.pi * 4) * 10 else 0
+		self.summonGlow.ImageTransparency = 0.3 + math.sin(time * 2.5) * 0.2
+		self.chestIcon.Rotation = if k > 0.8 then math.sin(k * 60) * 5 else 0
+	end
+	if self.pipNow then
+		self.pipNow.BackgroundColor3 = if self.visual.motion and time % 0.8 < 0.4 then Theme.white else self.pipColor
 	end
 end
 
 -- Janela do baú: quanto rendeu enquanto o jogador estava fora
-function Hud:openIdle()
+-- onDone: chamada quando a janela fecha (ou na hora, se não há baú)
+function Hud:openIdle(onDone: (() -> ())?)
 	local save = self.save
 	local pending = save and save.idle.pending
 	if not pending or self.idleOpen then
+		if onDone then
+			onDone()
+		end
 		return
 	end
 	self.idleOpen = true
@@ -384,6 +459,9 @@ function Hud:openIdle()
 	local r = Store.boostReward(save, pending, now, true)
 	local body, close = Kit.modal(self.root, t("idle.title"), 446, 300, function()
 		self.idleOpen = false
+		if onDone then
+			onDone()
+		end
 	end)
 	Kit.icon(body, "chest", 175, 0, 96)
 	Kit.text(body, t("idle.away", { time = Text.duration(pending.minutes) }), 0, 100, 446, 48, { size = 14, wrap = true })

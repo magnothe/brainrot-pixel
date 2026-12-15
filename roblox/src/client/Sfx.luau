@@ -101,17 +101,18 @@ function Sfx.event(ev: any, battle: any)
 	end
 end
 
--- Troca a música de fundo (id do cenário)
+-- Música de fundo. Todos os cenários tocam a mesma ("Na Gruta do Rei da Montanha", em 8-bit), então trocar de
+-- cenário não recomeça a música. As músicas antigas de cada cenário só tocam se a nova não tiver sido enviada.
 function Sfx.music(id: string)
-	if id == theme then
+	local asset = AudioIds.music_rei or AudioIds[`music_{id}`]
+	if asset == theme then
 		return
 	end
-	theme = id
+	theme = asset or ""
 	if song then
 		song:Destroy()
 		song = nil
 	end
-	local asset = AudioIds[`music_{id}`]
 	if asset then
 		local s = newSound(asset, true)
 		s.Volume = volume * musicVolume * Sounds.musicGain

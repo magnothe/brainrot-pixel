@@ -39,8 +39,9 @@ end
 -- Fundo e cabeçalho comuns aos dois mapas
 local function mapFrame(root: Instance, scene: string, title: string, back: string, stars: string, onBack: () -> ()): GuiObject
 	local screen = Kit.veil(root, 300, Theme.back, 0)
-	screen.ClipsDescendants = true
-	Arena.set(Arena.new(screen), scene)
+	local painting = Arena.new(screen)
+	painting.ZIndex = -9
+	Arena.set(painting, scene)
 	local left = math.max(14, Stage.topbarRight() + 8)
 	Kit.button(screen, `< {back}`, left, 12, 120, 64, "neutral", onBack)
 	local x = left + 130
@@ -69,7 +70,15 @@ function StoryScreens.play(root: Instance, save: any, on: any): any
 		local outer, inner = Kit.box(body, x, 0, 350, 256, 3, hex("fff6e0"))
 		local _, art = Kit.box(inner, 14, 14, 316, 100, 3, Theme.white)
 		Variant.gradient(art, colors, 90)
-		Kit.icon(art, icon, 123, 15, 64)
+		Kit.make("ImageLabel", { -- um pedaço do cenário do modo
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Image = Images.get(if kind == "story" then "bg_beach_tralala_1" else "bg_piazza_arena_3"),
+			ImageRectOffset = Vector2.new(0, 455),
+			ImageRectSize = Vector2.new(860, 261),
+			Parent = art,
+		})
+		Kit.packIcon(art, icon, 10, 24, 64)
 		Kit.text(inner, t(`play.{kind}`), 0, 120, 344, 30, { size = 22, bold = true })
 		Kit.text(inner, t(`play.{kind}Desc`), 14, 152, 316, 40, { size = 13, wrap = true })
 		local w = Kit.textWidth(tag, 14) + 24
@@ -82,9 +91,9 @@ function StoryScreens.play(root: Instance, save: any, on: any): any
 		end)
 		return outer
 	end
-	card(0, "infinite", "swords", { "cfe7f2", "9dc9de" }, t("play.running"), Theme.aqua, on.infinite)
+	card(0, "infinite", "sword", { "cfe7f2", "9dc9de" }, t("play.running"), Theme.aqua, on.infinite)
 	local tag = if nxt then t("play.continue", { id = `{nxt.chapter}-{nxt.stage}` }) else t("play.allDone")
-	local storyCard = card(370, "story", "flag", { "f6d79b", "e9a65c" }, tag, Theme.terracotta, on.story)
+	local storyCard = card(370, "story", "guild", { "f6d79b", "e9a65c" }, tag, Theme.terracotta, on.story)
 	local tick = if save.story.tutorial == "play" then hint(storyCard, 350, 256) else function(_: number) end
 	return { tick = tick, close = close }
 end
@@ -316,8 +325,8 @@ function StoryScreens.chapter(root: Instance, getSave: () -> any, chapterId: num
 		title ..= ` · {t("story.cycle", { n = chapter.cycle })}`
 	end
 	local screen = mapFrame(root, chapter.bg, title, t("story.toMap"), `{Story.chapterStars(save, chapterId)}/30`, on.back)
-	local map = Kit.frame(screen, 0, 84, 1280, 636, hex("140804"), 0.72) -- escurece o cenário
-	map = Kit.frame(map, 0, -84, 1280, 720)
+	Stage.fill(Kit.frame(screen, 0, 0, 1280, 720, hex("140804"), 0.72)).ZIndex = -8 -- escurece o cenário
+	local map = Kit.frame(screen, 0, 0, 1280, 720)
 
 	local selected, done = 0, 0
 	for s = 1, LAST do

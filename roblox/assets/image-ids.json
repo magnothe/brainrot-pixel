@@ -1,1 +1,2562 @@
-{}
+{
+"bg_beach_tralala_1": {
+"id": 98122983363683,
+"sha": "01fc3da23f9713956c1d340151aeeadd81b582e5eca33fd1c4e933b29ee00769"
+},
+"bg_beach_tralala_2": {
+"id": 121254602596447,
+"sha": "eb9f61b57a1fa8ad7cd838e98ad8c5dd30fba466d3b9076bb61a2821101cd2d6"
+},
+"bg_beach_tralala_3": {
+"id": 137265087476147,
+"sha": "bca07220836bd62c1ee807d02228aa2c27fa07fb9b8adb4154efdc0e75e595e0"
+},
+"bg_beach_tralala_4": {
+"id": 96716520995305,
+"sha": "f32cef37800e324f342f178ec3e34d36f6219d3e9da8fd9b219128abe84d437f"
+},
+"bg_beach_tralala_5": {
+"id": 112664353279864,
+"sha": "88dee8e9350df8ff4d88c24a290dad31dca203d387983ef0b73374875d620bd8"
+},
+"bg_beach_tralala_6": {
+"id": 95811687909160,
+"sha": "02224678e898b83f0ee4ae81cd9a1aa790bb6e544daf27e11baaa84ad3168fd8"
+},
+"bg_desert_cacto_1": {
+"id": 80264670108075,
+"sha": "a856d93d41cd1f254606aa61ab949cab2a49c80eb3875cd0b7dfd150cd3d0617"
+},
+"bg_desert_cacto_2": {
+"id": 75346953055300,
+"sha": "4bcd9708833d2da9c9b7b6f9a555673772eb0216220e2bae67367e88d3d3ed27"
+},
+"bg_desert_cacto_3": {
+"id": 110159499585875,
+"sha": "032212635bdc87c761bdeb9d8b999fbb8920d49cca4161775d558993052955dd"
+},
+"bg_desert_cacto_4": {
+"id": 88955629533051,
+"sha": "90dcda06f6a67e1cce843eb21a775076a4a540481801aa263fe82002ad7f8699"
+},
+"bg_desert_cacto_5": {
+"id": 130621575115171,
+"sha": "fd86c85778fbad57aafc2f5b2eb208435a404f0adbb8923ea0392ec9cd4411d4"
+},
+"bg_desert_cacto_6": {
+"id": 119054279770273,
+"sha": "39ba84f6a898d75e127064d593da17fc42326193e93e8d86932237485c3da470"
+},
+"bg_forest_sahur_1": {
+"id": 80304071396106,
+"sha": "d24b831c2e7bd9b44c673406a5ab360f6a78b415c471332c44585162967a138a"
+},
+"bg_forest_sahur_2": {
+"id": 78316020726843,
+"sha": "f0ff94cb8eb769038425e2392ef2b5d8e43d3e683cb1249ac491424a64d0a37e"
+},
+"bg_forest_sahur_3": {
+"id": 140662132982558,
+"sha": "b7b17ae04e24de12f95efa4daf8a8d4e301ba32057fcddf19a4fa65e8cb99d3f"
+},
+"bg_forest_sahur_4": {
+"id": 92163628784522,
+"sha": "4079f2dc2647cb83e0306e4a1264c4a8d226d0dddbb03f61f58a9b58f06c25d8"
+},
+"bg_forest_sahur_5": {
+"id": 82381667358693,
+"sha": "8d7b188070e54ba644bdef3f5e3f6e4a3e608c71e8aeb25bfed614fe2be22fb6"
+},
+"bg_forest_sahur_6": {
+"id": 110217488834656,
+"sha": "fb02ab8163339001d51e32359f40d8586eeeecccfa05f1565adc9d374f9eed07"
+},
+"bg_piazza_arena_1": {
+"id": 130462209347016,
+"sha": "c8bf2e3e826744cb31d4541344ed3518531f18e332d62829df8a90a1a6248a99"
+},
+"bg_piazza_arena_2": {
+"id": 73380769796745,
+"sha": "1e7ed7dc03a0948a0f376cd88095b9fc5a27f9b95813a729c66ebb2e74a3b1b6"
+},
+"bg_piazza_arena_3": {
+"id": 139299267830698,
+"sha": "6f5a65cadeed49cf3a15bbbd9022ddb31afcc2c02e660afa77fb8234debadaf6"
+},
+"bg_piazza_arena_4": {
+"id": 91334410431618,
+"sha": "566917fbb3207dd7b18c3c250145ab5e5cb660c6c9bef89ed5d74a0b4783f985"
+},
+"bg_piazza_arena_5": {
+"id": 97578846365713,
+"sha": "1aa426d22d5a547bbdff02d5302384c11e91043021c220a78f99afea01557c32"
+},
+"bg_piazza_arena_6": {
+"id": 82950434458459,
+"sha": "a916c2e9f5fe67deb2216185df3cf3b975aae85c4b2d3a9aad0b0da5155e2ea7"
+},
+"bg_piazza_cappuccino_1": {
+"id": 79323831269128,
+"sha": "f4f1e4a8ba7bb1fe84178ba66521ba742c03d44f847b39a520fa6dbd412ed2fe"
+},
+"bg_piazza_cappuccino_2": {
+"id": 121089593643553,
+"sha": "87e18c479e2215df307500211b25fe4ba5a0b315bfa0816767e5ff0925301f97"
+},
+"bg_piazza_cappuccino_3": {
+"id": 75628065951045,
+"sha": "59bdddd74646e9b835dfb9e94dcfed8e347285bfd4b01c24929936d55b92e86e"
+},
+"bg_piazza_cappuccino_4": {
+"id": 105187395450360,
+"sha": "f103b8f41ec1df153a50cabb0cb679d56bea84ba475eff4a506b29ec2026030d"
+},
+"bg_piazza_cappuccino_5": {
+"id": 94027635787257,
+"sha": "1c2dd51d8f095904d5b8d7ac0cd2aefc3259f4aca353a43feb8b64146aab6837"
+},
+"bg_piazza_cappuccino_6": {
+"id": 84953961794981,
+"sha": "00ee95aacd7adfadc0c1fd5681c0c1328bcf2fc317733611275b7805e5e0be28"
+},
+"bg_sky_bombardiro_1": {
+"id": 128149083148194,
+"sha": "741da19239a9612183e65b49f2b4cdb6993ee1ee84486c70542a67d82e221cda"
+},
+"bg_sky_bombardiro_2": {
+"id": 97497822627066,
+"sha": "37d9d0da9d210bc379b7648d8518b6080b70a33c8f92e48d62ed0783cf19cc5d"
+},
+"bg_sky_bombardiro_3": {
+"id": 117693934882144,
+"sha": "6f8847ef4fb48b8c913a0e55aa8924e15d3de94d3fb0b660f6269b2a32ba6fe5"
+},
+"bg_sky_bombardiro_4": {
+"id": 96975572799900,
+"sha": "4219b13a8a5d6ab970681859f48d7c4d8d92b61669e894566f04f3abbb959d2f"
+},
+"bg_sky_bombardiro_5": {
+"id": 70647711280948,
+"sha": "ff48dab363041701b414120881c58569ff2b41ae1d13659e89965a2701459624"
+},
+"bg_sky_bombardiro_6": {
+"id": 99822194677035,
+"sha": "7f59baff9b5375a4ee1a4620c6c572a889e8762e94a84e64ef491ab4ead78420"
+},
+"bg_worldmap_1": {
+"id": 116814220380370,
+"sha": "b68aea2bff766e80c0c4fc6a9a432bfe6b1975770c23c08b7f6cc1369201bcec"
+},
+"bg_worldmap_2": {
+"id": 99348555362149,
+"sha": "9b2b021d1bcfc503b0b3c07ba3460e9062fed7c6b9f957d57e2e6b218178f1b6"
+},
+"bg_worldmap_3": {
+"id": 80087607432914,
+"sha": "83e429ed8402d6ecc118cfb265738dfea96484bbfaae20809a817244832d0125"
+},
+"bg_worldmap_4": {
+"id": 86376073650802,
+"sha": "41bbcfe36e9f9f5fd1b518c9ddca7e35ba4637abf4f9f3a3ad605f1d172f93f8"
+},
+"bg_worldmap_5": {
+"id": 103285631749222,
+"sha": "63e4c5a189c1737fb6c7dfc2087a34807e33dc7f8e6888c0181aa053b3bda97a"
+},
+"bg_worldmap_6": {
+"id": 112605467616512,
+"sha": "4612665e2f565a4d44502e2c3b9c15f438f9473e49689bf04dbdafda528c6344"
+},
+"gray_hero_a12_1": {
+"id": 99264695322746,
+"sha": "93c2927786332ee827db0f5b006c16f051432ea49964163f1ef0831b73aeadb1"
+},
+"gray_hero_a12_2": {
+"id": 111612778165105,
+"sha": "92b3d648369582d1e6c970b1d0a829795ce609cd4ca4071cbff2c86eca9b3257"
+},
+"gray_hero_a12_3": {
+"id": 85880865567591,
+"sha": "2b15f71088f0168473cb66b8d50fee1bde78066eee86e32f4bd842954316514b"
+},
+"gray_hero_a12_4": {
+"id": 84058827056166,
+"sha": "4dd651653b65bec4f1d7036f5ec71f61b2739ecc903b36d0e4c1a4f2fa76fc97"
+},
+"gray_hero_avocadini40_1": {
+"id": 76233832059030,
+"sha": "80ef657774c58a4219103f7af95c291f632a683abfcc782e5adbaa4aa4cc0159"
+},
+"gray_hero_avocadini40_2": {
+"id": 89792371178113,
+"sha": "5272466b00fe48aed098c09e9a7045387f4ed315d0f38e7eec3176b8f4bf1ddf"
+},
+"gray_hero_avocadini40_3": {
+"id": 79345271591531,
+"sha": "b17279a5922664cb9afec32cbd69a9af6ee352946aac9f6be9f3e3b4f4dd9620"
+},
+"gray_hero_avocadini40_4": {
+"id": 140689154117882,
+"sha": "0433e9aa209a48c92ad6f6ce7e7aa083162d135685289840743130b16ce9ab6d"
+},
+"gray_hero_avocadini40_5": {
+"id": 89689443790227,
+"sha": "05d99208cf08fcedeae9f36e3ead9c330ef65b5f2d99170edfac1b2fe74c6950"
+},
+"gray_hero_bananita11_1": {
+"id": 93823999398710,
+"sha": "dec62bc03efffff744e4775d86dcfa3d774ebf7b77557f5218158263d12b9142"
+},
+"gray_hero_bananita11_2": {
+"id": 133578618215258,
+"sha": "c996eaeafd021146c3fba726c2c79e8b3a441af0bd2cdb0fd231a927f38989c8"
+},
+"gray_hero_bananita11_3": {
+"id": 136020443932006,
+"sha": "088622eea3e31f6b122f28960feb9ebe5d2d8cf4973de7d35d053cfa7a0d1eb5"
+},
+"gray_hero_bananita11_4": {
+"id": 107659665216648,
+"sha": "72f6f8bb46c070533e7ecb23c107bd8e42e89141b38a4a089613ff2d507db10b"
+},
+"gray_hero_bananita11_5": {
+"id": 99426308341190,
+"sha": "65c1eca80dc379454bba87d6636f7daa8b11e36b2a9e2a91c3c5b990f0232bd8"
+},
+"gray_hero_blueberrinni26_1": {
+"id": 84110076686864,
+"sha": "1aa506ac3ee7b3f3f9f330cf3be833063d5ad63a4b8948aca1df893f74e491be"
+},
+"gray_hero_blueberrinni26_2": {
+"id": 117769700335042,
+"sha": "6b49353cb34197dab066d86191e8531775be74a817951aef84f4ad0eabfb77a8"
+},
+"gray_hero_blueberrinni26_3": {
+"id": 72728237093674,
+"sha": "d930bdea64cc63ff7d865543239d90be14d1058ae7ec25993b9e7554b74a95e0"
+},
+"gray_hero_blueberrinni26_4": {
+"id": 84285470505303,
+"sha": "fda79a27e3a4846d9eb14d05fd27a1c8a6de1b5d3aecf45717e20ad035064999"
+},
+"gray_hero_blueberrinni26_5": {
+"id": 91991308011641,
+"sha": "7ba1c10f71d8cc86f5083cfc2e78e60c42fae448875ea85a9aad202fd0dda38a"
+},
+"gray_hero_blueberrinni26_6": {
+"id": 77207873986689,
+"sha": "3ec57eae82205477a603921986ec9c39cf9662947fdcb653724cb00cb6958aa7"
+},
+"gray_hero_bobritto20_1": {
+"id": 133780340692954,
+"sha": "57e37278672efbae30ff7210fdef0d85b903ba2bd65e7c37ed21534bf3008ff7"
+},
+"gray_hero_bobritto20_2": {
+"id": 103149483469421,
+"sha": "afb237f2d121593502bbeb65a07d0e3f01e8a88849cb2035043c8bd4ce2b1f6f"
+},
+"gray_hero_bobritto20_3": {
+"id": 104124995763903,
+"sha": "3dc2bcf1038a745f0e5e9c18b8d58f177173ba77d5d71955ee177ae00610b935"
+},
+"gray_hero_bobritto20_4": {
+"id": 90306275436169,
+"sha": "127f9914d21cbcb6d06373272cc1c481d937c3858a090a8b62545507abd871ac"
+},
+"gray_hero_bobritto20_5": {
+"id": 78789477608295,
+"sha": "a49994f8daaa01f07ef279af9779fa9c2a40663bb124dca566c624e09c88b711"
+},
+"gray_hero_bombardiro_1": {
+"id": 90117485103087,
+"sha": "71b23ebc5b7eb06ff4e557061b8421cf10e304be9097487be3710494fd39508f"
+},
+"gray_hero_bombardiro_2": {
+"id": 89340602612906,
+"sha": "fb99200405833a42bcaff2b39540b76bcee1f4f20ed999a0f740ebcc13f8c7f5"
+},
+"gray_hero_bombombini15_1": {
+"id": 116917227985835,
+"sha": "bcc67924fbe00a7e8d1a5780c6eaf85832ad197943c5f0bbddaf10de573e86cc"
+},
+"gray_hero_bombombini15_2": {
+"id": 108028034799555,
+"sha": "7dc9a12775672283d13a6278d162ca6e87fdfe514412f274de7db4439a5d57b8"
+},
+"gray_hero_bombombini15_3": {
+"id": 130699315491731,
+"sha": "0feaa446ca66078b9edd548214a8d3df0c195c4c02c64c93f6449290024c1e14"
+},
+"gray_hero_bombombini15_4": {
+"id": 117195701175188,
+"sha": "f1424d901dea503b6a3adb305035feb85d49873dd6ee41ee9d5968f17e0d6d5c"
+},
+"gray_hero_bombombini15_5": {
+"id": 104861342640702,
+"sha": "924ed06e56eed25eeb3b7e97c2bf774d368b4651a7fe01cdc34820a1689d06b8"
+},
+"gray_hero_boneca14_1": {
+"id": 121954961492295,
+"sha": "7a3b63db46ddcc54646025f51567da8be1b3d3c032614abefae271838afd184f"
+},
+"gray_hero_boneca14_2": {
+"id": 124933090636843,
+"sha": "01db25f5f05bd767794d0c18bf8ed98e074de2f0b61ba5247675d79bbaa3f9b8"
+},
+"gray_hero_boneca14_3": {
+"id": 79121036273336,
+"sha": "2dafb55ed18cb8aa6986ed169983ef8d95555c4aeb9107b32feadce95770b0aa"
+},
+"gray_hero_brr06_1": {
+"id": 121162199680893,
+"sha": "2f22eb40e85863309ada8e8caf6e671a24e3ea04b5c79e14e0c814a50fe92e95"
+},
+"gray_hero_brr06_2": {
+"id": 139965404080569,
+"sha": "349ba9b31b0a60e3de0c3d231f2911576a21172c64a2f5cdcb9dfcc201b5d206"
+},
+"gray_hero_brr06_3": {
+"id": 89780817329225,
+"sha": "a9a8533d0ac5d5fe1d1d64a158d5e17f6ab02bff48adc23cb5aa4d7de57a75f6"
+},
+"gray_hero_brr06_4": {
+"id": 79410473632653,
+"sha": "58a43d613fc1e607e9b92605ce1b4fb90e9d02e5f3fc9d35665f41c81a17334e"
+},
+"gray_hero_brri24_1": {
+"id": 115903736475501,
+"sha": "1281f4a5f6c38b39f7e6e8483010b605d8b32bcdf1f848181546f76d25ff4a48"
+},
+"gray_hero_brri24_2": {
+"id": 113823121530826,
+"sha": "8d1adae65b56763f1837a6e20d534ce8aa2fb0bb315f34eb66799b3a865fb6fe"
+},
+"gray_hero_brri24_3": {
+"id": 85826073667296,
+"sha": "5aa8cdeee726ef234bf8a3db72a0c543c83448ad9debe3718c8c8d839b04f672"
+},
+"gray_hero_brri24_4": {
+"id": 84126995377959,
+"sha": "10e5bbe54123611843f5a61540f837e940e2da7f565f32d6c176d79978e21298"
+},
+"gray_hero_brri24_5": {
+"id": 83356960238351,
+"sha": "a326b91f99b07effc5167d9ced915e58c73c0cea233fed81b814a9a4cb2fe989"
+},
+"gray_hero_burbaloni19_1": {
+"id": 110572778426806,
+"sha": "1b1ae779c31caae6391416777b75cd51196c36b65fe5edc6d85c8e747a873081"
+},
+"gray_hero_burbaloni19_2": {
+"id": 129498529562613,
+"sha": "eeb3ff50316bb5043059542585a7c21d24acc176fd9f92ec3328de6a73e02575"
+},
+"gray_hero_burbaloni19_3": {
+"id": 129239435115275,
+"sha": "d85850f8bb46fa2c8d197622ef69bc10d2ab7129e018f29027b6e7b41bc04a35"
+},
+"gray_hero_burbaloni19_4": {
+"id": 77807002990450,
+"sha": "1a9183d4a23f360a5e8d85b25f8e266da817bff513ce8511cdbf03181c027f08"
+},
+"gray_hero_burbaloni19_5": {
+"id": 81347180672860,
+"sha": "1fdf607b1358feda8d6fb3b10e374c4e26db2b190caec56fc70b7ea029b0f310"
+},
+"gray_hero_burbaloni19_6": {
+"id": 81072545719016,
+"sha": "52335f7c3c87039a8c6d80a113121d3544691968a42b9d6d9805097ca9f4276c"
+},
+"gray_hero_cappuccino08_1": {
+"id": 108534125859001,
+"sha": "5726cab276c26d3d78d9d3e654a9abba4b0c29934047fe67bb7746f65242475b"
+},
+"gray_hero_cappuccino08_2": {
+"id": 76033186229085,
+"sha": "c3eb8a171532469fe229b1527e805f856def7b28454321a55c3c93ab9fcad1e0"
+},
+"gray_hero_cappuccino08_3": {
+"id": 98747607223346,
+"sha": "59bb0bc6466f8f4869c61b3989027686ea5553c9f69aba012d140a3bb4319f74"
+},
+"gray_hero_cappuccino08_4": {
+"id": 125887874592178,
+"sha": "9ad33789ac0dbfc5ec52dd4a3b265b4083c52489f9aa3a99dc0e7bfc1787c6b5"
+},
+"gray_hero_cappuccino08_5": {
+"id": 78540236800611,
+"sha": "51fb35fd4bab5aab0a0828fe7f10d19b1f3aec2b1d89e385b97e03550924886e"
+},
+"gray_hero_chef36_1": {
+"id": 116330968778544,
+"sha": "da42488cc8ebf4e672ed0475dbc6bfaf948c9ccd807afa8d39029210f0a3f5a9"
+},
+"gray_hero_chef36_2": {
+"id": 111941048344009,
+"sha": "fdc0200d0b7a902c83354fa5187fa822ddd59ca5c5365939ee1ef23026977fb5"
+},
+"gray_hero_chef36_3": {
+"id": 86443463289761,
+"sha": "20bf05b4eb5e4560c7a363a38a814f6cb723a67e30deb6bb37e58c069b6a635a"
+},
+"gray_hero_chef36_4": {
+"id": 98502533881246,
+"sha": "0c75817381ed4573a9681d3c3794db26052ab3247c5dfbc3d6f44a5485e46fc7"
+},
+"gray_hero_chef36_5": {
+"id": 122468452806470,
+"sha": "d0c880b288ac11567a59407cd361aa71bd01115dd35ffa43c755e92634128cbd"
+},
+"gray_hero_chimpanzini10_1": {
+"id": 77983449226716,
+"sha": "600759d26c767c81feeb715f6fd16a89db7a9a6ed3b0c264ee30dad3188c0a11"
+},
+"gray_hero_chimpanzini10_2": {
+"id": 88209982342851,
+"sha": "58fef720d2b5bca1ba59d808b581e58dfcd0c938d77d76bf637c4235e1c88e4c"
+},
+"gray_hero_chimpanzini10_3": {
+"id": 127085931211708,
+"sha": "5bace6f651e926e6daab04663477d836adcc3f1da6ba9b5500d52da9c7f3f03e"
+},
+"gray_hero_chimpanzini10_4": {
+"id": 128946613760765,
+"sha": "953b8b62ad0b85ccc7c3e00b0a3ef73f48fcdaef39422b24d18e8934f528c30d"
+},
+"gray_hero_chimpanzini10_5": {
+"id": 84128032099203,
+"sha": "899579d208bd71c55c95f3b364303a266b7722212caac86e5439189075f616ee"
+},
+"gray_hero_cocofanto29_1": {
+"id": 71677885361104,
+"sha": "f1f04953d85bf4f1b225560f4cfe769b908fd39c66f5b5ba8a55752d19625b77"
+},
+"gray_hero_cocofanto29_2": {
+"id": 111655993489934,
+"sha": "d16169119fbd58d2bcdf4efd057a7d531241312c4dfca607abffa6b22c067e0c"
+},
+"gray_hero_cocofanto29_3": {
+"id": 118402420949149,
+"sha": "ce766e14ef0d1b35c70a40361804e254bf73367e65c27af689b73bf5abd8df9e"
+},
+"gray_hero_cocofanto29_4": {
+"id": 86755921163451,
+"sha": "83badd3457d886c2814a6cef57538bf3eb7d14c836543e5bad4479a5eb570be4"
+},
+"gray_hero_cocofanto29_5": {
+"id": 140291676864681,
+"sha": "58c1d56ae02be76aa728854f3d324bd5fa79bcd6671eabd60a6e6b2462f81796"
+},
+"gray_hero_cocofanto29_6": {
+"id": 136612421210424,
+"sha": "b93da1ea4afd3e85f39a131377821ab24c626d373e39fd8eda6f23d87d7310b7"
+},
+"gray_hero_frigo16_1": {
+"id": 92781397467944,
+"sha": "1a89f50a758db010316fcf907932d7bce135ab426d62bb2f946eb74175530164"
+},
+"gray_hero_frigo16_2": {
+"id": 128252528990960,
+"sha": "ac62e2f298c78862c0332106c089e0cb391b3101b313c5394525442c97255003"
+},
+"gray_hero_frigo16_3": {
+"id": 80973489380357,
+"sha": "5633a5186e80f62dfbfa0e65d711a513d7f2d1c05ffc383b56e3a60299104b77"
+},
+"gray_hero_frigo16_4": {
+"id": 125146888762877,
+"sha": "624b0711d33c098e4b71850882391c707626e23572257f8c25a868634b1f64bf"
+},
+"gray_hero_girafa27_1": {
+"id": 71415956358689,
+"sha": "e50a22224c07100ff1c75fdce7778500cd6c54365e6b7d582197c2290d19cd96"
+},
+"gray_hero_girafa27_2": {
+"id": 94726430897793,
+"sha": "ccf7d70894b1977e85e29163d06dc9a685c28ab69191224dd2c1988d7a6ac0ea"
+},
+"gray_hero_girafa27_3": {
+"id": 71772535277867,
+"sha": "581518ef213e37669bf5f3fbccfd5502d2eff4455bdda9332b99ae47ac6c0d65"
+},
+"gray_hero_girafa27_4": {
+"id": 124178325020265,
+"sha": "17908594a8087d22d34c1e0e3423af80389c75791ae1486ec2a70821364347fa"
+},
+"gray_hero_glorbo18_1": {
+"id": 124342121643108,
+"sha": "83a8c563344c93f8fb1413075b13f89b8429496f7d2b11a5dbc886307b756134"
+},
+"gray_hero_glorbo18_2": {
+"id": 105214614579106,
+"sha": "a65034fd18e115c39ca9407713589270ec941a7cf03dd99b0650479a89195ed7"
+},
+"gray_hero_glorbo18_3": {
+"id": 131025402150416,
+"sha": "215733e83d77685b2cc1d15a19df1b1e460e61bdd9edd61904444f7ae20e6e3e"
+},
+"gray_hero_glorbo18_4": {
+"id": 81590897456691,
+"sha": "a9802aad398ad8689ed8eda923254a47b4c0fa8e0ac310ad6ff86a83ef758637"
+},
+"gray_hero_glorbo18_5": {
+"id": 125745620288928,
+"sha": "acfec2691d0773da08507fe34e84ebd31a876e4f4b8d6bbb24dfdc49668dc4ef"
+},
+"gray_hero_glorbo18_6": {
+"id": 80622501062120,
+"sha": "f3c47e3a4f52a90547d7299dcc568a0117be35994c21c638b15c9c161cc506c8"
+},
+"gray_hero_glorbo18_7": {
+"id": 108034785586393,
+"sha": "2b4bb593580651c6f4e1923f32f612e5a2cb9f4129b13e7d368e4d1389b0f875"
+},
+"gray_hero_gorillo47_1": {
+"id": 104360599638998,
+"sha": "6346c2f2713e5341078e472cde52cc55d4040278993149154ffdd9b288433f32"
+},
+"gray_hero_gorillo47_2": {
+"id": 107886556802266,
+"sha": "29bb856ae4d4f13adbb09649dc5d78744f622e03c4e60ab3966df43b3101eca2"
+},
+"gray_hero_gorillo47_3": {
+"id": 130755009236556,
+"sha": "3e32bdf2418ee9701b90e8221803a35927b2089a9545316c9b93e066e81119b6"
+},
+"gray_hero_gorillo47_4": {
+"id": 72523763001316,
+"sha": "25d9cb79e9a48d8fae551794f9a5f298009660fc99b6146a253555c006823338"
+},
+"gray_hero_graipussi31_1": {
+"id": 77998744638125,
+"sha": "8ae630b51f62c8c6d5460b60a57041b8ea4946582010bef9d80123f811cb6d5e"
+},
+"gray_hero_graipussi31_2": {
+"id": 106420714283144,
+"sha": "4733970ae82e5f9f1c6f0b94f67ab99d862034723000173b637df267de7506c4"
+},
+"gray_hero_graipussi31_3": {
+"id": 84252687846047,
+"sha": "0b424d56af7468237fb432acd554641e8e27a7fb69aa69a2f5221b7df6ac6f11"
+},
+"gray_hero_graipussi31_4": {
+"id": 100341695717333,
+"sha": "3f08a78c695495d7bce2472942a942f6bd0996d144d39833e542a559b95db5e0"
+},
+"gray_hero_il25_1": {
+"id": 122146513080167,
+"sha": "28ca7c6a46bc7fab1d1f1e0af682fefd1f0f008233bc5cfaf0cb22f0363638a5"
+},
+"gray_hero_il25_2": {
+"id": 99792200183441,
+"sha": "87906f4c33b9c1cb6a7974ef7c08ef6e87a041457c846a42f4d7b63ddc6947bc"
+},
+"gray_hero_il25_3": {
+"id": 128891356610937,
+"sha": "8cc22c04b97214e19dd2b63ae40f3dd75aca95a54453f2de76f7f2eb44045e8c"
+},
+"gray_hero_il25_4": {
+"id": 123853176008303,
+"sha": "5d4a591e65da3c90ac5d538a4439dc581a8cb2f74c4f66e35ccb28606ed81e37"
+},
+"gray_hero_la17_1": {
+"id": 140374676011806,
+"sha": "fae9a6abb2c794989f869338e56ee00aff117ed6c0b0de2bf6ecdca840236c65"
+},
+"gray_hero_la17_2": {
+"id": 99926206845261,
+"sha": "e4e3ea892d2d8557253e89700950bea682ae4d7be4e1180c28c562f94ccb23e6"
+},
+"gray_hero_la17_3": {
+"id": 96614536442760,
+"sha": "cd6948597816c9638e03504b7c8413e71cc098b3b3e6aa3cbc4551cc4170fc19"
+},
+"gray_hero_la17_4": {
+"id": 137566802584292,
+"sha": "459cdf88cd144926914ed0910a73ba83855d283f6ee8bd1824cefddb7325bfc1"
+},
+"gray_hero_la17_5": {
+"id": 76808516879880,
+"sha": "9217fb8a08eea0f0e21a51f904beb6daf1a7e253fb02cc522e57af2598271a6d"
+},
+"gray_hero_lionel39_1": {
+"id": 136978959178011,
+"sha": "0160510f9f29e5399fe0340e31320d4246fae505e1aecc66d6469c91d5439872"
+},
+"gray_hero_lionel39_2": {
+"id": 71005459724878,
+"sha": "a39cf6921c96255bf6b220583a6f242d0fa76f9773eea6c5fbea6edf4a43ffa4"
+},
+"gray_hero_lionel39_3": {
+"id": 77561749738252,
+"sha": "d914705ee811eeaa810b5e85e1b2315c7c541ed58227cb2865abbd8181f3be17"
+},
+"gray_hero_lionel39_4": {
+"id": 91089446493603,
+"sha": "ff3492776ed96f4e6c9f6fa0fd59f38fa453a69872a0a9ad0d7925d84471b602"
+},
+"gray_hero_lionel39_5": {
+"id": 135742448180379,
+"sha": "cccaf465afa872480ce37a7fcb04861a43c1b8aace6bae4bb36d41b6ff7f504b"
+},
+"gray_hero_lirili05_1": {
+"id": 128554207999309,
+"sha": "d7204a1cc9a9918289e0ebab40453c30d49cc78cfda5daaca4b3e238b7c5610f"
+},
+"gray_hero_lirili05_2": {
+"id": 93156442625031,
+"sha": "8446f31836cd5a0ef74028047dc65e5ccdac0047c91792348ada90d2820a09de"
+},
+"gray_hero_lirili05_3": {
+"id": 110188914222023,
+"sha": "0e9d276b094d5876cf413bde788b802ebdd8ab7e01d53a6b54e3e35f3166d9b0"
+},
+"gray_hero_lirili05_4": {
+"id": 107608178781951,
+"sha": "1d4b2c95cf45da5b81fdefe52d84e0b4844fcb94cf9363f7c9da812668b6ed29"
+},
+"gray_hero_lirili05_5": {
+"id": 117784860575199,
+"sha": "243773800d0bf77c0e5af8e92127fc4ca4480d6fddcf334b91a344100ac5f936"
+},
+"gray_hero_los49_1": {
+"id": 125476933671222,
+"sha": "58d96caa09e230ec86ca9550580591764f10980a29af355375fe7c606fdf329b"
+},
+"gray_hero_los49_2": {
+"id": 71971956480855,
+"sha": "48843ae3f2f233d39af15589e24bd04290174bb9a3c4c67211cb9880f8576e68"
+},
+"gray_hero_los49_3": {
+"id": 84639300723641,
+"sha": "bf792493c4a436f650a64035b4afcf7162474cbb6418764f0c0af4e46274367a"
+},
+"gray_hero_los49_4": {
+"id": 124606977639891,
+"sha": "e39547e5f682bf11e18717073c9ddcdb179e3bbe614abf420703a1a2fdc21211"
+},
+"gray_hero_los49_5": {
+"id": 125952001201929,
+"sha": "edc0c0f213f9acca4ed946f423aa50d3c88799a67beb548e2f924412ee2f0a6f"
+},
+"gray_hero_noobini38_1": {
+"id": 135208880850289,
+"sha": "cabe8ce26c921e73068bdd043e032d35634fcd5ac6838a820bfb4dcd21d2980b"
+},
+"gray_hero_noobini38_2": {
+"id": 132749551945228,
+"sha": "a39b1f2b0b4002bd03da6a3b87e85f8a146ddbd64e6400966f6585574cefeb83"
+},
+"gray_hero_noobini38_3": {
+"id": 82256502548418,
+"sha": "361f5d11fecdc096c25ba6f5ce44cd6740730dab83454ce02e9f9ef548b3443e"
+},
+"gray_hero_noobini38_4": {
+"id": 76911470893828,
+"sha": "cb99b10e0fb1ad9e36634274934286a4a95474978fb6658c9e028e616a366528"
+},
+"gray_hero_orangutini22_1": {
+"id": 128075663493215,
+"sha": "766f001bb4d09f18bca79f4c95c173cb6b4d46d1b728606cdac4cda42155df94"
+},
+"gray_hero_orangutini22_2": {
+"id": 112634480474288,
+"sha": "ad9687447615988e6f9f21cf95b4ef46e768f78ff7a9ac329638c45fca80c734"
+},
+"gray_hero_orangutini22_3": {
+"id": 116896949758544,
+"sha": "333be19bd8e9b91c3c33448b51d6f43c81b4250ee002d3315c069eff06bf587b"
+},
+"gray_hero_orangutini22_4": {
+"id": 126134715018221,
+"sha": "4c4cb7163f79f415d42ab442580ab4d087bf908c9f525f1f8577cd5daa6c4378"
+},
+"gray_hero_pandaccini41_1": {
+"id": 111162486336064,
+"sha": "5ee59f1412dd5482f1bda25e36c689e474551c2a627bfb58593fb55c62728571"
+},
+"gray_hero_pandaccini41_2": {
+"id": 111664562752261,
+"sha": "4eb5bac601bce1c4d18d56eeae1a33cafb52d1812cecbafdfddf22b9b0278da7"
+},
+"gray_hero_pandaccini41_3": {
+"id": 95632750967119,
+"sha": "07af08400fa645dc2379040d4905493cdf2923cf1129ea00c36e368ac44657b3"
+},
+"gray_hero_pandaccini41_4": {
+"id": 115515848036502,
+"sha": "4be9b69226fe49652c21c8eb7039cb41298b5907d762b483bbbc07c7e9ed5606"
+},
+"gray_hero_pandaccini41_5": {
+"id": 123954369281806,
+"sha": "d34be1a5c1c934ebab1210fbbdefcdb4c11bfbd929b92c95778b34053f70777d"
+},
+"gray_hero_penguino35_1": {
+"id": 80451738199618,
+"sha": "5c2d3b7b3ca38bfe2cc3729f5b23ce9999800a7d51d2a9d4f3f317e089fd523a"
+},
+"gray_hero_penguino35_2": {
+"id": 93262266681577,
+"sha": "bb71aaf4fc3a55581ed74b1bff3327b390b0d2519ade36bd293cdb45eb910c8e"
+},
+"gray_hero_penguino35_3": {
+"id": 104822265630198,
+"sha": "d5b7bbdc5db826050841ef9f563f8138dd5b9bb64ff21c7ea22142db8d53f2a2"
+},
+"gray_hero_penguino35_4": {
+"id": 95452025030032,
+"sha": "bc707968517491f6ab16bf81248e11dcac49d7a80ee5200c710a3895efe7d71c"
+},
+"gray_hero_pipi48_1": {
+"id": 124355204007846,
+"sha": "6559dab6b49b28c4768895bd800ec7be99ea8b0ab869f49ac3640d68757c65cf"
+},
+"gray_hero_pipi48_2": {
+"id": 80677352563045,
+"sha": "3bc20e65e9a6b470fa7b361cc5bb2efc5390402704b8d4157e380eea4b24477c"
+},
+"gray_hero_pipi48_3": {
+"id": 81570879582786,
+"sha": "aef32a4167d8c3bfdafbb53c3c862898ab2c2048fb4fac612dbff1049f6b1842"
+},
+"gray_hero_pipi48_4": {
+"id": 98638749395238,
+"sha": "5e4bb9f1580a116290ff514090119f8ab34bbdd46bfcf43e75ce831b447c9342"
+},
+"gray_hero_pipi48_5": {
+"id": 135191633249008,
+"sha": "466dc9534df010f524d1a48ccc37ed41f531199b7c2e31592fe696095ccbd63c"
+},
+"gray_hero_pot28_1": {
+"id": 119448294087648,
+"sha": "96581dde4628ae0228cce93453a4c15fd31136f58096d2d70686a6d0049dda55"
+},
+"gray_hero_pot28_2": {
+"id": 133332652392693,
+"sha": "2a2a643c615946ac6dd14711487ec16f36d151c405c22c885344c5044c63c30a"
+},
+"gray_hero_pot28_3": {
+"id": 88591304998304,
+"sha": "8f6012afbfb6c1816c96fe8e00e916e0cbb20ca3d128de915821d2e27f9df15a"
+},
+"gray_hero_rhino23_1": {
+"id": 97705987994071,
+"sha": "974d22a361ab39bb190c3969f4da8b3330652370e4d89c8afa322812a9cd2353"
+},
+"gray_hero_rhino23_2": {
+"id": 77817123531503,
+"sha": "3b1de5982999523a8974a2e51f0a9aa8342e1d35aa77505391f28a239e4f9909"
+},
+"gray_hero_rhino23_3": {
+"id": 89865114540940,
+"sha": "e0f29fc90f044a6b9d4223b658ffe73a90833641cf923ac02c84bd7f9c51bec7"
+},
+"gray_hero_rhino23_4": {
+"id": 126091805586476,
+"sha": "2799cae8aace9ef379a9f9d1f678778eca66c1c7e43692ce7ea588de276a24dd"
+},
+"gray_hero_salamino45_1": {
+"id": 74971317539226,
+"sha": "7bbc54c3f533549e2766defbc1acecdfae20c7bd77d8d08f37a58a793dd00e5e"
+},
+"gray_hero_salamino45_2": {
+"id": 95607153691286,
+"sha": "ddb98d850cd6f03522df08008ec8d1eb3948bdf7d6862e79ac0ae38bbd4bd57c"
+},
+"gray_hero_salamino45_3": {
+"id": 71583185902107,
+"sha": "16a284f0d24b0f1c766e1d9ce356795faa50c5b35b99dd1b2dbd289db3bbca71"
+},
+"gray_hero_salamino45_4": {
+"id": 131592987751144,
+"sha": "0db91822a216583fcebf985ca3ae0efe708daacedb732774c2ca8020fd41aa2b"
+},
+"gray_hero_skin_bombardiro_1": {
+"id": 87041769051959,
+"sha": "98e39d0688b89983a27881911c0008ef3ba2675585fc2e188895a8b26d3635ac"
+},
+"gray_hero_skin_bombardiro_2": {
+"id": 100853476166331,
+"sha": "014b7810063524630bdc613acc537b031aa17430d3e49f8b3081ca728d42907f"
+},
+"gray_hero_skin_brr_1": {
+"id": 92242242316324,
+"sha": "0cdf1cd4d0a52c980ebf6ad760e4cfe2d1485bf369bd62975a049611cb7ee7fc"
+},
+"gray_hero_skin_brr_2": {
+"id": 76380600405659,
+"sha": "dfff2e7ec0fef4a22a78a24608449d24704d4be89dfa26acf340bec9d8835112"
+},
+"gray_hero_skin_brr_3": {
+"id": 128737561615907,
+"sha": "d34bfba431341b4f63aab125400f9a7c12f801a8116ba244d4012c984e5c35a9"
+},
+"gray_hero_skin_brr_4": {
+"id": 73035706271701,
+"sha": "243ac2908c8e8ad846b4ea010b82f3ec20985baab0fd43d5459fd17a6f881cba"
+},
+"gray_hero_skin_cappuccino_1": {
+"id": 80561376301668,
+"sha": "b8f57b2104fd6e47d92f25e41b1f034b432f9235eca5b0a167e53774ecc3f565"
+},
+"gray_hero_skin_cappuccino_2": {
+"id": 102340017565194,
+"sha": "263775be94f5bc539ef4f93c5cd65b038852825df0c172c060f12cf55a788205"
+},
+"gray_hero_skin_cappuccino_3": {
+"id": 105554285383271,
+"sha": "cfd891ec28fb1fcdc5c9f70e5b810a8f8d8752848d8f0e34df401dd0641be9a8"
+},
+"gray_hero_skin_cappuccino_4": {
+"id": 95152694415733,
+"sha": "08dd7a5cf09dc14ae4f7a135594c3e143f11199946acf2f8d45c2ed098562199"
+},
+"gray_hero_skin_cappuccino_5": {
+"id": 79845679506267,
+"sha": "d806e62a803f857d26a06aa1042f07705c80d9b2df18a02fc2635581d7de009b"
+},
+"gray_hero_skin_tralalero_1": {
+"id": 76057720698259,
+"sha": "71c000c48e7c828872e3a62b12922d8199dd8e1b0b8e46ccb6f4df803960b951"
+},
+"gray_hero_skin_tralalero_2": {
+"id": 80105917603594,
+"sha": "7a54a74534ec5eb0701ab546a6f9660ca4a01098c5ed029fe299ed69dda02dcb"
+},
+"gray_hero_skin_tralalero_3": {
+"id": 90355066188983,
+"sha": "33245d599c32f16693148b725e834087b28f13e8c170b0cfe6a6d98bb9513f10"
+},
+"gray_hero_skin_tungtung_1": {
+"id": 123409819552720,
+"sha": "639bcec8820813f9f41b5cabd3c4db3f11304602f03b4700b534d6e2f4b6f169"
+},
+"gray_hero_skin_tungtung_2": {
+"id": 120452341717027,
+"sha": "08662943c715d9d05e8cde13a59caa0dd06bbec75137c02c3fe896b680a971ac"
+},
+"gray_hero_skin_tungtung_3": {
+"id": 99830142650418,
+"sha": "623948506d344dec71b5c96f4a7786550300c81fd33805cdfd27a0429c4b531d"
+},
+"gray_hero_skin_tungtung_4": {
+"id": 99927334104536,
+"sha": "92738547c8e44c7a4f4011c8c1725fbd02098cfbbc233bee5db7708de3829e6b"
+},
+"gray_hero_spioniro32_1": {
+"id": 85112884963865,
+"sha": "b5f3852c18a0c929cdb509d63cf76a05ae51bf76513ef1e3fa528eae612d0ae3"
+},
+"gray_hero_spioniro32_2": {
+"id": 71895211532117,
+"sha": "918695b4e1d4289e74d1846b24bae094a741d43e5ffc2fe4e3b8d7fd93cdc111"
+},
+"gray_hero_spioniro32_3": {
+"id": 75331865655616,
+"sha": "56ddb2a17881e376f9f3e6f001209cead61704dfd6e0fd203e3c51d498bcbaa1"
+},
+"gray_hero_spioniro32_4": {
+"id": 76003553924380,
+"sha": "2027bfdca5ee598ed5d8037dd69ba85e06476d17bb48c14801faba7d21e1934e"
+},
+"gray_hero_statutino46_1": {
+"id": 105030259872196,
+"sha": "768c2505fa09f61885138fe4c47884cb83cd4f1fe81f084c1222dac47a1b6f8e"
+},
+"gray_hero_statutino46_2": {
+"id": 89052251507599,
+"sha": "6a701f1e1d56d25b54568fa6e1aadd9ff537c2033f65a898c8e75d26403dea1f"
+},
+"gray_hero_statutino46_3": {
+"id": 121129626094544,
+"sha": "c0a3b0cd3ac4e19040a3b89dcdc24d1e4e0d7836644e6c3c56dc03f4c746715c"
+},
+"gray_hero_statutino46_4": {
+"id": 118743173112286,
+"sha": "ca3ab84c4473f5dab8fe58c60dedc5280e2ffd4291437d01e37b65cccf68c590"
+},
+"gray_hero_strawberrelli34_1": {
+"id": 136572346632265,
+"sha": "faba59a775127c544f1fa9c102cf57a1a79c0f4b9101481926026c8b0a15528d"
+},
+"gray_hero_strawberrelli34_2": {
+"id": 117290102434293,
+"sha": "918cdc7bf71ff45318629974843eb141d364c9021940f715921363d3f8442da8"
+},
+"gray_hero_strawberrelli34_3": {
+"id": 129326913948916,
+"sha": "90bd45e2f42cd2a9031ef14b0fb0b6bb7edcda0e996a063fa00c7f83f182f28c"
+},
+"gray_hero_strawberrelli34_4": {
+"id": 130013270098286,
+"sha": "0da14c136887d06bb940d41abbeaa5dbe6b7bbc4137650a0ed671ce4e010de21"
+},
+"gray_hero_svinino21_1": {
+"id": 101955305472241,
+"sha": "cb4d2e0e505831ef7896783b3eef342f0d2bf540f6d6c7bb41302135b7c1cf07"
+},
+"gray_hero_svinino21_2": {
+"id": 130236379061654,
+"sha": "7695150551eb06a0b76c7461c5a12e0b727d891792864fb7a7f52cd6b24e8de8"
+},
+"gray_hero_svinino21_3": {
+"id": 124319482445908,
+"sha": "466e8889f07f548311b8506f29b662ddecf3bdd08bc017448a8c5aeb1160ec3f"
+},
+"gray_hero_svinino21_4": {
+"id": 139395393628089,
+"sha": "3b70d03e4dbd956a23d43563364b546ca3944263993de13b180e1ceff9632e98"
+},
+"gray_hero_svinino21_5": {
+"id": 97969525056269,
+"sha": "e669fb89b0c0cf10c2b201565f1508ce44d34a48ef15b5220494e620b517c86b"
+},
+"gray_hero_ta04_1": {
+"id": 125091823000378,
+"sha": "74c9cb5e2262cdbe33473e9ff804252db5ff8ce392057a9b7dee13fffe342597"
+},
+"gray_hero_ta04_2": {
+"id": 95592547590600,
+"sha": "e3e183772bb730ca1b97aad665033014d61f51076fb56874103e5761d98545e0"
+},
+"gray_hero_ta04_3": {
+"id": 111375363607746,
+"sha": "e82dd4b9c4bb320f04d00af96916bb8150923655df96846e9be3532f1f79b1fa"
+},
+"gray_hero_ta04_4": {
+"id": 117711082111152,
+"sha": "26126e2e30c019d8296fe15c868debe1a8046ccd5a9fff7ad0bd23765e12d01c"
+},
+"gray_hero_talpa42_1": {
+"id": 116583528725632,
+"sha": "a5d71694680e8754e7f946b06b7004f9595bbb0c3e80f70f4889d77f57f5ce95"
+},
+"gray_hero_talpa42_2": {
+"id": 134491182170126,
+"sha": "183b15ee9214310f04332ccdf0f76ba04bdc83b3faca62f716a84bd332853b19"
+},
+"gray_hero_talpa42_3": {
+"id": 85847718611133,
+"sha": "c5c261c8f28185120ab21c79bb0c150fa6902536e383b7b32dab5ec0e09971c9"
+},
+"gray_hero_talpa42_4": {
+"id": 79891726061557,
+"sha": "cd3da63542f15a91012248b91a178c0b7ab3fa744567061511f893475229c4cd"
+},
+"gray_hero_talpa42_5": {
+"id": 130505191394854,
+"sha": "ac029fcef2a026cf9096cc2cd3acfd809ddce0a29e18acf5dcc8a21a52e10360"
+},
+"gray_hero_talpa42_6": {
+"id": 130815269058298,
+"sha": "9d559789db283ebf8e9d305b60474074aa613dee8528582ec64b07e22aaef7fc"
+},
+"gray_hero_talpa42_7": {
+"id": 78560137795635,
+"sha": "45fccbf4f5546dc317add8cab91097e587cd2f3f8caad338709f8a551ebe7f0a"
+},
+"gray_hero_tigrrullini30_1": {
+"id": 95737981970191,
+"sha": "fc7e7200f2dc21f2c279a47794b5eb9e99477020d376129582908c2f25cd80a7"
+},
+"gray_hero_tigrrullini30_2": {
+"id": 134350325761354,
+"sha": "919628d0c11a2e55c6db048ba4169a64d7a52bb5901e983e24b788a4df4188dc"
+},
+"gray_hero_tigrrullini30_3": {
+"id": 92169190195862,
+"sha": "830f4c0b9b43a6f7d4c0acc9d992b8ecfcd1d4e93c176a9e382eab29e636beb3"
+},
+"gray_hero_tigrrullini30_4": {
+"id": 74768175214943,
+"sha": "da262d4c626bdbf927eb583a86d8090c29bd91c443e69a6c89256a910c7db34d"
+},
+"gray_hero_tigrrullini30_5": {
+"id": 133698004561895,
+"sha": "32a599bd98bc9aecb44d6de3bb34be56d6705e954adab2837ec51ca5d0e86c4d"
+},
+"gray_hero_tigrrullini30_6": {
+"id": 123232076013766,
+"sha": "b1d4ad42731a60ff01a24bd1214dd9902cd138770a568abf5664d92b301ed0e7"
+},
+"gray_hero_tim37_1": {
+"id": 114935717578517,
+"sha": "e1674e488ac18c71126c42c452029927a19b6551509f3bc3bc20eff9fafc3877"
+},
+"gray_hero_tim37_2": {
+"id": 128319402253599,
+"sha": "52383a8ada5bd5aebe08ae423899a4430ea895dcfe3a08bdcf9a7a583613b46d"
+},
+"gray_hero_tim37_3": {
+"id": 84358752751402,
+"sha": "680aa79fe6a9e616110d4104b95f559dcd1bc105da5ed166ad17be20cc2210dd"
+},
+"gray_hero_tim37_4": {
+"id": 87403957383209,
+"sha": "eb07b340b88d6068b6be68d2be8b1df8693c77d1e406283e9bc2f618a9e4089b"
+},
+"gray_hero_torrtuginni43_1": {
+"id": 107759452750682,
+"sha": "e626cdc7fb52103ee5e44dcc90845a71adde6d11b80d729001e249988b09e155"
+},
+"gray_hero_torrtuginni43_2": {
+"id": 96085064520830,
+"sha": "a992d613de8af039e90021a5eedec6959a226d58e9265166c5e72989834e53e3"
+},
+"gray_hero_torrtuginni43_3": {
+"id": 97261959669436,
+"sha": "03d808fa0ab94099fedab54a98aefbd11e4cd3d1d6c63e97f76f65aac155d13e"
+},
+"gray_hero_torrtuginni43_4": {
+"id": 136790370708765,
+"sha": "a6d350b65a54e9264d875e94a1bfabd9a5f34075350983614f08f597814f6dde"
+},
+"gray_hero_torrtuginni43_5": {
+"id": 119197677288524,
+"sha": "a6e470557f31bace545e7c8fd5dad3d04e7cc11c0d3fc5d74d5573e2c0768447"
+},
+"gray_hero_torrtuginni43_6": {
+"id": 127095006814380,
+"sha": "0d354ad13edaf65eaac610b55e48ec450d50d72f2545ec11d637e6ebc469b5ab"
+},
+"gray_hero_tralalero_1": {
+"id": 83700618052149,
+"sha": "acf61c607d2749303631b859c999e0276db89a963d1ea2fd81121390abebf677"
+},
+"gray_hero_tralalero_2": {
+"id": 97522500147048,
+"sha": "4183cf7805dba6c935ad8d3b0d7d07ad5be7abe0063f372c0577f716e4ae2092"
+},
+"gray_hero_tralalero_3": {
+"id": 130660483915549,
+"sha": "9cb5ed047adadd612eab7c74d341a041066f362382e2468d88cbbcf79d925168"
+},
+"gray_hero_trulimero13_1": {
+"id": 78768525097623,
+"sha": "bb89a188aeda92d5d6471f252ee2122464fbcf992b14e71806ce867fdc0b9a98"
+},
+"gray_hero_trulimero13_2": {
+"id": 73420083018053,
+"sha": "48187e9681f0bb17fd52c2ffd4fa004458515a5fd918a12e8f0b363ec06871a0"
+},
+"gray_hero_trulimero13_3": {
+"id": 79596880539316,
+"sha": "717ab72fb3817bbe6e296e2054379b03f1b60ba06c9df0bccae134165815def7"
+},
+"gray_hero_trulimero13_4": {
+"id": 121223504601729,
+"sha": "65f5a75a53096f354795334fd259f6d24879c7127411491066f6afde9b323efe"
+},
+"gray_hero_trulimero13_5": {
+"id": 70552745865201,
+"sha": "a5e9d699f3e5cd9336f33f5abfb8a92409bcce7cf91dc9ca677c8ce23a01bf17"
+},
+"gray_hero_trulimero13_6": {
+"id": 121338597794165,
+"sha": "e5d3f89cdfa3d624072d567c8829ee08b631cd06fb89261d0a48dc71464890be"
+},
+"gray_hero_trulimero13_7": {
+"id": 120377906794105,
+"sha": "28e4905d391fb102c7c17988f14a20a8316f6508c22e79320658a0e951c9a34d"
+},
+"gray_hero_trulimero13_8": {
+"id": 123882160963666,
+"sha": "d1037a6076ef53aeeb12d3d0fea0c0fb1cb3e8a5736d7cbb7de7f019914f6ccf"
+},
+"gray_hero_tungtung_1": {
+"id": 95052168008588,
+"sha": "c8955860b1142d98f1191e7f6178624cbf15372a8c1920f05cc2d2ae2ebb77e2"
+},
+"gray_hero_tungtung_2": {
+"id": 131551103152013,
+"sha": "bcde0f7d02e0a990e8f4b7ec864af9197518fffb16c9d1efcfdf4bf55d31bba3"
+},
+"gray_hero_tungtung_3": {
+"id": 129612387506841,
+"sha": "3a8e7e7e8024097e2f95eb68cd2ee3ca9ed1c73dd5b6c7f2e785878217e663da"
+},
+"gray_hero_zibra33_1": {
+"id": 122068671031993,
+"sha": "66022a57707da294646666af83a779b2d86646f54169922443d309df99cd6191"
+},
+"gray_hero_zibra33_2": {
+"id": 130927347016706,
+"sha": "2f341c50b2facf7fdcc99c258382c85b285bf1c3714457278a6f5a7c36af95d0"
+},
+"gray_hero_zibra33_3": {
+"id": 128287511710352,
+"sha": "890bd612975e289a0b17645f678392eded955918bfbf13dd31f88f93fbd5525f"
+},
+"gray_hero_zibra33_4": {
+"id": 124623208699853,
+"sha": "21c2f10f45e6437099d2cab1c6ca4aa6f0052516cd5c8793be11d7ebaf00002f"
+},
+"gray_hero_zibra33_5": {
+"id": 77404653841140,
+"sha": "9a7b9ece8958715fd55d16591f1c9ffb60a4e65907e2b9f0f314d61ae809a747"
+},
+"gray_portrait_a12": {
+"id": 134287117965661,
+"sha": "503c3acf049d0da42380793200b9ac656077f9dafd06b156445596ee83f7c303"
+},
+"gray_portrait_avocadini40": {
+"id": 103339498231142,
+"sha": "391af629249998419f72ca06a45de0841d7de4bdcb255264f6204d90abf08f6a"
+},
+"gray_portrait_bananita11": {
+"id": 113320283809102,
+"sha": "cde8242297b7d48c8e548a0036310b8f7d9dfee3e6b6a2cbbfdf8ee989e554d6"
+},
+"gray_portrait_blueberrinni26": {
+"id": 100644451206964,
+"sha": "c92df74376c3c5db85e1f9ac0b258198f118580e19b39edb83f1ea4969a3561b"
+},
+"gray_portrait_bobritto20": {
+"id": 135138679024057,
+"sha": "ac9545121aa47a12afff3fd5a613bca05796b5188c123688a6dc5b8febd9e068"
+},
+"gray_portrait_bombombini15": {
+"id": 136647854469770,
+"sha": "06876eb7a4e62b3db19b171687634b9d9dcf92f7c4918e799980828d1140a88d"
+},
+"gray_portrait_boneca14": {
+"id": 100426632059257,
+"sha": "fc251138857a31deb9347ee7d723fb9403f877021c0410ab45a36a76cc932fbd"
+},
+"gray_portrait_brr06": {
+"id": 116506514074148,
+"sha": "a9da6b6ddb141dd574262452fa7b2a23f9367bcc4e3b2c0627d3db7c3e147e1d"
+},
+"gray_portrait_brri24": {
+"id": 137139568185825,
+"sha": "51a8f4f41e0a7beb4b9e7b0fac35d4e744ae3b023813d44a699be525b5f44f0b"
+},
+"gray_portrait_burbaloni19": {
+"id": 113397109851094,
+"sha": "aab98f2e17ec2bf6f60ef03db6f5e69ed2d0f752d3992d2041546c2d7a153925"
+},
+"gray_portrait_cappuccino08": {
+"id": 81867804747566,
+"sha": "673709fc8cdc097c1963b528d1849a2ed7d8bda0843d901e24224b3283931221"
+},
+"gray_portrait_chef36": {
+"id": 73832342151301,
+"sha": "2eff7f8a26c23b0e9f8a667e6f1d5bab888bcaebb85037bf76feae4b01b8537c"
+},
+"gray_portrait_chimpanzini10": {
+"id": 77181206878125,
+"sha": "380f8f0c678e3bc53593c5df510d62e8e03724ba1a54751bc98d3901282a3088"
+},
+"gray_portrait_cocofanto29": {
+"id": 122522049731030,
+"sha": "3d75d83ce6ee9303577c984fd1b609e8bce35c81612332a2c157682fee82deb3"
+},
+"gray_portrait_frigo16": {
+"id": 129201658020020,
+"sha": "5864232affca03c772c09be58fae3168c262b622c82848d7c713a7147ccfa166"
+},
+"gray_portrait_girafa27": {
+"id": 112879731688023,
+"sha": "9a001fa9240e921acb78d7b95e4c6b2d289c0d89546b15300cce8702a533a093"
+},
+"gray_portrait_glorbo18": {
+"id": 82105744216570,
+"sha": "690aa84c93d737b41779e48e1654751b1c01abaf8509d93c140d637358ce0ee1"
+},
+"gray_portrait_gorillo47": {
+"id": 129616615458184,
+"sha": "55e845924113bad3812458c1c976ac6aa267b69c2341530115e085c6657da4ae"
+},
+"gray_portrait_graipussi31": {
+"id": 107890845511947,
+"sha": "419b3f6dc875f1accaf00af13f96934105df294a8985415adbfa86b3ed686cfa"
+},
+"gray_portrait_il25": {
+"id": 124620702146602,
+"sha": "054f6e54d7cae3cc6d524a6a0f1dfb7afafddede2b268526e46091b561626244"
+},
+"gray_portrait_la17": {
+"id": 110049286945718,
+"sha": "ef85816ba545cd9cfa987cff4ca751393aba109ebb23144586555fc00740d4c5"
+},
+"gray_portrait_lionel39": {
+"id": 120248740087781,
+"sha": "66422c3a6b59d0000668512f6fd68f86996e88a990da20f310226d5755dffedd"
+},
+"gray_portrait_lirili05": {
+"id": 95809589054659,
+"sha": "9471d96bd37829e94794fae8e12ef59c9502634572bcc9c5082457354c333db6"
+},
+"gray_portrait_los49": {
+"id": 115976966753902,
+"sha": "582496ce132adf47e67cb4243dd7fbea373561048e77026e7dc9f4c8a4b89657"
+},
+"gray_portrait_noobini38": {
+"id": 122052669246881,
+"sha": "3455922a9b7dfbf1feff0e1ec0cb102ea3f38492bf0bad1ace6871c4109dcfb5"
+},
+"gray_portrait_orangutini22": {
+"id": 109843436331316,
+"sha": "6950bd1c6f7aeab26e34f3421ba0f7d5d7ef7478b60d063e492ed5f2de63dc64"
+},
+"gray_portrait_pandaccini41": {
+"id": 97496906268828,
+"sha": "41f09c62697333a4a62da46b994908e4a31f74d372c3eef6deb76e076ef42625"
+},
+"gray_portrait_penguino35": {
+"id": 84887149620041,
+"sha": "398d7838f4d80e6fc2255ed18082876bafcf5387a2691c824b083d04e9eac6c4"
+},
+"gray_portrait_pipi48": {
+"id": 124924656199368,
+"sha": "5720a23057c22106e3a72b50012f89f4b31da47bc2ccb0ca3db9ab966a7810d7"
+},
+"gray_portrait_pot28": {
+"id": 89563664544144,
+"sha": "189698c84e0b72e9c48b1c7afb9b10c9beca370629dba0bd6449ca200ec0bb80"
+},
+"gray_portrait_rhino23": {
+"id": 131250520246982,
+"sha": "1f177d8669de1c12dac3cd75d43aa0abd0fc343c67a8f2a510033933b2405398"
+},
+"gray_portrait_salamino45": {
+"id": 95661708822510,
+"sha": "3947dad1ba2de549b4ba1ce21959720e183df347f8b8665435263ea7cd4f74b2"
+},
+"gray_portrait_skin_bombardiro": {
+"id": 90897181446272,
+"sha": "dd908afa2d831563e3b8a0d3951c12c7a3d6a263c1a03bbabe1165ae329012f6"
+},
+"gray_portrait_skin_brr": {
+"id": 88572547909683,
+"sha": "141760c91b6f1da9972d2fee8947e112a71ec88ad468863c0d47204ccc675513"
+},
+"gray_portrait_skin_cappuccino": {
+"id": 84673292106052,
+"sha": "18cfa8c0981c8e75e019659a8559ba8d480fd0e16d0830465e6b525bd3fea34a"
+},
+"gray_portrait_skin_tralalero": {
+"id": 93199578758895,
+"sha": "6ed4e5a4aa46194681b92aae208684db9798d99fd177b42a350ebe19d64f6cdc"
+},
+"gray_portrait_skin_tungtung": {
+"id": 111043482492645,
+"sha": "0a5a0c74b7e039bb7566b372445675d7b08355295d8b9999091a62a482729a13"
+},
+"gray_portrait_spioniro32": {
+"id": 132951793774628,
+"sha": "5fb6812ba588f2a1477a31e640958c3db6020f024a330e33270349eca0fa29a5"
+},
+"gray_portrait_statutino46": {
+"id": 103113284428259,
+"sha": "f586feb50358fffef72f5d3c1b503d253357b99fd80c7dcf128777cb14a93172"
+},
+"gray_portrait_strawberrelli34": {
+"id": 113999928592543,
+"sha": "8b99a2fbb404aaf4f47cbeeb155d629e463250c5c2da5e22c9ab8b072f29e9e8"
+},
+"gray_portrait_svinino21": {
+"id": 71179957649281,
+"sha": "3fb108d5164c74498f2c4f404fcced0a8dc7f5f9d0b5710cdabbcac407d60a9c"
+},
+"gray_portrait_ta04": {
+"id": 126313378901948,
+"sha": "9604fb1561109c4b79c7ca98636b4d58a0f2906b6b900ecbc01434467ba62bc0"
+},
+"gray_portrait_talpa42": {
+"id": 109781104188990,
+"sha": "3881d73b91c96ce28144b61dc3c688d097fe2097240c69a9860e8c79ce2ce3aa"
+},
+"gray_portrait_tigrrullini30": {
+"id": 105643025267246,
+"sha": "7a7ca937693f23d49abbf66d2400763939252b7abcc7a5bb369b77ad982105b6"
+},
+"gray_portrait_tim37": {
+"id": 99011345891280,
+"sha": "5a88ade909423fe8941cf2425c0b40083a300447aad111eb0cfdff6f53d65eab"
+},
+"gray_portrait_torrtuginni43": {
+"id": 93008732288365,
+"sha": "72c93a3712808581b0f87288bcef06605da508f5a2c419b46398a6ae3bfefdf6"
+},
+"gray_portrait_tralalero": {
+"id": 130549222909033,
+"sha": "d57fa5f46b9658e975562945b07e9dc748234aff02b4abcebff93eeb10d5f6b5"
+},
+"gray_portrait_trulimero13": {
+"id": 103227637364125,
+"sha": "ea284949b5fb707a65e6bba3c47458cc172d32814d61b683f4ce5f726f5b0cd9"
+},
+"gray_portrait_tungtung": {
+"id": 117804283127153,
+"sha": "c8905fad3d006b1d6d56e973856cae8cd4a36cf3416eae353ac556719e21f011"
+},
+"gray_portrait_zibra33": {
+"id": 104900943493203,
+"sha": "e0304e360e324056fb02e55fa721d2782e7366cbafcdcf2536107a9379b80f9d"
+},
+"hero_a12_1": {
+"id": 82474269775752,
+"sha": "390a9a9cb7515256529ec5ef67cd7c22dd8783a1df2d777f5aa01ae1c53082d0"
+},
+"hero_a12_2": {
+"id": 75865239076009,
+"sha": "e499bdddda8076e4186e88cb58d75ecd89bc99c3ad5d62cfe83d0076c569e8bf"
+},
+"hero_a12_3": {
+"id": 91238463757865,
+"sha": "440a6d09c2ecb0007b68a2dfc2e8b4d3db7d84b731f030d375de97c448702019"
+},
+"hero_a12_4": {
+"id": 78260173261678,
+"sha": "c560b620e1748ec34d4890b1dcc00fb1062a904abfe6c3f91436670c1416e69d"
+},
+"hero_avocadini40_1": {
+"id": 125133899447539,
+"sha": "0647edbb4961b8da8f9190df6fe8500ad29f7f31a33ac459398b81e31ce2f1cc"
+},
+"hero_avocadini40_2": {
+"id": 131802925877095,
+"sha": "72a333dc031b06904e31911ed047c40dac12138d4a6285f77d5c033a8afec8f9"
+},
+"hero_avocadini40_3": {
+"id": 86319622883023,
+"sha": "42a81e255269501e80fb6fff5fd465061cc8116365903c8805aeeb01338ead3d"
+},
+"hero_avocadini40_4": {
+"id": 99709355322062,
+"sha": "981d5d4d491d41603caa65d3670671fec5422c8e849242c4671dd3662d632b5a"
+},
+"hero_avocadini40_5": {
+"id": 80048691314030,
+"sha": "bcef348b89249c829b9860908f8b50241bb836d089cf14d63c84c0df3ade3797"
+},
+"hero_ballerina07_1": {
+"id": 132511148538977,
+"sha": "cfb9e53b53686ed93425b9066847cbc7e071c0881b353534fca22ef22a4fff04"
+},
+"hero_ballerina07_2": {
+"id": 83150082491603,
+"sha": "a79427393957173c419baf075796ae97d3ff51d301197b73be4373990be304b9"
+},
+"hero_ballerina07_3": {
+"id": 136308716966032,
+"sha": "b81f81ead192380ed5ae3a7b33c72bc326555535163ebce4a306ab32b1f47e62"
+},
+"hero_ballerina07_4": {
+"id": 105250153924369,
+"sha": "1c2346ad6c5aa818ec564d81f6bddb4667fe9755aefdf138eed8586c785015f7"
+},
+"hero_bananita11_1": {
+"id": 74490787804500,
+"sha": "e46de37cafd5574ced23b0902044a2015feeb467fa1654e757f8ad3a16912002"
+},
+"hero_bananita11_2": {
+"id": 126918632886409,
+"sha": "9b0947d3d9827b18f16d016ac8496f2ab759dc77eef5c3d319cb885466b2efdc"
+},
+"hero_bananita11_3": {
+"id": 98147787275069,
+"sha": "274a5d5740d5043086d14efb9f11b91d84ef2470902998906b2c174021b43832"
+},
+"hero_bananita11_4": {
+"id": 86198434729117,
+"sha": "772dae174a20f38b774f7a84cadfbc74792fdbee560c25904c397a8a24be2ce5"
+},
+"hero_bananita11_5": {
+"id": 122270562874806,
+"sha": "edf2953a49cafe151a4147fcb27caf13a560fea2c23d23d9f71efacb761f7841"
+},
+"hero_blueberrinni26_1": {
+"id": 81523519600956,
+"sha": "72b13e12e2d7072f48060259be84fa6d61499cdf28e03827cca1ffa06c782d14"
+},
+"hero_blueberrinni26_2": {
+"id": 84454325733372,
+"sha": "fc9e33dcd5259c47dc50e325485730e49f8c2004fa2b4e61a1575643d181b988"
+},
+"hero_blueberrinni26_3": {
+"id": 102543076792464,
+"sha": "edc09ec2dc6a65e41b4e4e0a2ab0678a997330e803b5d0df38f097473529f465"
+},
+"hero_blueberrinni26_4": {
+"id": 115787471846477,
+"sha": "d95cdc763dcc858f58c022023bf6959602c9ba8ca67ab76c138e7f24c73f45ff"
+},
+"hero_blueberrinni26_5": {
+"id": 72195846183373,
+"sha": "b659e1ebed475bc09b495069d0c55f87719c9473d7f00963e692df9efb475201"
+},
+"hero_blueberrinni26_6": {
+"id": 85513674509451,
+"sha": "e9e1846e28ab0ca081a529b0ecc071153f347ae21c8341e2289cf12fffe81760"
+},
+"hero_bobritto20_1": {
+"id": 80521142921139,
+"sha": "d468238e35186213f01fc676a7ff40e42f050a55c55e231be67b7810c96aa575"
+},
+"hero_bobritto20_2": {
+"id": 78998252412487,
+"sha": "a830be72aba7498e601041e3665555fd693333cd47a2c4d15241ee806dbc60d5"
+},
+"hero_bobritto20_3": {
+"id": 99187142934641,
+"sha": "8244a3cb74d0aff9fcf22a6a7c3a589a3092568594f67421f4a5237f2e4ea6d1"
+},
+"hero_bobritto20_4": {
+"id": 130215392054844,
+"sha": "f712c0c58da50ebe2e9a1b15394a2232f41c768d7352fc439e9edcfb2d507cbd"
+},
+"hero_bobritto20_5": {
+"id": 79220576707309,
+"sha": "85cbfd63f396f594004e77fbfe75ee905ed03648f2c870be7e8391b9bc499a8b"
+},
+"hero_bombardiro_1": {
+"id": 102103789698066,
+"sha": "00613f7308750d74d46ac001b93ffa65fea2d7f4c8e9d333821ac7433efb5588"
+},
+"hero_bombardiro_2": {
+"id": 139412411372939,
+"sha": "7102f4c1ae80cd416694c5e47de04f67cefc6a9968d79ff8f631473a5ab73ff4"
+},
+"hero_bombombini15_1": {
+"id": 77303562221322,
+"sha": "0773d1fd053c832b9ce7dd6497be8559e08cae342cdac56e2749e8bff5023f1a"
+},
+"hero_bombombini15_2": {
+"id": 110690091509728,
+"sha": "ea00a859ddb11835b02b0dd51326f5e3ac2252e935c16d6b8c120f1722cc7b34"
+},
+"hero_bombombini15_3": {
+"id": 124203661318643,
+"sha": "b867b0eb481a364531914dc2aee9b6a9bdff318e46756201e181b1ed4d528103"
+},
+"hero_bombombini15_4": {
+"id": 71497500666040,
+"sha": "8b5824149ba5841f1ed24c5120caea4997fdb595cf4d9f93714032035f925cd7"
+},
+"hero_bombombini15_5": {
+"id": 138244476922628,
+"sha": "477f0311d0761a2d1d6d32f8905c10915116d6a61a388fdeb80bb95833f2757d"
+},
+"hero_boneca14_1": {
+"id": 136910034840659,
+"sha": "226226d5c169f4e65a42854fd86383ab89ddfc8e0b0cfb65da08f1a7b6d91cb9"
+},
+"hero_boneca14_2": {
+"id": 93120859440007,
+"sha": "18ec9055b2f89540aa9d21c8f3eecc402190446a48e3d98ade6939631c4a9f52"
+},
+"hero_boneca14_3": {
+"id": 134003851361018,
+"sha": "684b21460974a48e4818aa18c6449bb9d3b34def5e81bc6a259787adf7d41555"
+},
+"hero_brr06_1": {
+"id": 122633820972005,
+"sha": "e5a2adcf31cab635e1507cfc0699bc6700a3f929ea8c0237dd1495e0e0291fe6"
+},
+"hero_brr06_2": {
+"id": 138919772616773,
+"sha": "06157b2ec0c338110dbce8ec51502626095aff3ba95b9bc9a6696029cd99f7a1"
+},
+"hero_brr06_3": {
+"id": 76700398246715,
+"sha": "a4e32eba64e47dfc37a3d01754fd60ab8d8ffbae7767e5f402158e9b3ab2182c"
+},
+"hero_brr06_4": {
+"id": 93197882850656,
+"sha": "769826d11f6e2e8ef8172eb6bd233c92e607d899e6e8d455c13e8c01d1df1124"
+},
+"hero_brri24_1": {
+"id": 135805580816246,
+"sha": "e2d3ec3055144826b847142492e89ae17d4570385d1403511aa8a15a6ce51d53"
+},
+"hero_brri24_2": {
+"id": 130416592737109,
+"sha": "b9fa9fc3308cc09028e8edfb1723e710f2af42c1ec3c82d4018c7abddb330f51"
+},
+"hero_brri24_3": {
+"id": 140321357086391,
+"sha": "4788c3ada863498c4635b9420db1c01510bf484892996763143e9c9a3708f43f"
+},
+"hero_brri24_4": {
+"id": 83563895676634,
+"sha": "66353c67186eddd3886fa9389edea8f7f0ed4e241191531cd7901185a2f71eb6"
+},
+"hero_brri24_5": {
+"id": 73926888050942,
+"sha": "5b96ed123ccef76b761cd2e2f076b348fe18db128c17724cdba54590ff462d33"
+},
+"hero_burbaloni19_1": {
+"id": 74082988706853,
+"sha": "85632e6a504d3f4e4ec64d51b8b37fd9b065292c2e91d00b3a65272807a9ce86"
+},
+"hero_burbaloni19_2": {
+"id": 118917400901159,
+"sha": "d19b9e4cf4e2494a648ea23d28b52ca1927bd6075988bf1c4c02158295b9ffaf"
+},
+"hero_burbaloni19_3": {
+"id": 71960991018172,
+"sha": "39392ec1f941e84ae8a2fd1aab1a19cf8f5c1a85a53548118e9bbf27384ad93f"
+},
+"hero_burbaloni19_4": {
+"id": 74520163890156,
+"sha": "fb469ecb5249faecdc649400b524e7003d28b95b6b869e54c741e49bf3ba9c77"
+},
+"hero_burbaloni19_5": {
+"id": 103864750315906,
+"sha": "1d650fd8cfb8a457f7bd7c751111aae9fdd6726ce70f4168fbb65cb7279f476c"
+},
+"hero_burbaloni19_6": {
+"id": 110058112477305,
+"sha": "a673dad563c89eba80071efcdd83011f875d036e852bafe792340cde6dbd3974"
+},
+"hero_cappuccino08_1": {
+"id": 139603156488818,
+"sha": "7bea284359a62297ccc417ee5966eee904ddd9928acfc59f1d8110668bae5715"
+},
+"hero_cappuccino08_2": {
+"id": 93750555105511,
+"sha": "520b5da5f586a972941bf49a3094c73e910183b2ab133079f052e3e95af99147"
+},
+"hero_cappuccino08_3": {
+"id": 90332934362801,
+"sha": "3e5f0349cb180db0e1724aa071cfd71d676fe23f0002112b1049aee693bf9d76"
+},
+"hero_cappuccino08_4": {
+"id": 132669737855159,
+"sha": "ff08c65e070fa98c3b7f67b5956bee754d88c14f04c7102b8f367c6ccf82c78e"
+},
+"hero_cappuccino08_5": {
+"id": 87936211643010,
+"sha": "ba121087ddc813c4942a3da6893b01fa41157e6ccf4eb53b0651cce8fe17cad8"
+},
+"hero_chef36_1": {
+"id": 88365794953998,
+"sha": "f766db2f6f57fdc60643db7890bf5d0b3a5335f450cc0a60f9258477472a8dd5"
+},
+"hero_chef36_2": {
+"id": 122857913030131,
+"sha": "c27b3b40a4c73df4e17a631c5328969449d76b2b21e34f226894079767fef2e8"
+},
+"hero_chef36_3": {
+"id": 85434746418891,
+"sha": "fa74497918d8ce1d80d0f3efb1dc5e20812578aaf7cfdffb7a9413d1bc48a01a"
+},
+"hero_chef36_4": {
+"id": 136003553078940,
+"sha": "89e326a06a71140b0332222dd39b9fb6d97ea25874f7e378016d50a9d18e83e8"
+},
+"hero_chef36_5": {
+"id": 102301036129845,
+"sha": "c65260a179b5a0e957ae9cf440f937c5013b0adc649cd667ddff6c654d4a7938"
+},
+"hero_chimpanzini10_1": {
+"id": 92506568577350,
+"sha": "2cdd8a20ba448b32803327e8dbdc2be8e54db3aafa8d372203c7ec6fe22cc0f6"
+},
+"hero_chimpanzini10_2": {
+"id": 112397878818583,
+"sha": "b459e2a0875f24ee6994f4baa0225ae6443b719177b09339f0f6f8870e029c2f"
+},
+"hero_chimpanzini10_3": {
+"id": 110786222842656,
+"sha": "34571b2f68420370f9ba5afc00a242fc67045f6923b99a7540c073a9722003a1"
+},
+"hero_chimpanzini10_4": {
+"id": 92172199994937,
+"sha": "737a9b9c1daf959feef26c7e392b79b27ac0cb12e46d52c5e638bf11a4fb12d0"
+},
+"hero_chimpanzini10_5": {
+"id": 89548979435456,
+"sha": "f0b89995a0d9c83d8057c81e265463a388b7345e6302ce7bc4f42a92c658ab56"
+},
+"hero_cocofanto29_1": {
+"id": 97726045732030,
+"sha": "5dae39d814ccfa321e54bf3d2a38f76d6c30a6d1ac04930fab0950d30b992a66"
+},
+"hero_cocofanto29_2": {
+"id": 136461226225906,
+"sha": "637982423ab8a3ed377a5bb41f7256253758b01ce3bd1df7c0a296d3609cf4cb"
+},
+"hero_cocofanto29_3": {
+"id": 114606505552935,
+"sha": "c49625239550b30d563824a9791d0439ec3214c1689479f6bbfc59f94c0d5466"
+},
+"hero_cocofanto29_4": {
+"id": 108580824027112,
+"sha": "c0273ba114c133d044625c7f18a56b7193e228672160ee0c04416f6fc066cf71"
+},
+"hero_cocofanto29_5": {
+"id": 80268904087068,
+"sha": "8d19675816a63f5e462034a6da02489f3440604270fc77deba449a7c52815548"
+},
+"hero_cocofanto29_6": {
+"id": 140130044251471,
+"sha": "63bef4801582306a5a58794c173b45cfd34f878087c7c17880741ff7fb1bbb0b"
+},
+"hero_espressona09_1": {
+"id": 136184776106684,
+"sha": "1d8e29339e69dd3171cd3acd8afb2f85f073817efc4c50f8da07bf7a716fdcc2"
+},
+"hero_espressona09_2": {
+"id": 121359146016012,
+"sha": "d32914c44c9bb5487fc538b17f526f8dd26a4b8749b8de60ee86771f84a3fd68"
+},
+"hero_espressona09_3": {
+"id": 122705622012114,
+"sha": "5fe2b889aa1e7934e4057029c4262442e3879cefbe223fcd4d37a2092ce856f6"
+},
+"hero_frigo16_1": {
+"id": 95360655578174,
+"sha": "e360b11d3f810dfefd0434d6afb3db5b597d5fb0284b8922763cbabdf1f8079c"
+},
+"hero_frigo16_2": {
+"id": 89765468087767,
+"sha": "381d365c07a50292cfcbb6f91ceb1c57a0b292715593ace040201c2be80a34d4"
+},
+"hero_frigo16_3": {
+"id": 120668327257499,
+"sha": "ceda30243ff5bd643f5c9dac8b82a7a27144036274a5ab6613f9d004aecbdd1e"
+},
+"hero_frigo16_4": {
+"id": 102281698215440,
+"sha": "b3c8a7a67732314dad8de909b99e1a7999c3a078827999ecdaa80ef77414b5e8"
+},
+"hero_girafa27_1": {
+"id": 109880854786401,
+"sha": "c5d790c394c3425e51dcfa7359681b7078af5299e1bbd1e9f2df7faeec4e2e2e"
+},
+"hero_girafa27_2": {
+"id": 98322755767904,
+"sha": "b6d0083921fae6621b391693646fb946feb56109554e6f0b0a1c2b306fc6b727"
+},
+"hero_girafa27_3": {
+"id": 84533217228948,
+"sha": "8eb489ce3f474ddc6737fa362d1cc1ba9ed18129d420fbdd8947701984f5dce5"
+},
+"hero_girafa27_4": {
+"id": 99034364354102,
+"sha": "156ae95fe912a9f9300d373cf5a6de28c9fae0a6b24e63c2883d5789bd8a07d8"
+},
+"hero_glorbo18_1": {
+"id": 115671072828167,
+"sha": "56bc4ddc4d68a14ceee307a340b2af2822352b2469f64143364b378ece800af7"
+},
+"hero_glorbo18_2": {
+"id": 116582890306157,
+"sha": "88160e737a415ee387823a74017d562e95316481af6b3e64089f11133d25b313"
+},
+"hero_glorbo18_3": {
+"id": 126440690976474,
+"sha": "8c037604d344167fb2fedab214cc335597c074fb33f5afbbe8b94544c13fcd19"
+},
+"hero_glorbo18_4": {
+"id": 111258555589339,
+"sha": "1fee5d81b61951b98f56a998e3df37c0d754d438d7b64f56400d3cb417dba45a"
+},
+"hero_glorbo18_5": {
+"id": 83546628601382,
+"sha": "ba810b719089df6c629ba298ce9a82a82a3ac9a9779b1ac98a0803acf3bfd5e3"
+},
+"hero_glorbo18_6": {
+"id": 107167972823675,
+"sha": "746ac61eef64887994ed3d86426b2104b3e4d15de90875ebb3acb652dd93fb0e"
+},
+"hero_glorbo18_7": {
+"id": 136558415229806,
+"sha": "5ef239456d18cc9795487ecf655afbf1b4cc2be87613be4122573a1aff955be3"
+},
+"hero_gorillo47_1": {
+"id": 76338948134843,
+"sha": "647bcbc5d60b823827d71c09ae2baa65f21d19de2e634a792c495c54ec870eaf"
+},
+"hero_gorillo47_2": {
+"id": 119655289626960,
+"sha": "73c44da23013e99d62f2b6c444512102177f0e79fc299227e3a2a1897813f48f"
+},
+"hero_gorillo47_3": {
+"id": 112859269828089,
+"sha": "534c68180e2d270a2f8bbba3fb0a136920f0d9bef72f1db17a96ab78e0047aa5"
+},
+"hero_gorillo47_4": {
+"id": 85855855309498,
+"sha": "35a24c5f0b971c4c524bf601396ba8f2becbaedfb698cb1055a15ccae099eb79"
+},
+"hero_graipussi31_1": {
+"id": 109223464629529,
+"sha": "1f8e93a54a1ea12ffed31ad284a6b500bf60c85d7fe90c1bba48013d09ae2c65"
+},
+"hero_graipussi31_2": {
+"id": 90427274242990,
+"sha": "0e8655d402d03f4087faa9d1aebb6c1ac0162c9b661cb54a1e9ed0bdbc12a524"
+},
+"hero_graipussi31_3": {
+"id": 86382774359152,
+"sha": "ff31e1e6b343f70013173c5290bf9325a4689cf7138398a2d4aefe161325402f"
+},
+"hero_graipussi31_4": {
+"id": 119675746381826,
+"sha": "476a2eaf0b07d76a33d06482bcc4becf3fbc1dad267802190e7e719361de33e2"
+},
+"hero_il25_1": {
+"id": 84731437447796,
+"sha": "1b1beb33ffb7b438c79e83ad5d0a3bef29284927bb4ed88be8a8bb3be4f5cdf8"
+},
+"hero_il25_2": {
+"id": 136492279293547,
+"sha": "9cf0028ded8ccb15f41a4b4455b37295b00b8d57897ce4921536d347e248ab89"
+},
+"hero_il25_3": {
+"id": 113152043083263,
+"sha": "f1f44550419bb0c5fa2e730403cb51f75429522852e9e2774e4358025bb3d835"
+},
+"hero_il25_4": {
+"id": 96101704489716,
+"sha": "1a06a675b260fffd8e790ac167667a2d86d27ecdc8267ecbe64eebf0c2e934fc"
+},
+"hero_la17_1": {
+"id": 121677425713558,
+"sha": "e76601ef6bfb56c1d6f77c59a466fa469f6517d7f38de4d92cbdbdbe7c3b2f29"
+},
+"hero_la17_2": {
+"id": 112627546876400,
+"sha": "86bb9d954dc9791227a49f06dc88e3cfdc0f763c4ecbe0c91a65d0ebe30b8bda"
+},
+"hero_la17_3": {
+"id": 123370252708831,
+"sha": "5a483dbb93bfde2f8473f3f05cd61aa7b97042e97ede7daa633b0da60018e606"
+},
+"hero_la17_4": {
+"id": 91927604843320,
+"sha": "49e3d9c902d6629eacb8ee5404cf909eb19cc1fd2e661b8e4319a52e2260db4a"
+},
+"hero_la17_5": {
+"id": 84645504766047,
+"sha": "8b7886414cfd16a8f111d4d035c1a71edc191c3cc3cbf3f59b38fcd710334f14"
+},
+"hero_lionel39_1": {
+"id": 97738515850520,
+"sha": "e490c28e403d33c59a0fe86e43e89861f598d1c4be8b4d5ae0974fef5d30c5f0"
+},
+"hero_lionel39_2": {
+"id": 113049479647003,
+"sha": "936c8b4fc90286f777ab1e2e84478ea06b374bd0e2e72487e4227a5f4c00cfa2"
+},
+"hero_lionel39_3": {
+"id": 128047049579121,
+"sha": "fd420ed92bb2d3da7be4f36bfc2a095f4472a9214357c3440c38cc8980074b16"
+},
+"hero_lionel39_4": {
+"id": 108198416957576,
+"sha": "1b4a269b521970919aacb8b115e07fe611f70dbfd4740f43f95e3e230d632d8d"
+},
+"hero_lionel39_5": {
+"id": 88925934666547,
+"sha": "6310156de46774a5bc7424d1e3ca67c9064f6562c12e2a2e285d130073a29a04"
+},
+"hero_lirili05_1": {
+"id": 105264101319741,
+"sha": "25203299c0f206a3f549910202f40696b3ac3b6a592bdc35503c19e5133e50fa"
+},
+"hero_lirili05_2": {
+"id": 70403244549114,
+"sha": "af01a0fbba242ca342898310252601205f4421f159a55b4b593ceb5a97a2a278"
+},
+"hero_lirili05_3": {
+"id": 94329806996138,
+"sha": "7134777e9386180967de9fcb557be5e8b48b662064d357dd5fad78e8268d3370"
+},
+"hero_lirili05_4": {
+"id": 81008260711151,
+"sha": "c588630449e6bb360d5e46e79c72d087c52972bfd191fd9182ecd5df228bb34a"
+},
+"hero_lirili05_5": {
+"id": 113368893195781,
+"sha": "62b35c596454f0b05e46e047e29c90f72fbb158459ea5eec2d8e6dc0b668c031"
+},
+"hero_los49_1": {
+"id": 79136756755738,
+"sha": "612708d01a8508bf260132ef142f071e4bb351aa2a11524b8cda0b42bb332d24"
+},
+"hero_los49_2": {
+"id": 115057015449170,
+"sha": "cd71492b032cbae44f4f94ed850b4d0b7ea59eb8b0ead13d974093d650a5fb74"
+},
+"hero_los49_3": {
+"id": 126081068151808,
+"sha": "96b7f1156a2e414a05cd66f4fa4bf4b0e75ae76e53fa000d565bf2ad2ea18ebb"
+},
+"hero_los49_4": {
+"id": 131495754465061,
+"sha": "7011d1e48a69585715d288ca5464d7890d6a48718b61a4d1c9616794f66c520e"
+},
+"hero_los49_5": {
+"id": 113569182857583,
+"sha": "e884fce32ccc6ccd356baaa6f61a4f87dc57bd7b139150abebe2b01e0d398480"
+},
+"hero_noobini38_1": {
+"id": 117789410064600,
+"sha": "5358a07d9523bf71f7353f62fd4ddd46cbb9963a798c2a20904b850137619e0a"
+},
+"hero_noobini38_2": {
+"id": 119740213514178,
+"sha": "f9268fb019eba1442852a4a202f8bc411834705afb0a319acf00069e31a31f50"
+},
+"hero_noobini38_3": {
+"id": 109042184911705,
+"sha": "9f761268d77c1824a2cfb5a02c0fd5de975d2bfc7afdaa9850c4bbb6b20278ed"
+},
+"hero_noobini38_4": {
+"id": 119488515813103,
+"sha": "70b8814be2bbd20c49bbc81b3f3c82001dd3c5b728b584ceaf2aae6ed92e9695"
+},
+"hero_orangutini22_1": {
+"id": 135629019222422,
+"sha": "6b13aa2c7b3f54d9382ce17e331151f21da40fd3a9bb43effa2ce1d356f2abb6"
+},
+"hero_orangutini22_2": {
+"id": 105158374041367,
+"sha": "39bbc6ee8633749ed6c0f9df30bd13022661621715f4a893289d0729f175ed99"
+},
+"hero_orangutini22_3": {
+"id": 82590373658725,
+"sha": "fe350d042a401c571909bf4b7f44dcffb0345c6a32a0dc1926d7af61b9761c2e"
+},
+"hero_orangutini22_4": {
+"id": 115096170595152,
+"sha": "bb1e8303223657519683f36b42b3b8fe4517fe200833168e905b5fe2dcf72b9d"
+},
+"hero_pandaccini41_1": {
+"id": 125159969753807,
+"sha": "faf5daf63a1d9230936475dca0db6546c6e96d787a9aea40b01e0f51b90b2a79"
+},
+"hero_pandaccini41_2": {
+"id": 81558972977637,
+"sha": "c074719ae43e7ddd0efac62ab567e86230b6e01bac586965009519a6cccb8ea3"
+},
+"hero_pandaccini41_3": {
+"id": 108851696702414,
+"sha": "11c4099c3b7dd46e0a70671a706ad22c003156c662ae5ff0f2ea868847ce8d0f"
+},
+"hero_pandaccini41_4": {
+"id": 85946721214039,
+"sha": "37f0adba67259385610ab1cd1a9a154399ff20e77b3675d7f3ff29fb3eb7a1f4"
+},
+"hero_pandaccini41_5": {
+"id": 125811063031930,
+"sha": "381871f4b29e2fbd55e5914e76ff4e9a1911f183a197c1fbc3299237b7f1775e"
+},
+"hero_penguino35_1": {
+"id": 137697444576952,
+"sha": "1dfa8a182d30e9447e120b04579a03da86c7b106edba79f2256fe98f9c28d587"
+},
+"hero_penguino35_2": {
+"id": 99112344248526,
+"sha": "33ce3f24685725bb8f80b9fb988ab1e11045c91299262c705d1bda8d75d2bd32"
+},
+"hero_penguino35_3": {
+"id": 126312267292302,
+"sha": "7c68162a6460e59de3fad680fcfbf707a9d902645f30b32b7614202b96423526"
+},
+"hero_penguino35_4": {
+"id": 139244564094129,
+"sha": "4c8d753ce98a008bc83a7b9ca5082db7cdfe059b6eb69b407e9b1cb363e2f0dd"
+},
+"hero_pipi48_1": {
+"id": 79313189679330,
+"sha": "bfcb37520e85fc230183d6d4e2e17dc18a64b2fc522a050f095d7f3e21d4bcdc"
+},
+"hero_pipi48_2": {
+"id": 125752923019234,
+"sha": "e206a5ba2c65fe7959637a36487ed6477796f068342996a65fd6e76f4abb8c99"
+},
+"hero_pipi48_3": {
+"id": 120219823167308,
+"sha": "208122305184e1d4bf16a0d79016e61c508fc6d4abcd8df21fad4c2bcebf90eb"
+},
+"hero_pipi48_4": {
+"id": 78920345914720,
+"sha": "878320eb682fe570e9bdc33f4cb8146c853790dd6a897e08402e8f072a0fb8bf"
+},
+"hero_pipi48_5": {
+"id": 90382293929569,
+"sha": "48f90bd6331eac2fd3714dd2c7ef5bb717045ed61fa8a3eba19c8e46b3e936ea"
+},
+"hero_pot28_1": {
+"id": 138144547433051,
+"sha": "007240ea3d977cbe3a348f575beaabe68e5965630fadfabd551540415a2b8c84"
+},
+"hero_pot28_2": {
+"id": 103249109142134,
+"sha": "38ebd947356f2abafd5a11575f51dde010f0ec3ee805a387b779ff0e51c8da80"
+},
+"hero_pot28_3": {
+"id": 131903006023962,
+"sha": "99fa6ecbeb3995fa84f784653d54d87485ff00718c06b36380d2a3ae3bceda64"
+},
+"hero_rhino23_1": {
+"id": 114808744163732,
+"sha": "8fd3b34f43978c5fa9e3ef37087d446977a3bdc583d42e260dde942cda002d17"
+},
+"hero_rhino23_2": {
+"id": 133129221143907,
+"sha": "5b7f2c7bcfcd1159cd60c71ea1e0780151c5a0e2d65544442a271fecc8126bf0"
+},
+"hero_rhino23_3": {
+"id": 131052826950012,
+"sha": "1aaf8da5d31b1afb832770060b8790012b84b90121ef913c7468925105b8a9b0"
+},
+"hero_rhino23_4": {
+"id": 138008297137929,
+"sha": "ee730c3c32ddeeb10cce47a07591e631c1f1894cbbb53a24057be7122305f930"
+},
+"hero_salamino45_1": {
+"id": 123396775459774,
+"sha": "66a50b68e654960dbe4b5a6009c969340c075e4b114379a1e382a939373eee4a"
+},
+"hero_salamino45_2": {
+"id": 126653893386984,
+"sha": "3db0ce758bc723fba928d5f9a6be0b2b1d5de4169ccfc71ba82922ff7100d32a"
+},
+"hero_salamino45_3": {
+"id": 74021029345486,
+"sha": "29ad78f9cf79964b04d51571a158025dbd25916ca9bdafde5dd97361bf11b277"
+},
+"hero_salamino45_4": {
+"id": 135239302710585,
+"sha": "9ebb1e672b179f787966ffbe5a3aca8f42dc6a24396fbee54d49496949355e94"
+},
+"hero_skin_bombardiro_1": {
+"id": 115180378446368,
+"sha": "aa5eafb5849aab68242aa1b9a0ac574c14ae07e373f9f88c5930835651e451b8"
+},
+"hero_skin_bombardiro_2": {
+"id": 117403694625904,
+"sha": "1d60adb65f7d0b6ade228d54c5332377937d2d7efc5ef68b2c8531f34ae19602"
+},
+"hero_skin_brr_1": {
+"id": 124466466214861,
+"sha": "e654c258f374a3990daa0ea22f354ff777f847844bfc9e42db12dee4f28414eb"
+},
+"hero_skin_brr_2": {
+"id": 126269693825859,
+"sha": "b269828030c4700f5ad20546c1beae4111648a4213fbf7c5bbb2426eccc5bb0c"
+},
+"hero_skin_brr_3": {
+"id": 94337152490765,
+"sha": "ee7d8129f67d6fd68145990349750e41aea44107d00dce2af4227ab5a7c3d980"
+},
+"hero_skin_brr_4": {
+"id": 71038411540064,
+"sha": "1af872d4c6161a60574ee9c797c779cec5aa431b7510501d354509c4b736354c"
+},
+"hero_skin_cappuccino_1": {
+"id": 126414100673661,
+"sha": "20bead6ed454bdcc57252855f29755d31c42ea3c047d11c0ecc227b0dc418131"
+},
+"hero_skin_cappuccino_2": {
+"id": 71307589258684,
+"sha": "29792448a5df382ec38fe3c6bd1d904265b3d8084579f81f1b9a8b77cf4c0028"
+},
+"hero_skin_cappuccino_3": {
+"id": 106919041471461,
+"sha": "69bd20297e2e5ade6b10ea4577cbf524808415257ac411975d2017efa43b9d84"
+},
+"hero_skin_cappuccino_4": {
+"id": 107488302656165,
+"sha": "700aa9b833b6a87049d711d2ab0388616f653e7499462687e39db8b9fcef637e"
+},
+"hero_skin_cappuccino_5": {
+"id": 87493600804322,
+"sha": "89cd3a9815a4ce0bed41a592ad054ce05486c2d7ebbb6cb9223811a6a24675f2"
+},
+"hero_skin_tralalero_1": {
+"id": 76866610325701,
+"sha": "8ffdf26e81c3a72f2f45fc2ccb1c7b5ce65caa70f9e1e38496a480b911b3c13a"
+},
+"hero_skin_tralalero_2": {
+"id": 123486767070174,
+"sha": "cf4b3ece617b82aed463f012d94374f9c014914dfed0e9580fd0ab4461b47453"
+},
+"hero_skin_tralalero_3": {
+"id": 96280580588465,
+"sha": "c019412b26c64d4e380682962d87b3e2c8ecb7e00119c19679f78b18fc928bd8"
+},
+"hero_skin_tungtung_1": {
+"id": 130873075647677,
+"sha": "704534e7c5fc415f0718d3efc6fc8731a6ffb16b6791ab2666b5fdfd81355fc6"
+},
+"hero_skin_tungtung_2": {
+"id": 92147234869773,
+"sha": "cf4706bcd1662b75eaa3f198a89e0b2b2fcdd012ca294948fc296f984cbc573c"
+},
+"hero_skin_tungtung_3": {
+"id": 123737424255338,
+"sha": "93ac56d2e238e0bd58e428a7f712548c02588f2472c2c8a9fe867c2441cca6f1"
+},
+"hero_skin_tungtung_4": {
+"id": 100115704856057,
+"sha": "c4be80781190af5e848a96fd11e87955ba6c8df88e08342a27e392c0fc181ad3"
+},
+"hero_spioniro32_1": {
+"id": 112385722779791,
+"sha": "088ba66507300c9907bcaec93cdbb127e631c82058d6986b7365330f60e785b8"
+},
+"hero_spioniro32_2": {
+"id": 72519650542665,
+"sha": "d0e31bb1e0a1309b6b8e3f1cbb1b5a53454ab9313eb4d7ff931006c2b29aaed9"
+},
+"hero_spioniro32_3": {
+"id": 136045277291245,
+"sha": "27e2b35b77530f2f8b7db40099a19fdac7eb47aa80cd7780018cc0c0005dd0bd"
+},
+"hero_spioniro32_4": {
+"id": 109721926571876,
+"sha": "429494137c8b05192f07511c5e5b842466cbef674faac3e6eccdf1a0f07aa4c9"
+},
+"hero_statutino46_1": {
+"id": 113392680595694,
+"sha": "b2b392659a3d8588f783af4abc398641e5c3a71069627b0bbda1f7cf8ece377d"
+},
+"hero_statutino46_2": {
+"id": 114389749470925,
+"sha": "be892b4a70f6d98679098c51c80871628f22c214582ba82af5b2209de14badce"
+},
+"hero_statutino46_3": {
+"id": 132238774857327,
+"sha": "3dfc8ba922edc847a68bd175c7f78605d924dcc97e32675454021e2bc17f7ce4"
+},
+"hero_statutino46_4": {
+"id": 140661766154846,
+"sha": "50a0646cc3e2af078ac87c25086027cc1b1a1cc1797d3480a0c42f52d2c07cfe"
+},
+"hero_strawberrelli34_1": {
+"id": 121003440614142,
+"sha": "30bb74097e44933d918f58f93c6cf3d4153f56250fca31da6b763d5d020b5d19"
+},
+"hero_strawberrelli34_2": {
+"id": 132709262918611,
+"sha": "15abded16cdd38d412b76aacf7f0366265bd6f9456ffd5b4701e4f0a78824c6e"
+},
+"hero_strawberrelli34_3": {
+"id": 130820844068354,
+"sha": "a890355f3e6638e67d10edd9ed9688bf75600b4711a7f5c066d02ee28b9a44f5"
+},
+"hero_strawberrelli34_4": {
+"id": 75699378916152,
+"sha": "be5bcba69e54a8bfdbc6d1923724b0ca995487518a776258b419a2a0e5d0af73"
+},
+"hero_svinino21_1": {
+"id": 134298029461937,
+"sha": "ca43c4d75adce263f15dfccd670593ede4b73042a18913228b8fcde5045833b6"
+},
+"hero_svinino21_2": {
+"id": 126457193311288,
+"sha": "c36b26d10b7f0d032d57a51ba1293367ce0fc6faf136b1e6b384f4795dedfe4b"
+},
+"hero_svinino21_3": {
+"id": 74500109290110,
+"sha": "c4f7fc068252da94b18f82fe3e41823cec7d044a288807a2c1f1bd3582c5b0b4"
+},
+"hero_svinino21_4": {
+"id": 82387300099275,
+"sha": "f3458b3c5fa269bcd4e1cecf68a74054341c9a7c1be403e25fa8a6fa3488f0ce"
+},
+"hero_svinino21_5": {
+"id": 98812103111346,
+"sha": "b2506deba37b70331d7a14fc4b9a304dc1b6569d4739e3442d89c131c81145f8"
+},
+"hero_ta04_1": {
+"id": 133202932401034,
+"sha": "bc226e64195131cab74b2323c3c8f87fb44606a675228e075ab4ad8677718bf0"
+},
+"hero_ta04_2": {
+"id": 85453390580320,
+"sha": "47d0e1cd80647f98d58532c329c5a299f5d8fb12bb1ad046fcace42f6169cc04"
+},
+"hero_ta04_3": {
+"id": 94444361878647,
+"sha": "e15aa5deeeb4453e0d2d95f13461d1715f8d4e8997e41801cce041dd184255ff"
+},
+"hero_ta04_4": {
+"id": 103709676337996,
+"sha": "fc84ae3893a0e8f173e90ce5c5ffcda1f38f6117fff75bcc8526cd7430c37cbb"
+},
+"hero_talpa42_1": {
+"id": 100836009518504,
+"sha": "ba77da6d8f8c3664767d23ad0117c374db4d25fed136eba0e555a8beeb03affd"
+},
+"hero_talpa42_2": {
+"id": 83399828140961,
+"sha": "6e3c088c20dfe38f722d8cbb5ad0fe47c6d32372c25a9e30180eb3c4fdb7a81a"
+},
+"hero_talpa42_3": {
+"id": 89285692211305,
+"sha": "1d9b17e1f6470cf21b4b01ca46a97acc8ba1d0354cf61ec4600cc11f78e400b5"
+},
+"hero_talpa42_4": {
+"id": 121676465228435,
+"sha": "a99ba54c0f3dae5cf12e6a9fcd33dd87cbdcb54cfff9ac67bfe4d7e3a6557105"
+},
+"hero_talpa42_5": {
+"id": 80135521438518,
+"sha": "1f33f153b681a6b05be5f3b3635a42c69c458b7e04a8f28d09fa216814ad784e"
+},
+"hero_talpa42_6": {
+"id": 112414565480621,
+"sha": "b832a8ba1027f75b79ff80b4b52d2c747d8c5af9f7e310bc39fe431747988c24"
+},
+"hero_talpa42_7": {
+"id": 131221706691529,
+"sha": "b6f33a6c49029ed47f76c4fe623ae482a791be17541222bef7bb57c1e91abfa9"
+},
+"hero_tigrrullini30_1": {
+"id": 122011036772030,
+"sha": "2c28254cc4750510a4cbe7d468fe02264efdd137156a05c0956488a22137ca32"
+},
+"hero_tigrrullini30_2": {
+"id": 137961191349533,
+"sha": "17a73fc7fbd1a864c6568744308e18ae8fb4d44d39bd70ec686e9cecba0d23b4"
+},
+"hero_tigrrullini30_3": {
+"id": 96668940356703,
+"sha": "2110f4cf80dd9a486ad755985ad73e3d73ebee61e3f25d5782cc71207880dbc5"
+},
+"hero_tigrrullini30_4": {
+"id": 119526466225036,
+"sha": "03d4b1242e998cb4fe8ed7509683136b2e378138773b2a16857c2a60c7e6233a"
+},
+"hero_tigrrullini30_5": {
+"id": 84274673872327,
+"sha": "7e6e13cbfb1e087fb1e89bb07ba19c675fe869c3ec5a2e9538dc9cd3a9800aec"
+},
+"hero_tigrrullini30_6": {
+"id": 134815338640701,
+"sha": "1722cb1f786f264bde246a9d5e639b99efc45fd5822268b2cf2df40788295830"
+},
+"hero_tim37_1": {
+"id": 104730640837129,
+"sha": "8ac741a88ba4e2257c71c653a609a198e2ed1a3270f9476632f634e7e1f01636"
+},
+"hero_tim37_2": {
+"id": 82284357016332,
+"sha": "66506900de03c27fc501230f4352ced6e6ae30ebeb8d953a9030f1c5cd0e6d83"
+},
+"hero_tim37_3": {
+"id": 115651440115492,
+"sha": "7b94c2c302f1bced9144da9480a0a9fc5242796cb2dd6c78cc3bdd403392682b"
+},
+"hero_tim37_4": {
+"id": 130574146817662,
+"sha": "55505a6f69d0f67b96320e566cdf5a15543f1f8f25e7dba866c5973474a7fa5c"
+},
+"hero_torrtuginni43_1": {
+"id": 116858251484465,
+"sha": "f7b072b018f3ff3f3b7415010b9dcdccd0ea1b702f293b737d9ad3dba66c04a9"
+},
+"hero_torrtuginni43_2": {
+"id": 97181713331854,
+"sha": "8261ca5419a0da69599ef5ab998abe1291043b078ce06c3ed4c4e9720e4779c8"
+},
+"hero_torrtuginni43_3": {
+"id": 139422237901602,
+"sha": "b087b6a28597d0e721e54ca1998a57b92bd4867e837467fe335b67cb5fa94877"
+},
+"hero_torrtuginni43_4": {
+"id": 112012254842028,
+"sha": "940e3214f6171dbdae7ec69b934277af93987bbbd667399869680e1fed8f5931"
+},
+"hero_torrtuginni43_5": {
+"id": 133548367151197,
+"sha": "74f97377954b3367d6b2331f3cbbecb216a4ee1029b09f2036511b2f0622f360"
+},
+"hero_torrtuginni43_6": {
+"id": 92610211169541,
+"sha": "26684a38bf5642ceea71a02085ea454bd9cbf42eed8e57225c126f0496a9efee"
+},
+"hero_tralalero_1": {
+"id": 97576794525173,
+"sha": "079fcab7d237dc2f2138777cedb74d9f626e2586be0efe7069a9465f68070883"
+},
+"hero_tralalero_2": {
+"id": 131112956468735,
+"sha": "c3311e14b3ca65a71067dcb5cc976e19a54151a42842f0c829b96c716bee3424"
+},
+"hero_tralalero_3": {
+"id": 108670976151159,
+"sha": "0be37986a9ae146ff28aba6b0f3a5528d8f3a137550da817dc71b7f383f3ba82"
+},
+"hero_trulimero13_1": {
+"id": 71729353780190,
+"sha": "43fa2bdf57cecc6b504645acdd756d1a14b738703c2ea6acbbf3c93ff0f06c55"
+},
+"hero_trulimero13_2": {
+"id": 93140787379262,
+"sha": "8e11d3d5af51e327d76a06d3a742be0f2ae75d8aa3ca69b978ab2ea4c17ddfad"
+},
+"hero_trulimero13_3": {
+"id": 94901223412264,
+"sha": "d47b7c458f23260ea2d8fd18ad675ba623226f5c99645eeb460b0509a6b48b40"
+},
+"hero_trulimero13_4": {
+"id": 137027219176632,
+"sha": "08a6991a2f3455f204f9771fdd03303656ded0c6b0191fe3dd177ce5ac235277"
+},
+"hero_trulimero13_5": {
+"id": 105441334437918,
+"sha": "4f79e5c7354540d4b634cb75e77c2716c991118d636fc18d5f3ae0c29123e816"
+},
+"hero_trulimero13_6": {
+"id": 102557113121040,
+"sha": "11666c7bd95dbff380794c99e4e5d7bad19cf04665b9bdc07969e8ca8b856d7e"
+},
+"hero_trulimero13_7": {
+"id": 93822302459740,
+"sha": "d8b810831fa84950c2329f2355db042885ee96ca5853c07a1bc90d1a0dfaa163"
+},
+"hero_trulimero13_8": {
+"id": 108271437170543,
+"sha": "d9eead106363ef16a7e8598722f433080c877d3f86595adc6203d5896deb9056"
+},
+"hero_tungtung_1": {
+"id": 103646906617335,
+"sha": "c343411acd408608da01d6d22460932b79736948a99b951539e30e30b4d6cc6c"
+},
+"hero_tungtung_2": {
+"id": 100726133903952,
+"sha": "247c31f5cf63c1d2c66908f816f35ae90563f5390c8aa167c81b03f15f8f1d24"
+},
+"hero_tungtung_3": {
+"id": 100328263876039,
+"sha": "6caebbca7d0c267f6db1aa041e58ef31859bde7237d86ba95ef54833bf4cad17"
+},
+"hero_zibra33_1": {
+"id": 95932742760383,
+"sha": "627621315fed220fb6160d442f072b5aea4157713b12cc8ecf5e132d91bd3a34"
+},
+"hero_zibra33_2": {
+"id": 94989266713145,
+"sha": "fc64950b123b08633c9a8a474c25c032d52b4f38f8b2dfb30559fe0ae017a1fa"
+},
+"hero_zibra33_3": {
+"id": 139190885303689,
+"sha": "63fbfbadbb7a289b63933dee3d76230eabde4de82d66bfa6caf26fa14035f6bb"
+},
+"hero_zibra33_4": {
+"id": 78893834637851,
+"sha": "c2b19916e6414d80e06c5ae673431c3c40017f745edc61a82fbb093f3cbce4a7"
+},
+"hero_zibra33_5": {
+"id": 71984548924515,
+"sha": "339c9a8d243683e226c8b0d0f65365fa15519a0d1633c8984d7fffac70e5341e"
+},
+"logo_1": {
+"id": 129273235933988,
+"sha": "5fd2bc80e6cd8c85e70d4a295614a7e0e7a2da9b1360b039c8e3b85703e5a820"
+},
+"logo_2": {
+"id": 100872820122404,
+"sha": "2c3511ea8079f4fcd664ac6c3485c8ed78b373c4aa363b59802a0ec6fc1e3b24"
+},
+"logo_3": {
+"id": 77141886387789,
+"sha": "f6cc498ae7c9b80204b487ab1e0dfa5aecac4259819a015f7370a3f37064d71d"
+},
+"logo_4": {
+"id": 129619285677489,
+"sha": "ec9b2e4731a23042e0fa5b6bd722d7be0c4c2771a32d90794a139a1d70b263cb"
+},
+"logo_5": {
+"id": 140602269052441,
+"sha": "e9104e2dfe62be3add0d1317875bd23e7d0e4ff69d73759a0d2d81a84302e180"
+},
+"logo_6": {
+"id": 113370096391367,
+"sha": "048802e7f33bc017eb0e94b00adee75daffe895709d83bd57d234bd3d3601953"
+},
+"portrait_a12": {
+"id": 75021316446063,
+"sha": "19fce99bb5fadca937df557454dfb59e3490e1f224a6c762a9436dfa9bb722d0"
+},
+"portrait_avocadini40": {
+"id": 79748509892533,
+"sha": "d01b9470dbfcd6bc0f2c9503528deb7c6389ae0407ac9cd2769cabe02a32aa28"
+},
+"portrait_ballerina07": {
+"id": 120692487319752,
+"sha": "2e4d7d79bd1e2966770475b593879ae5dacd2e92b17273caa5e134d2206f8c55"
+},
+"portrait_bananita11": {
+"id": 91726952368404,
+"sha": "62220626ab94b79aac6a148338585405b711ef13957576e2fd1d134ae89e1234"
+},
+"portrait_blueberrinni26": {
+"id": 112109141860633,
+"sha": "ef696147ac26ac6a5a13ce8615d50c3b6e3cd5d330ea7c364c140d7b0fcdc534"
+},
+"portrait_bobritto20": {
+"id": 110210142783884,
+"sha": "feef3dcb566f33b5a327d15f3dbe58b232dc97a9518830e3f30d0d55d586e578"
+},
+"portrait_bombombini15": {
+"id": 126805635636014,
+"sha": "4770fa210030d2accf9cc9982eccdce48b4bef32a9acaf92b87c19b872a639dd"
+},
+"portrait_boneca14": {
+"id": 111548680611516,
+"sha": "27ade9948853c67bb26c72a698137aac09aebe18cb5d62f12c80d47be057625d"
+},
+"portrait_brr06": {
+"id": 88564017597139,
+"sha": "e6ce1dbf5ee906b148e16d61cc3d742b08d4b351bfbec5c6e2440d51d3de78ac"
+},
+"portrait_brri24": {
+"id": 103151069101071,
+"sha": "645fb5eec109d505acfaab19acc2c5405898c67b9b73f457b5ef5eac44ac3ab8"
+},
+"portrait_burbaloni19": {
+"id": 84665233108888,
+"sha": "6a7d252436a8a02bfbc732b0d07f7fe83247e313d525ee237f13ee9355ecffe0"
+},
+"portrait_cappuccino08": {
+"id": 137395009636475,
+"sha": "dc2dbc88b706f19db7def64570af81a28850c59a1f41cb2841ae8aa5ac14ae5e"
+},
+"portrait_chef36": {
+"id": 122903857758765,
+"sha": "11281bdef4c5776035e3f680bd5406c1db813f6af88e16ad85ad31a3bcbcb002"
+},
+"portrait_chimpanzini10": {
+"id": 91314502238813,
+"sha": "30016d6622b60d23b9d8682718d36db78fa75cf40a97204410e729d2102061a8"
+},
+"portrait_cocofanto29": {
+"id": 74887067890057,
+"sha": "3570a5f11220e1c3ec46018b1255c6ed134e7b0ae793483865e1ae035e2c234c"
+},
+"portrait_espressona09": {
+"id": 98649437677592,
+"sha": "71cf1fbf3df3ce127d2056b6350d7431abaf0c31be24fa198d282dc370f96ec9"
+},
+"portrait_frigo16": {
+"id": 82122733913755,
+"sha": "bef5d4bcbb168b0cad5fa4756274d27e8565953054a43f2bb64c15ac3e774115"
+},
+"portrait_girafa27": {
+"id": 106121568548640,
+"sha": "57212ca7a220130e57f5845e0a4fbd422efe799547bab855eedc21d03229f08a"
+},
+"portrait_glorbo18": {
+"id": 138233479812681,
+"sha": "c09fc2678e441cc18f4e91d8aad2cb50db1f5526cfdea254569bbb101bad1fff"
+},
+"portrait_gorillo47": {
+"id": 106365485732670,
+"sha": "0306de95c49a0dcef18bbc70ef16a844f28bbf0f21fba7b13856777d74eed0c5"
+},
+"portrait_graipussi31": {
+"id": 98162755014687,
+"sha": "993c841d475365d20dff024b080712a6eab424304d8ee3fe88af3d035e0047bd"
+},
+"portrait_il25": {
+"id": 80066586413901,
+"sha": "ae9b02a73a1fb8f409b2db45bd1347155338b41639267f471132cdf79d7131b0"
+},
+"portrait_la17": {
+"id": 107512646711840,
+"sha": "03c2a54f74869c6c259431ea5766ae22feda5bb1c833ccd140c10199c7f34200"
+},
+"portrait_lionel39": {
+"id": 71047863890303,
+"sha": "c6612f06da612d67ceb34aa5d54a9277ece2c9e2959e10b41aa7d0199912e25f"
+},
+"portrait_lirili05": {
+"id": 72088595831300,
+"sha": "17d806bbe308b1f921076a17d4faa76561e96ecd99a4f4aa0a4dc193bf975c22"
+},
+"portrait_los49": {
+"id": 79379984518384,
+"sha": "14e54e3be23c40d5f6cd92c3ac7cc94d777ccfc0e9431f5f77db8aa28228eb06"
+},
+"portrait_noobini38": {
+"id": 88931871918020,
+"sha": "133a2f1d43014108c3390e6e7233e9db0b2295b2c6c069da63942d88dc5f654a"
+},
+"portrait_orangutini22": {
+"id": 74711939383596,
+"sha": "4d441895f35ca19bfe5e84a6667b8de5a9e8c2ca6f6ef8e15f73e560b8855e2a"
+},
+"portrait_pandaccini41": {
+"id": 125437256405100,
+"sha": "92190519353ad5e5e52d27ea5cf9717da4c6e1bcc8c898201200dbb4d1a5eb24"
+},
+"portrait_penguino35": {
+"id": 74336456241593,
+"sha": "3cdafea89d064ca4f200f49326de19f3e3928ab294624bdcc94cdcabef8e794c"
+},
+"portrait_pipi48": {
+"id": 93069105140272,
+"sha": "04fa70829c8cb409414b9aa1bd81891f5ef66709eea20da3d5caf62d01037e21"
+},
+"portrait_pot28": {
+"id": 118846957473166,
+"sha": "f489d70f9c40ff504ec95088eea5dcc95d966437c69e1b0919e1859a3ab8ef46"
+},
+"portrait_rhino23": {
+"id": 119580753102905,
+"sha": "6a4240bb9439a8a777f583344865e3c9e941741ca034dd2e405eeba5d6579ffb"
+},
+"portrait_salamino45": {
+"id": 99244973104859,
+"sha": "6ff6821d020003935691f0c88281e27978ebc6545cffc2d89fb6dc616d4d4d72"
+},
+"portrait_skin_bombardiro": {
+"id": 71163333769546,
+"sha": "932ae5d6e11571df4b53431d87db347d2adf3825808423a41be92d7df659b87a"
+},
+"portrait_skin_brr": {
+"id": 98966868905450,
+"sha": "2bfc6012d9efa697b291d7969492689275a79eeb454ccd1c902ddf6c24faf29f"
+},
+"portrait_skin_cappuccino": {
+"id": 93402602035345,
+"sha": "283d161da1d4ac7841796a17c48929918edc59d44f8b004c22d243ecf9b05759"
+},
+"portrait_skin_tralalero": {
+"id": 126147006669481,
+"sha": "6e11950bb6337c51a4364aa1acca1c02f8a9562d1c1e6d9c6affbcf8591213b7"
+},
+"portrait_skin_tungtung": {
+"id": 103694886361519,
+"sha": "490ad4c3c7bd57141fa0b2390d4003011f9ee9b0b3140ba3e2b0753c31940eb1"
+},
+"portrait_spioniro32": {
+"id": 79979234022071,
+"sha": "143f9f9c33fca6222e60e9bdec531c6a29d2dad15a1770850466e65b3404c85e"
+},
+"portrait_statutino46": {
+"id": 87385669864044,
+"sha": "cf1443d97c3fa45d0a63643bf063e5dbe23fa4eb8c873856d7f2f9f8b0f3797f"
+},
+"portrait_strawberrelli34": {
+"id": 96665396656092,
+"sha": "baeb23ff4a1ac24c95b37a905cdc741aca955836c36ee868f2f2dc891e08d0ff"
+},
+"portrait_svinino21": {
+"id": 73294064235717,
+"sha": "2b2aad9caf7d49fafd2623a3812f5c2ec16ce67cbc116b85cea68e5f98f4cc19"
+},
+"portrait_ta04": {
+"id": 111342864220671,
+"sha": "5fda63fe5d9007ab3fb2dd3c91b2e59fb35f27ebe5d32e4a48aadf37095fc849"
+},
+"portrait_talpa42": {
+"id": 113161856113598,
+"sha": "0bef74d5c9fea2ad6b29f8fd777e2ee7d76f57bc5371951fe952d97fc7a56463"
+},
+"portrait_tigrrullini30": {
+"id": 134894384370053,
+"sha": "e619193f2b8ddf5bcf1a5efaaf645a4b351cb3bfe43002e02e57064b34090133"
+},
+"portrait_tim37": {
+"id": 70993757983525,
+"sha": "257bba669eadfbb3adc4ffd3a3688ee0b48651720eba4933ac0b17dd88fa80fb"
+},
+"portrait_torrtuginni43": {
+"id": 95591310312543,
+"sha": "1c918b4803ad72ea8fe3c7d61edbae022eef28523a97a94fd554b95912b3fe1a"
+},
+"portrait_tralalero": {
+"id": 132251143826095,
+"sha": "a0e4075b9d7d8f5059e3e10cd09a22f772b1d5de8f3370259ac90d756142b8be"
+},
+"portrait_trulimero13": {
+"id": 116344583753590,
+"sha": "69b0830d55871d71871ad865d2e98adf9454c99f0e8f351f5e07c3cc807ccc1e"
+},
+"portrait_tungtung": {
+"id": 130241344700734,
+"sha": "23d7bca0f7c064cd759698ebc011fb507800806d761bd0df29fc8ea114a09a44"
+},
+"portrait_zibra33": {
+"id": 121408858429273,
+"sha": "821349eed9e3d9919e158e024ba16334603cf337ab84e1d6c5cd4637515761ce"
+},
+"ui_cloth": {
+"id": 92494327488950,
+"sha": "eab229d835041546f663fa8705ba68e5fb1f9ae270b135a18280a08aa5dda2d6"
+},
+"ui_fog": {
+"id": 113378823517114,
+"sha": "8540452479396429e2308e4d50fbf1c5ad79116168a8d958ad2933de4a641f0c"
+},
+"ui_glow": {
+"id": 104443717279125,
+"sha": "1ccad90c0cf796be53ce1cf391ffe17e3eb55eda0ea52e1046566a2a6537de81"
+},
+"ui_icons": {
+"id": 113618625749309,
+"sha": "a7682ffe855617b8ca22e64f4ca61c160c277caaa3d40c67dc7ec44ddbb06fcd"
+},
+"ui_pack": {
+"id": 123369467777703,
+"sha": "b56dbc9045f3e4e006843b0ba26c060a90e74f95d57c0a2c9d486b6e4cb7ba42"
+},
+"ui_pizza": {
+"id": 103247915716667,
+"sha": "a7833c4939f512ee80580dcf06cff97af53c8742c1414b5476e7bb98df8978b5"
+},
+"ui_rays": {
+"id": 95670981314216,
+"sha": "f9d1f277408197b17f6b7b3a90dbf1f126fee5ca6f3cb7965aae129ed69d5f2c"
+},
+"ui_rays_mythic": {
+"id": 102017008027792,
+"sha": "caeeceeb74437eaf44e3e3012a346aa25e259734b92f433533c0ddc58fde0cf9"
+},
+"ui_speakers": {
+"id": 99156893485406,
+"sha": "6cfd4fad69fd3c9d9dcdae56bf172b3b674774f87662f275715c0a9c4a6fc4ef"
+},
+"weapon_baguete": {
+"id": 133426442973260,
+"sha": "f4e0b05cc8a6fb7ed9867d52dc5d23a1a9891b30e27c732f5ea2825401b20b08"
+},
+"weapon_chinelo": {
+"id": 104350921583986,
+"sha": "3b673dbaccb91b161f354a9fc30fe5539ea1a656e799acadff4112cb31c17350"
+},
+"weapon_colher": {
+"id": 102946191258198,
+"sha": "d8006d3cd90f83b86a1391b4efeee9c81cb250ce431b3b3c2fefde0f63fb1214"
+},
+"weapon_fatiador": {
+"id": 119359952611142,
+"sha": "a47d9885c428afec8e224b28f64801c225113f48c2448f611f9cf4456cc12397"
+},
+"weapon_martelo": {
+"id": 88635927466115,
+"sha": "f1411a88303624d18a8d69ea69c67d59af4c456363d4689588b04af5d1c5b470"
+},
+"weapon_moka": {
+"id": 77367785580628,
+"sha": "f38186b27b9d70a87fc7777efdb43cd9b75ed9445d54395ed9a28d41ac0cccca"
+},
+"weapon_rolo": {
+"id": 128381496772665,
+"sha": "b0327e3f154623827b976c4e322ef2a4d8723c002149a3b2addc06cdc51ceaef"
+},
+"weapon_taco": {
+"id": 85203851910961,
+"sha": "3e4a8c5d77ca670f5d527dae88ddca2ab3a83574f56b7cca442c18f58856841e"
+},
+"weapon_tampa": {
+"id": 72077561087950,
+"sha": "0c79f79514c5a9d0c2abf8fea0553e7c90354d50de14e0a045231678be1fab7a"
+},
+"weapon_tridente": {
+"id": 126936851858446,
+"sha": "cec798b43b18795151fb46ff16453cfabf051cf9619f4d7b567653e93360ab91"
+}
+}

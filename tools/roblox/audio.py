@@ -1,7 +1,7 @@
 """Grava em arquivo os sons que a web cria na hora (src/audio/audio.js), com as mesmas notas, timbres e volumes.
 
-Saída em roblox/build/audio: sfx.wav (todos os efeitos em sequência; cada um toca só o seu pedaço) e uma música
-por cenário. São 7 arquivos porque o Roblox aceita só 10 áudios por mês de conta sem identidade verificada.
+Saída em roblox/build/audio: sfx.wav (todos os efeitos em sequência; cada um toca só o seu pedaço) e music_rei.wav, a
+música de todos os cenários (uma só: o Roblox aceita só 10 áudios por mês de conta sem identidade verificada).
 Uso:  python tools/roblox/audio.py
 """
 import math
@@ -58,8 +58,9 @@ class Track:
             phase = 2 * math.pi * freq * (np.exp(k * t) - 1) / k
         else:
             phase = 2 * math.pi * freq * t
-        env = np.where(t < attack, 0.0001 * (gain / 0.0001) ** (t / attack),
-                       gain * (0.0001 / gain) ** ((t - attack) / (dur - attack)))
+        with np.errstate(over='ignore'):
+            env = np.where(t < attack, 0.0001 * (gain / 0.0001) ** (t / attack),
+                           gain * (0.0001 / gain) ** ((t - attack) / (dur - attack)))
         self.add(delay, osc(type, phase, max(freq, slide or 0)) * env)
 
     def noise(self, dur, freq=1200, q=1.0, type='bandpass', gain=0.2, delay=0.0, sweep=None):
@@ -140,42 +141,55 @@ def sounds():
     return s
 
 
-SCALES = {'major': [0, 2, 4, 5, 7, 9, 11], 'minor': [0, 2, 3, 5, 7, 8, 10],
-          'phrygianDom': [0, 1, 4, 5, 7, 8, 10], 'lydian': [0, 2, 4, 6, 7, 9, 11]}
-THEMES = {
-    'piazza_arena': ('major', 67, 0.2, 'square'),
-    'beach_tralala': ('major', 69, 0.19, 'triangle'),
-    'forest_sahur': ('minor', 62, 0.25, 'triangle'),
-    'piazza_cappuccino': ('major', 65, 0.22, 'square'),
-    'desert_cacto': ('phrygianDom', 64, 0.21, 'square'),
-    'sky_bombardiro': ('lydian', 72, 0.2, 'triangle'),
-}
-MELODY = [[0, 2, 4, 4, 2, 0], [1, 3, 5, 5, 4, 3], [2, 4, 6, 6, 5, 4], [4, 3, 2, 1, None, None],
-          [0, 2, 4, 7, 6, 5], [4, 5, 6, 4, 3, 2], [1, 2, 3, 4, 2, 1], [0, None, 0, None, None, None]]
-BASS = [0, 4, 2, 4, 0, 3, 4, 0]
+# ---------------------------------------------------------------- música
+# "Na Gruta do Rei da Montanha" (Grieg, 1875: domínio público), tocada em 8-bit pelo próprio jogo.
+# Notas conferidas com a partitura em Si menor (flutetunes.com). Nota MIDI e duração em colcheias.
+# notas MIDI com "m" na frente, para não confundir com as frequências dos efeitos (C4, E4... lá em cima)
+mB3, mC4, mCs4, mD4, mE4, mF4, mFs4, mGs4, mA4, mAs4, mB4, mCs5, mD5 = 59, 60, 61, 62, 64, 65, 66, 68, 69, 70, 71, 73, 74
+TEMA = [(mB3, 1), (mCs4, 1), (mD4, 1), (mE4, 1), (mFs4, 1), (mD4, 1), (mFs4, 2), (mF4, 1), (mCs4, 1), (mF4, 2), (mE4, 1), (mC4, 1), (mE4, 2),
+        (mB3, 1), (mCs4, 1), (mD4, 1), (mE4, 1), (mFs4, 1), (mD4, 1), (mFs4, 1), (mB4, 1), (mA4, 1), (mFs4, 1), (mD4, 1), (mFs4, 1), (mA4, 4)]
+SEGUNDA = [(mFs4, 1), (mGs4, 1), (mAs4, 1), (mB4, 1), (mCs5, 1), (mAs4, 1), (mCs5, 2), (mD5, 1), (mAs4, 1), (mD5, 2), (mCs5, 1), (mAs4, 1), (mCs5, 2),
+           (mFs4, 1), (mGs4, 1), (mAs4, 1), (mB4, 1), (mCs5, 1), (mAs4, 1), (mCs5, 2), (mD5, 1), (mAs4, 1), (mD5, 2), (mCs5, 4)]
+FIM = TEMA[:21] + [(mFs4, 1), (mD4, 1), (mFs4, 1), (mB4, 1), (mB3, 4)]
+# (frase, transposição, nota grave). Cada frase tem 32 colcheias.
+JOGO = [(TEMA, 0, 47), (TEMA, 12, 47), (SEGUNDA, 0, 54), (SEGUNDA, 12, 54), (TEMA, 0, 47), (FIM, 12, 47)]
+COLCHEIA = 0.2  # segundos, no jogo
 
 
-def music(scale, root, e, lead):
-    sc = SCALES[scale]
+def midi_hz(n):
+    return 440 * 2 ** ((n - 69) / 12)
 
-    def hz(deg, octave=0):
-        o, i = divmod(deg, len(sc))
-        return 440 * 2 ** ((root + sc[i] + 12 * (o + octave) - 69) / 12)
 
-    m = Track(len(MELODY) * 6 * e, loop=True)
-    for step in range(len(MELODY) * 6):
-        bar, beat = divmod(step, 6)
-        at, deg = step * e, MELODY[bar][beat]
-        o = {'delay': at, 'attack': 0.004}
-        if deg is not None:
-            m.tone(hz(deg), e * 0.45, type=lead, gain=0.08, **o)
-            m.tone(hz(deg), e * 0.4, type=lead, gain=0.05, delay=at + e / 2, attack=0.004)
-        if beat in (0, 3):
-            m.tone(hz(BASS[bar], -2), e * 0.9, type='triangle', gain=0.12, **o)
-        if beat in (1, 4):
-            for d in (0, 2, 4):
-                m.tone(hz(BASS[bar] + d, -1), e * 0.35, type='square', gain=0.025, **o)
+def rei(times, parts=JOGO, loop=True):
+    """times[i] = segundo em que começa a colcheia i (uma a mais que o total, para saber o fim).
+    Tempo fixo para o jogo; o vídeo passa tempos que vão acelerando, como na peça original."""
+    n_units = len(times) - 1
+    m = Track(times[-1] + (0 if loop else 1.5), loop=loop)
+    for p, (notes, shift, root) in enumerate(parts):
+        u = p * 32
+        for note, d in notes:
+            t0 = times[u]
+            dur = (times[u + 1] - t0) * 0.6 if d == 1 else (times[u + d] - t0) * 0.85
+            m.tone(midi_hz(note + shift), dur, type='square', gain=0.08, delay=t0, attack=0.004)
+            m.tone(midi_hz(note + shift + 12), dur * 0.8, type='triangle', gain=0.03, delay=t0, attack=0.004)
+            u += d
+        for k in range(32):
+            u = p * 32 + k
+            t0, q = times[u], times[u + 1] - times[u]
+            if k % 2 == 0:  # baixo marcando o tempo: tônica e quinta
+                m.tone(midi_hz(root + (7 if k % 4 else 0)), q * 1.1, type='triangle', gain=0.13, delay=t0, attack=0.004)
+            if k % 8 in (0, 4):
+                m.tone(110, 0.12, type='sine', slide=45, gain=0.2, delay=t0)  # bumbo
+            elif k % 8 in (2, 6):
+                m.noise(0.08, freq=2200, q=0.7, gain=0.07, delay=t0)  # caixa
+            else:
+                m.noise(0.03, freq=7000, q=0.8, gain=0.025, delay=t0)  # chimbal
+    assert u + 1 == n_units, (u, n_units)
     return m.data
+
+
+def music():
+    return rei([i * COLCHEIA for i in range(len(JOGO) * 32 + 1)])
 
 
 def write(name, data, scale):
@@ -195,7 +209,7 @@ def main():
         parts.append(tr.data[:n])
         at += n / SR
     sfx = np.concatenate(parts)
-    songs = {f'music_{k}': music(*v) for k, v in THEMES.items()}
+    songs = {'music_rei': music()}
     # cada grupo sai no volume máximo do arquivo; "gain" devolve o volume original na hora de tocar
     ks = PEAK / np.abs(sfx).max()
     km = PEAK / max(np.abs(x).max() for x in songs.values())

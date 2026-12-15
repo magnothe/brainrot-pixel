@@ -13,6 +13,7 @@ import time
 from upload_art import ROOT, Refused, call, env, form
 
 PLACE = ROOT / 'build' / 'BrainrotPixel.rbxlx'
+BINARY = ROOT / 'build' / 'BrainrotPixel.rbxl'
 DATA = ROOT / 'src' / 'shared' / 'Data'
 
 
@@ -26,13 +27,15 @@ def main():
             if name == 'ImageIds' and not a.teste:
                 sys.exit('Sem imagens o jogo abre vazio. Nada foi publicado.')
     subprocess.run(['node', str(ROOT.parent / 'tools/roblox/build_place.mjs')], check=True)
+    # O Roblox recusa o arquivo de texto (.rbxlx) com "Place Content Corrupted": vai o binário (.rbxl)
+    subprocess.run([str(ROOT / '.tools' / 'lune.exe'), 'run', str(ROOT.parent / 'tools/roblox/to_rbxl.luau'), str(PLACE), str(BINARY)], check=True)
     if a.teste:
         print('So teste: nada foi enviado.')
         return
     v = env('ROBLOX_PLACE_ID')
     key, place = v['ROBLOX_API_KEY'], v['ROBLOX_PLACE_ID']
     body, ctype = form({'request': json.dumps({'assetId': int(place), 'assetType': 'Place', 'published': True})},
-                       'fileContent', PLACE.name, 'application/xml', PLACE.read_bytes())
+                       'fileContent', BINARY.name, 'model/x-rbxl', BINARY.read_bytes())
     try:
         op = call(key, f'assets/v1/assets/{place}', body, ctype, method='PATCH')
         for _ in range(60):

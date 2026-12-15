@@ -7,15 +7,19 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
 local Net = require(Shared.Net)
 local BossFight = require(Shared.Core.BossFight)
+local DailyGift = require(Shared.Core.DailyGift)
 local Replay = require(Shared.Core.Replay)
+local Starter = require(Shared.Core.Starter)
 local Store = require(Shared.Core.Store)
 local Story = require(Shared.Core.Story)
 local Visual = require(Shared.Core.Visual)
 local Text = require(Shared.Text)
 local Arena = require("./Arena")
 local BattleView = require("./BattleView")
+local Clock = require("./Clock")
 local Economy = require("./Economy")
 local EventScreen = require("./EventScreen")
+local GiftScreen = require("./GiftScreen")
 local HeroesScreen = require("./HeroesScreen")
 local Hud = require("./Hud")
 local Images = require("./Images")
@@ -23,6 +27,7 @@ local Kit = require("./Kit")
 local Settings = require("./Settings")
 local Sfx = require("./Sfx")
 local Stage = require("./Stage")
+local StarterScreen = require("./StarterScreen")
 local StoreScreen = require("./StoreScreen")
 local StoryFlow = require("./StoryFlow")
 local Summon = require("./Summon")
@@ -50,7 +55,7 @@ local INFINITE_SCENE = "piazza_arena"
 local SPEEDS = { 1, 2, 3, 5 }
 local scene = INFINITE_SCENE
 Arena.set(view.arena, scene)
-Images.load("ui", { "ui_icons", "ui_pizza", "ui_cloth", "ui_glow", "ui_rays", "ui_rays_mythic", "ui_speakers", "ui_fog" })
+Images.load("ui", { "ui_icons", "ui_pack", "ui_pizza", "ui_cloth", "ui_glow", "ui_rays", "ui_rays_mythic", "ui_speakers", "ui_fog" })
 
 type Wave = {
 	info: any,
@@ -107,7 +112,7 @@ local function openScreen(module: any, done: string?, arg: string?)
 			end
 		end,
 	}, arg)
-	hud.layer.Visible = not covered and (module == Summon or module == Settings) -- as outras cobrem tudo
+	hud.layer.Visible = not covered and (module == Summon or module == Settings or module == GiftScreen) -- as outras cobrem tudo
 end
 
 local function closeOpen()
@@ -198,6 +203,9 @@ hud = Hud.new(root, visual, {
 	missions = function()
 		openGated("missions", Economy.Missions)
 	end,
+	gift = function()
+		openScreen(GiftScreen)
+	end,
 	store = openStore,
 	settings = function()
 		openScreen(Settings)
@@ -221,7 +229,7 @@ hud = Hud.new(root, visual, {
 hud.layer.Visible = false
 event = EventScreen.new({
 	root = root,
-	layer = hud.layer,
+	side = hud.side,
 	ask = ask,
 	busy = function()
 		return current ~= nil and current.info.mode == "story"
@@ -283,6 +291,8 @@ local function showFinish(w: Wave)
 end
 
 local handlers: { [string]: (any) -> () } = {}
+local starting = false -- nos giros grátis da conta nova
+local entered = false -- o jogo já apareceu para este jogador
 
 function handlers.state(data)
 	local first = save == nil
@@ -299,12 +309,34 @@ function handlers.state(data)
 		open:refresh()
 	end
 	flow:refresh()
-	if first then
+	if Starter.needed(save) then
+		if not starting then -- conta nova, ou progresso apagado: sem time ainda, nada de luta
+			starting = true
+			closeOpen()
+			current, upcoming = nil, nil
+			view:clear()
+			loading.Visible = false
+			openScreen(StarterScreen)
+		end
+		return
+	end
+	local newcomer = starting
+	starting = false
+	if not entered then
+		entered = true
 		control.auto = save.settings.autoUlt ~= false
 		refreshControls()
 		hud.layer.Visible = true
 		loading.Visible = false
-		hud:openIdle()
+		if newcomer then -- acabou de montar o time: direto para a luta, sem mais janelas
+			return
+		end
+		hud:openIdle(function()
+			-- quem já conhece o jogo vê o prêmio do dia ao entrar; quem acabou de chegar invoca primeiro
+			if save.story.tutorial ~= "summon" and not covered and DailyGift.state(save, Clock.today()).ready then
+				openScreen(GiftScreen)
+			end
+		end)
 	end
 end
 
@@ -319,6 +351,9 @@ function handlers.event(data)
 end
 
 function handlers.eventEnd(data)
+	if starting then
+		return
+	end
 	if open then -- estava na loja ou nos Heróis: o resultado vem por cima
 		closeOpen()
 	end
@@ -331,7 +366,7 @@ end
 
 function handlers.wave(info)
 	for _, id in ipairs(info.nextHeroes) do
-		Images.loadHero(id)
+		Images.loadHero(id, nil, Images.LATER) -- só aparecem na próxima onda: não passam na frente da tela
 	end
 	control.speed = info.speed
 	control.paused = info.paused

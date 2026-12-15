@@ -22,21 +22,22 @@ function Heroes.maxLevel(owned: any, balance: any): number
 	return if owned and owned.awakened then balance.awaken.newMax else balance.level.max
 end
 
-function Heroes.scrollCount(inventory: any, id: string, balance: any): number
-	return if Wallet.isInfinite("scrolls", balance) then math.huge else inventory[id] or 0
+-- save: só o inventário e se a conta é de desenvolvedor importam
+function Heroes.scrollCount(save: any, id: string, balance: any): number
+	return if Wallet.isInfinite(save, "scrolls", balance) then math.huge else save.inventory[id] or 0
 end
 
-function Heroes.scrollXpAvailable(inventory: any, balance: any): number
+function Heroes.scrollXpAvailable(save: any, balance: any): number
 	local sum = 0
 	for _, id in ipairs(Heroes.SCROLL_IDS) do
-		sum += Heroes.scrollCount(inventory, id, balance) * balance.level.scrolls[id]
+		sum += Heroes.scrollCount(save, id, balance) * balance.level.scrolls[id]
 	end
 	return sum
 end
 
 -- Escolhe pergaminhos para cobrir o XP com o menor desperdício: grandes enquanto cabem, e fecha com o
 -- menor que cobre o resto. Devolve { use, xp } ou nil se não houver o bastante.
-function Heroes.planScrolls(inventory: any, need: number, balance: any): any
+function Heroes.planScrolls(save: any, need: number, balance: any): any
 	local use: { [string]: number } = {}
 	if need <= 0 then
 		return { use = use, xp = 0 }
@@ -44,7 +45,7 @@ function Heroes.planScrolls(inventory: any, need: number, balance: any): any
 	local values = balance.level.scrolls
 	local left: { [string]: number } = {}
 	for _, id in ipairs(Heroes.SCROLL_IDS) do
-		left[id] = Heroes.scrollCount(inventory, id, balance)
+		left[id] = Heroes.scrollCount(save, id, balance)
 	end
 	local desc = Util.stableSort(Heroes.SCROLL_IDS, function(a, b)
 		return values[b] - values[a]
@@ -100,7 +101,7 @@ function Heroes.levelUpQuote(save: any, id: string, balance: any): any
 	end
 	local gold = Stats.levelUpGoldCost(owned.level, balance)
 	local xpNeed = math.max(0, Heroes.heroXpToNext(owned.level, balance) - (owned.xp or 0))
-	local plan = Heroes.planScrolls(save.inventory, xpNeed, balance)
+	local plan = Heroes.planScrolls(save, xpNeed, balance)
 	if not plan then
 		return { ok = false, reason = "noScrolls", gold = gold, xpNeed = xpNeed }
 	end
@@ -123,7 +124,7 @@ function Heroes.levelUp(save: any, id: string, balance: any, times: number?): an
 		Wallet.pay(save, "gold", q.gold, balance)
 		out.gold += q.gold
 		for sid, n in pairs(q.plan.use) do
-			if not Wallet.isInfinite("scrolls", balance) then
+			if not Wallet.isInfinite(save, "scrolls", balance) then
 				save.inventory[sid] -= n
 			end
 			out.used[sid] = (out.used[sid] or 0) + n

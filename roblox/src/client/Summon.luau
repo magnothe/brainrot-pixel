@@ -153,7 +153,7 @@ function Summon:buildBanner(parent: Frame, w: number, h: number)
 	for i, l in ipairs(Game.balance.gacha.luck) do
 		local outer, inner = Kit.box(luck, 8 + (i - 1) * 62, 32, 58, 36, 2, Theme.cream)
 		local edge = Kit.frame(inner, 0, 28, 54, 4, Theme.creamDeep)
-		local label = Kit.text(inner, `×{l.mult}`, 0, 0, 54, 29, { size = 14 })
+		local label = Kit.text(inner, `×{l.mult}`, 0, 0, 54, 29, { size = 17, pixel = true })
 		Kit.click(outer, function()
 			self.luck = l.mult
 			self:refresh(true)
@@ -163,7 +163,7 @@ function Summon:buildBanner(parent: Frame, w: number, h: number)
 	self.rates = {}
 	for i, r in ipairs({ "Mitico", "Lendario" }) do
 		Kit.text(luck, t(`rarity.{r}`), 10, 74 + (i - 1) * 22, 130, 20, { size = 14, color = Theme.white, align = LEFT })
-		self.rates[r] = Kit.text(luck, "", 120, 74 + (i - 1) * 22, 132, 20, { size = 14, color = Theme.gold, align = RIGHT })
+		self.rates[r] = Kit.text(luck, "", 120, 74 + (i - 1) * 22, 132, 20, { size = 17, color = Theme.gold, align = RIGHT })
 	end
 	if banner then
 		local _, timer = Kit.box(info, 18, h - 80, 266, 64, 2, hex("2a120a"), 0.25)
@@ -204,13 +204,13 @@ function Summon:buildFoot()
 	local function pull(i: number, label: string, cost: number?, sub: string?, variant: string, onClick: () -> ()): Frame
 		local b = Kit.button(foot, "", W - (4 - i) * 190 + 10, 0, 180, 68, variant, onClick)
 		local top = if cost and sub then 4 else 10
-		Kit.text(b, label, 0, top, 180, 22, { size = 19, color = Theme.white, outline = 1.5 })
+		Kit.text(b, label, 0, top, 180, 22, { size = if string.find(label, "^×") then 25 else 19, color = Theme.white, outline = 1.5 })
 		if cost then
 			local text = Text.number(cost)
-			local cw = Kit.textWidth(text, 13)
-			local x = 90 - (cw + 20) / 2
-			Kit.icon(b, "gem", x, top + 23, 16)
-			Kit.text(b, text, x + 20, top + 22, cw + 4, 18, { size = 13, color = if gems < cost then hex("ffb3a8") else Theme.white, align = LEFT, outline = 1 })
+			local cw = Kit.textWidth(text, 17)
+			local x = 90 - (cw + 24) / 2
+			Kit.icon(b, "gem", x, top + 22, 20)
+			Kit.text(b, text, x + 24, top + 22, cw + 4, 20, { size = 17, color = if gems < cost then hex("ffb3a8") else Theme.white, align = LEFT, outline = 1 })
 		end
 		if sub then
 			Kit.text(b, sub, 0, if cost then top + 40 else top + 24, 180, 14, { size = 10, color = hex("fff4c8"), outline = 1 })
@@ -462,7 +462,7 @@ function Summon:tick(dt: number)
 		end
 	end
 	if self.blink then
-		self.blink.BackgroundColor3 = if time % 0.8 < 0.4 then Theme.gold else Theme.ink
+		Kit.recolor(self.blink, if time % 0.8 < 0.4 then Theme.gold else Theme.ink)
 	end
 end
 

@@ -4,12 +4,39 @@ Faça isto depois de testar no Studio ([COMO-TESTAR.md](COMO-TESTAR.md)).
 
 ## 1. Publicar (ainda privado)
 
-1. No Studio, com o jogo aberto: **File → Publish to Roblox** → crie uma experiência nova.
-2. Deixe **privada** por enquanto: só você entra.
-3. Em **File → Game Settings → Security**, ligue **Enable Studio Access to API Services**. A partir daí o teste no
-   Studio também salva o progresso.
+1. No Studio, pare o teste (Shift+F5) antes de publicar.
+2. **File → Publish**. Na janela Game details, preencha:
+   - **Icon**: `art/marca/publicar/icone.png`
+   - **Thumbnail**: `art/marca/publicar/capa.jpg` (o limite é 3 MB)
+   - **Name**: Brainrot Pixel
+   - **Genre**: RPG. **Subgenre**: Action RPG. Só dá para trocar a cada 30 dias.
+   - **Description**: o texto abaixo.
+3. **Save**. O jogo nasce fechado: só entra quem pode editar.
+4. Entre pelo aplicativo do Roblox, no computador e no celular. Jogue, saia, volte e confira se o progresso ficou.
 
-Enquanto o jogo é testado no Studio, os recursos são infinitos. No publicado vale o saldo de verdade.
+Texto da descrição:
+
+    🔥 A INTERNET ESTÁ MORRENDO. Il Lag, o vírus que fala travando, está apagando os memes um por um, e os brainrots já esqueceram quem são.
+
+    Sobrou você. E 3 caixas de pizza fechadas. Dentro delas está o seu primeiro time!
+
+    ⚔️ Junte 48 brainrots em pixel art: um tubarão de tênis, um crocodilo que virou bombardeiro, uma xícara ninja com duas espadas...
+
+    Vença 5 capítulos, da praia até o céu. No fim de cada um te espera um chefe corrompido pelo vírus.
+
+    👹 De hora em hora, um CHEFE GIGANTE invade o servidor. Sozinho é muito difícil. Chame todo mundo!
+
+    E no modo infinito as ondas nunca acabam. Até qual você aguenta?
+
+    🎁 São 7 prêmios, um por dia. Faltou um dia? Você não perde nada. Tem armas, missões e skins também.
+
+    Computador, celular e tablet. Em português.
+    Interface: arte da Intelfy, inspirada em Anime Pixel Legends.
+
+    Abra a primeira caixa. O Il Lag já está carregando...
+
+No Studio, o teste só salva o progresso com **File → Experience Settings → Security → Enable Studio Access to API
+Services** ligado. Depois que o jogo abrir ao público, deixe desligado: o teste mexeria no progresso de verdade.
 
 ## 2. Dar mais permissões à chave
 
@@ -41,11 +68,35 @@ entregue quando o jogador entra.
 Monta o jogo e publica. Serve para toda atualização daqui para a frente. Quem já está jogando continua na versão
 antiga até o servidor dele reiniciar.
 
-## 5. Antes de abrir para todo mundo
+## 5. Abrir para todo mundo
 
-- Responda o questionário de conteúdo da experiência. Diga que há **itens aleatórios pagos**: gemas compradas com
+Regras do Roblox lidas em 14/12/2026 (create.roblox.com/docs, páginas "Create and publish games" e "Roblox Kids and
+Select"):
+
+| Quem entra | O que o Roblox pede |
+|---|---|
+| 16 anos ou mais | Conta em dia, com mais de 2 dias, idade verificada (rosto ou documento) e a primeira pergunta do questionário |
+| Todas as idades | Tudo acima, documento (se o dono tem 18 ou mais), verificação em 2 etapas, questionário completo, 1.000 Robux (devolvidos depois) ou 2 meses de Roblox Plus/Premium, e 100 jogadores frequentes de 16+ em 60 dias |
+
+Para abrir: **File → Publish** de novo → **Continue** → questionário → **Publish**. Antes disso:
+
+- No questionário, diga que há **itens aleatórios pagos**: gemas compradas com
   Robux podem virar invocação. As chances já aparecem no jogo, em Ver chances.
 - Em país que proíbe isso, o jogo esconde sozinho tudo o que dá gemas ou invocações por Robux.
 - Faça uma compra pequena de teste com o jogo publicado e confira se o item chegou.
 - Entre pelo celular e confira os toques e o tamanho da tela.
 - Os personagens são memes de terceiros. Se alguém reclamar de um, desligue-o em `src/shared/Data/HeroSwitch.luau`.
+
+## 6. Respostas do questionário de conteúdo
+
+Conferidas no jogo em 14/12/2026. Se uma atualização mudar alguma, responda de novo (Creator Hub → Publish settings →
+Content ratings).
+
+- **Violência:** sim. Contra não humanos, mundo de fantasia, estilo arcade antigo (pixel art), reação irreal, violência
+  direta, com frequência e de longe. Sem sangue e sem cenas macabras.
+- **Medo:** sim, só elementos assustadores (monstros irreais, skins de olhos brilhantes), com pouca frequência.
+- **Sexualidade, apostas, palavrões, álcool/tabaco/drogas, humor grosseiro:** não.
+- **Compras digitais:** sim. **Itens aleatórios pagos:** sim. **Dinheiro de verdade ou NFT:** não.
+- **Diversos:** conversa entre jogadores, bloquear, denunciar e moderação do chat: sim (são do próprio Roblox). Só
+  convidados, localização, símbolos proibidos, Coreia, terrorismo e crimes: não.
+- **Perguntas da Roblox:** não em todas.

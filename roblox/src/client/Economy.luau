@@ -81,7 +81,7 @@ function Economy.screen(ctx: any, o: any): any
 	function self:refresh()
 		local save = self:save()
 		for id, label in pairs(self.money) do
-			label.Text = Text.number(Wallet.funds(save, id, balance))
+			Kit.setNumber(label, Text.number(Wallet.funds(save, id, balance)), 16)
 		end
 		frame.setTab(self.tab or "")
 		local key = `{self.tab}|{o.key(self, save)}`
@@ -193,6 +193,11 @@ function Economy.Bag.open(ctx: any): any
 				end
 			end
 			local grid = Kit.panel(body, 14, TOP, 862, 620)
+			for i = #list + 1, 24 do -- espaços vazios da mochila
+				local cell = Kit.frame(grid, 4 + (i - 1) % 6 * 138, 6 + (i - 1) // 6 * 142, 124, 130, Theme.creamDeep, 0.35)
+				Kit.frame(cell, 3, 3, 118, 124, Theme.creamDark, 0.1)
+				Kit.frame(cell, 3, 3, 118, 4, Theme.creamDeep, 0.5)
+			end
 			for i, x in ipairs(list) do
 				local def = x.def
 				local cell = Kit.frame(grid, 4 + (i - 1) % 6 * 138, 6 + (i - 1) // 6 * 142, 124, 130)
@@ -228,16 +233,16 @@ end
 ------------------------------------------------------------ Loja
 
 local function offerCard(self: any, grid: Instance, x: number, y: number, o: any)
-	local w = if o.seal then 404 else 196
+	local w = if o.seal then 550 else 269
 	Kit.frame(grid, x, y + 4, w, 236, Theme.ink, 0.75)
 	local _, card = Kit.box(grid, x, y, w, 236, 3, Theme.white)
 	if o.seal then
-		card.Parent.BackgroundColor3 = hex("d79a1d")
+		Kit.recolor(card.Parent, hex("d79a1d"))
 	end
 	Variant.gradient(card, if o.seal then { "fff6e0", "ffe9b5" } else { "fff6e0", "fff6e0" }, 90)
 	local iw = w - 6
 	local _, art = Kit.box(card, 8, 8, iw - 16, 112, 2, Theme.white)
-	art.Parent.BackgroundColor3 = Theme.creamDeep
+	Kit.recolor(art.Parent, Theme.creamDeep)
 	Variant.gradient(art, { "fffaf0", "e6cfa3" }, 90)
 	local name
 	if o.seal then
@@ -257,7 +262,7 @@ local function offerCard(self: any, grid: Instance, x: number, y: number, o: any
 		Kit.text(card, t("shop.left", { n = o.left, max = o.limit }), 4, 146, iw - 8, 16, { size = 11, color = Theme.inkSoft })
 	end
 	Kit.text(card, name, 6, 124, iw - 12, 20, { size = Kit.fit(name, 14, iw - 12) })
-	Kit.button(card, Text.number(o.price), (iw - 140) / 2, 172, 140, 42, if o.ok then "primary" else "off", function()
+	Kit.button(card, Text.number(o.price), (iw - 170) / 2, 170, 170, 50, if o.ok then "primary" else "off", function()
 		local r = self:ask("buyOffer", o.id)
 		if r.ok then
 			Sfx.play("buy")
@@ -307,7 +312,7 @@ function Economy.Shop.open(ctx: any): any
 			local grid = Kit.panel(body, 14, TOP + 102, 862, 518)
 			local x, y = 4, 4
 			for _, o in ipairs(Daily.shopOffers(save, Game.roster, day, balance)) do
-				local w = if o.seal then 404 else 196
+				local w = if o.seal then 550 else 269
 				if x + w > 836 then
 					x, y = 4, y + 248
 				end
@@ -333,11 +338,18 @@ end
 
 ------------------------------------------------------------ Missões
 
-local MISSION_ICON = { waves = "swords", summon = "pizza", levelUp = "scroll", story = "flag", idle = "chest" }
+-- ícone do pacote (pack) ou dos ícones do jogo, e a cor da peça
+local MISSION_LOOK = {
+	waves = { pack = "sword", style = "danger" },
+	summon = { icon = "pizza", style = "gold" },
+	levelUp = { icon = "scroll", style = "missions" },
+	story = { pack = "guild", style = "heroes" },
+	idle = { icon = "chest", style = "neutral" },
+}
 
 local function progress(parent: Instance, x: number, y: number, w: number, value: number, max: number, color: Color3)
-	Kit.bar(parent, x, y, w - 70, 16, color)(value / max)
-	Kit.text(parent, `{value}/{max}`, x + w - 64, y - 1, 64, 18, { size = 13, align = RIGHT })
+	Kit.bar(parent, x, y, w - 70, 22, color)(value / max)
+	Kit.text(parent, `{value}/{max}`, x + w - 64, y, 60, 22, { size = 14, align = RIGHT })
 end
 
 function Economy.Missions.open(ctx: any): any
@@ -360,19 +372,24 @@ function Economy.Missions.open(ctx: any): any
 				Kit.frame(list, 4, y + 4, 872, 106, Theme.ink, 0.8)
 				local _, row = Kit.box(list, 4, y, 872, 106, 3, if m.claimable then hex("eef8e2") else hex("fff6e0"))
 				if m.claimable then
-					row.Parent.BackgroundColor3 = Theme.basilDark
+					Kit.recolor(row.Parent, Theme.basilDark)
 				end
-				local _, icon = Kit.box(row, 14, 20, 60, 60, 3, Theme.creamDark)
-				Kit.icon(icon, MISSION_ICON[m.id] or "star", 7, 7, 40)
-				Kit.text(row, t(`missions.{m.id}`, { n = m.goal }), 92, 18, 520, 26, { size = 17, align = LEFT })
-				progress(row, 92, 56, 520, m.progress, m.goal, if m.done then Theme.basil else Theme.aqua)
-				Kit.icon(row, "gem", 636, 37, 26)
-				Kit.text(row, tostring(m.gems), 668, 37, 50, 26, { size = 17, align = LEFT, bold = true })
+				local look = MISSION_LOOK[m.id] or { icon = "star", style = "gold" }
+				local _, tile = Kit.slab(row, 10, 12, 74, 76, look.style)
+				if look.pack then
+					Kit.packIcon(tile, look.pack, 11, 7, 46)
+				else
+					Kit.icon(tile, look.icon, 11, 7, 46)
+				end
+				Kit.text(row, t(`missions.{m.id}`, { n = m.goal }), 100, 18, 512, 26, { size = 17, align = LEFT })
+				progress(row, 100, 54, 516, m.progress, m.goal, if m.done then Theme.basil else Theme.aqua)
+				Kit.icon(row, "gem", 630, 32, 38)
+				Kit.text(row, tostring(m.gems), 674, 37, 56, 28, { size = 22, align = LEFT, bold = true })
 				if m.claimed then
 					Kit.text(row, "OK", 736, 30, 116, 40, { size = 24, color = Theme.basilDark, bold = true })
 					Kit.frame(row, 0, 0, 866, 100, Theme.cream, 0.5).ZIndex = 5
 				else
-					Kit.button(row, t("missions.claim"), 736, 28, 116, 44, if m.claimable then "primary" else "off", function()
+					Kit.button(row, t("missions.claim"), 732, 24, 122, 54, if m.claimable then "primary" else "off", function()
 						local r = self:ask("claimMission", m.id)
 						if r.ok then
 							Sfx.play("claim")

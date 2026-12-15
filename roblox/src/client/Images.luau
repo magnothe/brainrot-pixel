@@ -9,8 +9,20 @@ local ImageIds = require(Shared.Data.ImageIds)
 
 local Images = {}
 
+-- Pressa de um grupo: NOW = vai aparecer agora; LATER = adiantado (a próxima onda). Os de agora passam na frente.
+Images.NOW = 1
+Images.LATER = 2
+
+-- Grupos baixando ao mesmo tempo. Com tudo de uma vez, no celular cada um terminava mais tarde
+-- e a tela esperava até pelo que só ia aparecer depois.
+local MAX_ACTIVE = 3
+
+type Job = { key: string, names: { string }, priority: number }
+
 local ready: { [string]: boolean } = {} -- chave do grupo → já terminou
-local loading: { [string]: boolean } = {}
+local active: { [string]: boolean } = {} -- baixando agora
+local waiting: { Job } = {} -- na fila, ainda não começou
+local running = 0
 
 function Images.has(name: string): boolean
 	return ImageIds[name] ~= nil
@@ -20,14 +32,13 @@ function Images.get(name: string): string
 	return ImageIds[name] or ""
 end
 
--- Carrega um grupo de imagens uma vez só, sem travar quem chamou
-function Images.load(key: string, names: { string })
-	if ready[key] or loading[key] then
-		return
-	end
-	loading[key] = true
+local pump: () -> ()
+
+local function start(job: Job)
+	running += 1
+	active[job.key] = true
 	local list = {}
-	for _, n in ipairs(names) do
+	for _, n in ipairs(job.names) do
 		if ImageIds[n] then
 			local label = Instance.new("ImageLabel")
 			label.Image = ImageIds[n]
@@ -43,9 +54,42 @@ function Images.load(key: string, names: { string })
 		for _, label in ipairs(list) do
 			label:Destroy()
 		end
-		ready[key] = true
-		loading[key] = nil
+		ready[job.key] = true
+		active[job.key] = nil
+		running -= 1
+		pump()
 	end)
+end
+
+-- Começa os próximos da fila: primeiro os de agora, e entre iguais quem pediu antes
+function pump()
+	while running < MAX_ACTIVE and #waiting > 0 do
+		local best = 1
+		for i = 2, #waiting do
+			if waiting[i].priority < waiting[best].priority then
+				best = i
+			end
+		end
+		start(table.remove(waiting, best))
+	end
+end
+
+-- Carrega um grupo de imagens uma vez só, sem travar quem chamou. Pedir de novo com mais pressa
+-- adianta quem ainda está na fila.
+function Images.load(key: string, names: { string }, priority: number?)
+	if ready[key] or active[key] then
+		return
+	end
+	local p = priority or Images.NOW
+	for _, job in ipairs(waiting) do
+		if job.key == key then
+			job.priority = math.min(job.priority, p)
+			pump()
+			return
+		end
+	end
+	table.insert(waiting, { key = key, names = names, priority = p })
+	pump()
 end
 
 function Images.isReady(key: string): boolean
@@ -66,14 +110,14 @@ local function heroKey(id: string, gray: boolean?): string
 end
 
 -- Todas as folhas de um herói (gray = as da variante)
-function Images.loadHero(id: string, gray: boolean?)
+function Images.loadHero(id: string, gray: boolean?, priority: number?)
 	local prefix = if gray and Images.hasGray(id) then "gray_" else ""
 	local def = Atlas.heroes[id]
 	local names = {}
 	for p = 1, if def then def.pages else 0 do
 		names[p] = prefix .. Images.heroPage(id, p)
 	end
-	Images.load(heroKey(id, gray), names)
+	Images.load(heroKey(id, gray), names, priority)
 end
 
 function Images.heroReady(id: string, gray: boolean?): boolean

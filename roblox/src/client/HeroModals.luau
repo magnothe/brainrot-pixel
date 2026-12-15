@@ -117,9 +117,9 @@ function HeroModals.evolve(screen: any, hero: any, onClose: () -> ()): any
 			local y = 184 + (i - 1) * 22
 			Kit.icon(zone, "scroll", x, y, 18)
 			Kit.text(zone, `{t(`item.{id}`)} ({balance.level.scrolls[id]} XP)`, x + 24, y, 290, 18, { size = 11, align = LEFT })
-			Kit.text(zone, `×{Text.number(Heroes.scrollCount(save.inventory, id, balance))}`, x + 306, y, 70, 18, { size = 12, align = RIGHT, bold = true })
+			Kit.text(zone, `×{Text.number(Heroes.scrollCount(save, id, balance))}`, x + 306, y, 70, 18, { size = 12, align = RIGHT, bold = true })
 			local use = q.plan and q.plan.use[id]
-			if use and not Wallet.isInfinite("scrolls", balance) then
+			if use and not Wallet.isInfinite(save, "scrolls", balance) then
 				Kit.text(zone, `-{use}`, x + 378, y, 46, 18, { size = 12, color = Theme.tomato, align = RIGHT })
 			end
 		end

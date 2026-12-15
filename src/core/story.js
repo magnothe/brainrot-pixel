@@ -330,8 +330,7 @@ export function infiniteMaxWave() {
  * Inimigos do Infinito: os brainrots dos capítulos já liberados + os iniciais (todos com sprite).
  */
 export function infinitePool(save, story, roster, manifestIds, balance) {
-  const ids = new Set(balance.start.heroes);
-  ids.add(balance.start.guaranteedHero);
+  const ids = new Set(balance.start.enemies);
   for (const c of story.chapters) if (isChapterUnlocked(save, c.id)) for (const id of c.enemies) ids.add(id);
   const pool = summonablePool(roster, manifestIds).filter((h) => ids.has(h.id));
   return pool.length ? pool : summonablePool(roster, manifestIds);

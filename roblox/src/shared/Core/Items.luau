@@ -18,7 +18,7 @@ function Items.bagList(save: any, tab: string?, balance: any): { any }
 	local inv = save.inventory
 	local list = {}
 	for _, def in ipairs(Items.ITEMS) do
-		local endless = string.sub(def.id, 1, 7) == "scroll_" and Wallet.isInfinite("scrolls", balance)
+		local endless = string.sub(def.id, 1, 7) == "scroll_" and Wallet.isInfinite(save, "scrolls", balance)
 		table.insert(list, { def = def, qty = if endless then math.huge else inv[def.id] or 0 })
 	end
 	local extra = {}

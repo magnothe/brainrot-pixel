@@ -26,7 +26,9 @@ export { default as manifest } from './public/assets/manifest.json';`,
 });
 const C = await import(pathToFileURL(out));
 const { rng, stats, infinite, save, heroes, gacha, daily, store, story, storyData } = C;
-const balance = { ...C.balance, infiniteWallet: [] };
+// os casos partem de um jogador que já tem time (a conta nova começa sem nenhum)
+const TRIO = { heroes: ['tungtung', 'tralalero', 'bombardiro'], team: ['tralalero', 'tungtung', 'bombardiro', null], freeSummons: 3 };
+const balance = { ...C.balance, infiniteWallet: [], start: { ...C.balance.start, ...TRIO } };
 const roster = Array.isArray(C.rosterFile) ? C.rosterFile : (C.rosterFile.roster ?? C.rosterFile.characters);
 const manifestIds = new Set(Object.keys(C.manifest.characters));
 const NOW = 1.8e12;

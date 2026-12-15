@@ -54,6 +54,10 @@ report("compilação", if failed > 0 then "há arquivos com erro" else nil)
 -- 2. mesmas contas da web
 local C = require("./cases") :: any
 local Balance = require("../src/shared/Data/Balance")
+-- os casos partem de um jogador que já tem time (a conta nova começa sem nenhum)
+Balance.start.heroes = { "tungtung", "tralalero", "bombardiro" }
+Balance.start.team = { "tralalero", "tungtung", "bombardiro", false }
+Balance.start.freeSummons = 3
 local RosterData = require("../src/shared/Data/Roster")
 local StoryData = require("../src/shared/Data/Story")
 local Atlas = require("../src/shared/Data/Atlas")

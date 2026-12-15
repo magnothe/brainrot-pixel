@@ -13,6 +13,7 @@ local Arena = require("./Arena")
 local Images = require("./Images")
 local Kit = require("./Kit")
 local Sprite = require("./Sprite")
+local Stage = require("./Stage")
 local Sfx = require("./Sfx")
 local Theme = require("./Theme")
 local Variant = require("./Variant")
@@ -59,7 +60,7 @@ function BattleView.new(root: Frame, visual: { [string]: boolean }): any
 	self.bars = layer(5)
 	self.sparks = layer(6)
 	self.numbers = layer(7)
-	self.flash = Kit.frame(root, 0, 0, 1280, 720, Theme.white, 1)
+	self.flash = Stage.fill(Kit.frame(root, 0, 0, 1280, 720, Theme.white, 1))
 	self.flash.ZIndex = 2
 
 	self.units = {} -- uid → objetos e estado visual
@@ -78,8 +79,9 @@ function BattleView.new(root: Frame, visual: { [string]: boolean }): any
 	self.banner.ZIndex = 4
 	self.banner.Visible = false
 
-	local boss = Kit.frame(root, 380, 150, 520, 18)
-	boss.ZIndex = 3
+	local top = Stage.edge(root, 0, -1)
+	top.ZIndex = 3
+	local boss = Kit.frame(top, 380, 150, 520, 18)
 	boss.Visible = false
 	Kit.frame(boss, -4, -4, 528, 26, Theme.ink)
 	Kit.frame(boss, 0, 0, 520, 18, hex("4a1712"))
@@ -639,7 +641,10 @@ function BattleView:drawBar(u: any, v: any, battle: any)
 	b.shield.Visible = u.shield > 0
 	b.shield.Size = UDim2.fromOffset(70 * math.min(1, u.shield / u.maxHp), 2)
 	b.number.Visible = self.visual.numbers
-	b.number.Text = tostring(math.ceil(u.hp))
+	local hpText = tostring(math.ceil(u.hp))
+	if b.number.Text ~= hpText then -- só escreve quando a vida muda
+		b.number.Text = hpText
+	end
 	b.taunt.Visible = u.tauntUntil > battle.time
 end
 
@@ -696,8 +701,12 @@ function BattleView:drawBossBar(battle: any, waiting: boolean)
 			hp, max = self.sharedHp.hp, self.sharedHp.max
 		end
 		self.bossFill.Size = UDim2.fromOffset(520 * math.clamp(hp / max, 0, 1), 18)
-		self.bossName.Text = `{t("battle.boss")} · {boss.name}`
-		self.bossHp.Text = `{Text.number(math.ceil(hp))} / {Text.number(max)}`
+		local shownHp = math.ceil(hp)
+		if self.bossShown ~= boss or self.bossShownHp ~= shownHp or self.bossShownMax ~= max then
+			self.bossShown, self.bossShownHp, self.bossShownMax = boss, shownHp, max
+			self.bossName.Text = `{t("battle.boss")} · {boss.name}`
+			self.bossHp.Text = `{Text.number(shownHp)} / {Text.number(max)}`
+		end
 	end
 end
 

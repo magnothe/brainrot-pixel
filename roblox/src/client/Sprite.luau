@@ -21,6 +21,7 @@ function Sprite.available(heroId: string): boolean
 end
 
 local gray: { [ImageLabel]: boolean } = setmetatable({}, { __mode = "k" }) :: any -- quais usam a folha cinza
+local drawn: { [ImageLabel]: any } = setmetatable({}, { __mode = "k" }) :: any -- último quadro posto em cada um
 
 function Sprite.new(parent: Instance, heroId: string, variant: string?): ImageLabel
 	local label: ImageLabel = Kit.make("ImageLabel", {
@@ -53,11 +54,16 @@ function Sprite.draw(label: ImageLabel, heroId: string, anim: any, t: number, x:
 		local s, c = math.sin(r), math.cos(r)
 		cx, cy = cx * c - cy * s, cx * s + cy * c
 	end
-	local page = Images.heroPage(heroId, f[1])
-	label.Image = Images.get(if gray[label] then `gray_{page}` else page)
-	label.ImageRectOffset = Vector2.new(if flip then f[2] + w else f[2], f[3])
-	label.ImageRectSize = Vector2.new(if flip then -w else w, h)
-	label.Size = UDim2.fromOffset(w * scale, h * scale)
+	-- a animação troca de quadro umas 10 vezes por segundo e a tela desenha 60: só mexe no que mudou
+	local last = drawn[label]
+	if not last or last.f ~= f or last.flip ~= flip or last.scale ~= scale or last.hero ~= heroId then
+		local page = Images.heroPage(heroId, f[1])
+		label.Image = Images.get(if gray[label] then `gray_{page}` else page)
+		label.ImageRectOffset = Vector2.new(if flip then f[2] + w else f[2], f[3])
+		label.ImageRectSize = Vector2.new(if flip then -w else w, h)
+		label.Size = UDim2.fromOffset(w * scale, h * scale)
+		drawn[label] = { f = f, flip = flip, scale = scale, hero = heroId }
+	end
 	label.Position = UDim2.fromOffset(x + dx * scale * dir + cx, y + dy * scale + cy)
 	label.Rotation = math.deg(r)
 	label.ImageTransparency = 1 - alpha * a
@@ -76,6 +82,33 @@ function Sprite.view(parent: Instance, heroId: string, w: number, h: number, o: 
 	local label = Sprite.new(parent, heroId, opt.variant)
 	if opt.tint then
 		label.ImageColor3 = opt.tint
+	end
+	-- As folhas da animação são grandes e no celular demoram: até elas chegarem, fica o retrato
+	-- (uma imagem só, a mesma arte), em vez de um quadro vazio.
+	local special = Variant.special(opt.variant) ~= nil
+	Images.loadHero(heroId, special)
+	local still: ImageLabel? = nil
+	if not Images.heroReady(heroId, special) then
+		local pic: ImageLabel = Kit.make("ImageLabel", { BackgroundTransparency = 1, Parent = parent })
+		local aw, ah = Sprite.still(pic, heroId, opt.variant)
+		if aw and ah then
+			local room = h - (opt.pad or 0)
+			local k = math.min(room * 0.96 / ah, w * 0.96 / aw)
+			pic.Size = UDim2.fromOffset(aw * k, ah * k)
+			pic.Position = UDim2.fromOffset((w - aw * k) / 2, room - ah * k)
+			if opt.flip then
+				pic.ImageRectOffset = Vector2.new(pic.ImageRectOffset.X + aw, pic.ImageRectOffset.Y)
+				pic.ImageRectSize = Vector2.new(-aw, ah)
+			end
+			Variant.tint(pic, opt.variant)
+			if opt.tint then
+				pic.ImageColor3 = opt.tint
+			end
+			label.Visible = false
+			still = pic
+		else
+			pic:Destroy()
+		end
 	end
 	local anim = Anim.resolve(def, opt.anim or "idle")
 	local after = if opt.next then Anim.resolve(def, opt.next) else nil
@@ -98,7 +131,18 @@ function Sprite.view(parent: Instance, heroId: string, w: number, h: number, o: 
 		zone.ZIndex = 5
 		sparkle = Variant.sparkles(zone, opt.variant, bw, bh, math.max(1, h / 90))
 	end
-	return function(t: number)
+	local t0 = 0 -- a animação começa do início quando aparece, mesmo que tenha chegado depois
+	return function(time: number)
+		if still then
+			if not Images.heroReady(heroId, special) then
+				return
+			end
+			still:Destroy() -- chegou a animação: troca o retrato por ela
+			still = nil
+			label.Visible = true
+			t0 = time
+		end
+		local t = time - t0
 		local a, tt = anim, t
 		if t > dur then
 			if after then

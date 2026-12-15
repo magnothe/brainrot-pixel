@@ -7,12 +7,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
 local Daily = require(Shared.Core.Daily)
+local DailyGift = require(Shared.Core.DailyGift)
 local Gacha = require(Shared.Core.Gacha)
 local Heroes = require(Shared.Core.Heroes)
 local Items = require(Shared.Core.Items)
 local Roster = require(Shared.Core.Roster)
 local Save = require(Shared.Core.Save)
 local Skins = require(Shared.Core.Skins)
+local Starter = require(Shared.Core.Starter)
 local Store = require(Shared.Core.Store)
 local Story = require(Shared.Core.Story)
 local Variants = require(Shared.Core.Variants)
@@ -76,6 +78,33 @@ local handlers: { [string]: (Player, unknown) -> any } = {}
 function handlers.ready(player)
 	Session.begin(player)
 	BossEvent.send(player)
+	return { ok = true }
+end
+
+-- Conta nova: um dos giros grátis. Grava na hora, para sair e voltar não dar outra chance
+function handlers.spinStarter(player)
+	local save = PlayerData.get(player)
+	local r = Starter.spin(save, {
+		roster = Game.roster,
+		manifestIds = Game.manifestIds,
+		balance = Game.balance,
+		now = PlayerData.now(),
+	})
+	if not r then
+		return { ok = false }
+	end
+	Session.sendState(player)
+	task.spawn(PlayerData.save, player)
+	return { ok = true, result = r, left = Starter.left(save, Game.balance) }
+end
+
+-- Time montado: começa a luta
+function handlers.finishStarter(player)
+	if not Starter.finish(PlayerData.get(player), Game.roster, Game.balance) then
+		return { ok = false }
+	end
+	Session.begin(player)
+	task.spawn(PlayerData.save, player)
 	return { ok = true }
 end
 
@@ -289,6 +318,17 @@ function handlers.claimAll(player)
 	return claimed(player, if bonus then bonus.gems else 0)
 end
 
+-- Carimbo do dia. Grava logo: sair e voltar não pode dar o prêmio de novo
+function handlers.claimGift(player)
+	local n = DailyGift.claim(PlayerData.get(player), today(), Game.balance)
+	if not n then
+		return { ok = false }
+	end
+	Session.sendState(player)
+	task.spawn(PlayerData.save, player)
+	return { ok = true, day = n }
+end
+
 function handlers.claimCard(player)
 	return claimed(player, Store.claimCard(PlayerData.get(player), today()))
 end
@@ -414,6 +454,9 @@ function handlers.reset(player, value)
 	return { ok = true }
 end
 
+-- O que dá para pedir antes de o time inicial estar pronto
+local BEFORE_TEAM = { ready = true, spinStarter = true, finishStarter = true, visual = true, volume = true }
+
 function Actions.init(action: RemoteFunction)
 	action.OnServerInvoke = function(player: Player, name: unknown, value: unknown): any
 		if not allow(player) then
@@ -430,6 +473,9 @@ function Actions.init(action: RemoteFunction)
 				return { ok = false, reason = "loading" }
 			end
 			task.wait(0.2)
+		end
+		if not BEFORE_TEAM[name :: string] and Starter.needed(PlayerData.get(player)) then
+			return { ok = false, reason = "starter" }
 		end
 		return handler(player, value)
 	end

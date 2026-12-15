@@ -1,1 +1,34 @@
-{}
+{
+"music_beach_tralala": {
+"id": 92276972505310,
+"sha": "ea16975c3e2485f6d5121e4f5786ab86a45dc6cda0510e72b9c466fc0b036a4a"
+},
+"music_desert_cacto": {
+"id": 109274760449005,
+"sha": "65656952484265306b6ce5f959c8d5999bc8fb402831a82e44948b1e482d5524"
+},
+"music_forest_sahur": {
+"id": 137300584237388,
+"sha": "24a7c2f65ed90e5ac791b54c350ff2103eb1162263c49a29ea287c5f39c5311e"
+},
+"music_piazza_arena": {
+"id": 96309866484123,
+"sha": "231d6f77ba9446d0e35958a4cae5decb2101eec478ca77ad2f28ce4056e40c8d"
+},
+"music_piazza_cappuccino": {
+"id": 119748599862694,
+"sha": "6fe7ee4a764de45bdbb577f289506815c0d8d55e6eba0c6dd6772ba476b023ee"
+},
+"music_rei": {
+"id": 94055489665350,
+"sha": "ac0be8a510c4dd2571b5f8c53e634d3407a9b5a9eff3a0ce80f510abd7f129aa"
+},
+"music_sky_bombardiro": {
+"id": 96519022941228,
+"sha": "d4ac667013dd201508d464e2d201c82b377f210d4b5de56b5ebc1371334b5895"
+},
+"sfx": {
+"id": 128157883406552,
+"sha": "9f2acc614ad8f4764e49f838cc0bf9542c162efc2ec7269e640bbc09ae4f2253"
+}
+}

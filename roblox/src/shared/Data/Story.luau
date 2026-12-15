@@ -24,7 +24,7 @@ local Story: any = {
 			stageWaves = { 3, 3, 3, 3, 4, 4, 4, 4, 5, 3 },
 			waveStart = 12,
 			waveEnd = 21,
-			unlocks = { "shop" },
+			unlocks = {},
 			dialogs = { intro = "c2_intro", mid = "c2_mid", ["end"] = "c2_end" },
 		},
 		{
