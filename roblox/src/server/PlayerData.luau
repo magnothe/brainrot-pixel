@@ -11,9 +11,11 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Game = require(Shared.Game)
 local Daily = require(Shared.Core.Daily)
 local Save = require(Shared.Core.Save)
+local Skins = require(Shared.Core.Skins)
 local Store = require(Shared.Core.Store)
 local Story = require(Shared.Core.Story)
 local Util = require(Shared.Core.Util)
+local Brindes = require("./Brindes")
 local Developers = require("./Developers")
 local Gravacao = require("./Gravacao")
 
@@ -72,6 +74,20 @@ end
 -- Dinheiro infinito é só de quem está em server/Developers. Vale o que está lá agora, não o que foi gravado.
 local function markDeveloper(player: Player, save: any)
 	save.endless = if Developers[player.UserId] and not Gravacao[player.UserId] then true else nil
+	local gift = Brindes[player.UserId] -- passes e skins de teste (server/Brindes)
+	if gift then
+		local passes = Store.ensureStore(save).passes
+		for _, id in ipairs(gift.passes) do
+			passes[id] = true
+		end
+		if gift.skins then
+			for _, def in ipairs(Skins.LIST) do
+				if Skins.ready(def.id) then
+					Skins.owned(save)[def.id] = true
+				end
+			end
+		end
+	end
 end
 
 local function newSave(player: Player): any

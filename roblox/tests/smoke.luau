@@ -621,6 +621,21 @@ do
 	check("modo gravação: o desenvolvedor entra sem dinheiro infinito", not infinite(data.get(p1)) and data.public(p1).endless == nil)
 	devs[p1.UserId], recording[p1.UserId] = nil, nil
 	data.reset(p1)
+	local gifts = W.load("src/server/Brindes")
+	check("brindes só para a conta do desenvolvedor", gifts[2433677116] ~= nil and next(gifts, next(gifts)) == nil)
+	gifts[p1.UserId] = gifts[2433677116]
+	data.reset(p1)
+	local Store, Skins = W.load("src/shared/Core/Store"), W.load("src/shared/Core/Skins")
+	local s = data.get(p1)
+	local all = true
+	for _, def in ipairs(Skins.LIST) do
+		if Skins.ready(def.id) and not Skins.owned(s)[def.id] then all = false end
+	end
+	check("brinde: passe, velocidade 5x e skins", s.store.passes.vip and Store.maxSpeed(s) == 5 and all and not infinite(s))
+	gifts[p1.UserId] = nil
+	s.store.passes, s.store.skins = {}, {} -- o brinde fica no progresso; aqui limpa para o resto do roteiro
+	data.reset(p1)
+	check("sem brinde, sem passe", not data.get(p1).store.passes.vip and Store.maxSpeed(data.get(p1)) == 2)
 end
 
 -- daqui em diante, uma conta com o trio
