@@ -34,7 +34,8 @@ import { infiniteOn, isTestAccount, setInfinite } from '../storage/testMode.js';
 import { tryDropWeapon, weaponOf } from '../core/weapons.js';
 import { weaponName } from '../ui/weapons/WeaponView.jsx';
 import { missionsBadge, shopBadge } from '../core/daily.js';
-import { ChapterMapScreen, Dialogue, PlayModal, StoryResult, TutorialArrow, WorldMapScreen } from '../ui/story/StoryScreens.jsx';
+import { ChapterMapScreen, Dialogue, PlayModal, RewardList, StoryResult, TutorialArrow, WorldMapScreen } from '../ui/story/StoryScreens.jsx';
+import { claimLevelRewards, levelKind, nextBigLevel, pendingLevels, totalReward } from '../core/levelRewards.js';
 import { useGameData } from '../ui/useGameData.js';
 import { playMusic, setVolumes, sfx, sfxForEvents } from '../audio/audio.js';
 
@@ -180,6 +181,7 @@ export function BattleScreen({ account } = {}) {
       const { save, isNew } = loaded;
       if (!alive) return;
       accrueIdle(save, Date.now(), balance);
+      save.levelPrize ??= save.player.level; // prêmio por nível chegou depois: quem já jogava conta a partir do nível de agora
       saveRef.current = save;
       setVolumes(save.settings);
       setVisual(visualOf(save.settings));
@@ -391,6 +393,17 @@ export function BattleScreen({ account } = {}) {
       persist();
     }
     setModal(null);
+  };
+
+  const onClaimLevel = () => {
+    const save = saveRef.current;
+    const got = save && claimLevelRewards(save, balance);
+    if (got) {
+      sfx('claim');
+      toast(t('level.got'), 'good');
+      setHud((h) => (h ? { ...h, wallet: { ...save.wallet }, freeSummons: save.freeSummons } : h));
+      persist();
+    }
   };
 
   const onLogout = async () => {
@@ -765,6 +778,10 @@ export function BattleScreen({ account } = {}) {
         </Modal>
       )}
 
+      {!modal && !screen && !dialog && !inStory && save?.story?.tutorial === 'done' && pendingLevels(save).length > 0 && (
+        <LevelPrizeModal save={save} onClaim={onClaimLevel} />
+      )}
+
       {modal === 'settings' && save && (
         <SettingsModal
           settings={save.settings}
@@ -1057,6 +1074,32 @@ function SettingsModal({ settings, lastSaved, account, onLogout, onChange, onRes
           </div>
         </div>
       )}
+    </Modal>
+  );
+}
+
+// Prêmio dos níveis de conta que ainda não foram pagos (todo nível; melhor de 5 em 5; o melhor de 10 em 10)
+function LevelPrizeModal({ save, onClaim }) {
+  const levels = pendingLevels(save);
+  const top = levels[levels.length - 1];
+  const kinds = levels.map(levelKind);
+  const best = kinds.includes('big') ? 'big' : kinds.includes('mid') ? 'mid' : 'small';
+  const big = nextBigLevel(top, balance);
+  return (
+    <Modal title={t('level.title', { n: top })} onClose={onClaim} width={500}>
+      <div style={{ textAlign: 'center' }}>
+        <PixelIcon name={best === 'small' ? 'coin' : best === 'mid' ? 'gem' : 'chest'} size={88} />
+        <p>
+          <b>{levels.length > 1 ? t('level.many', { n: levels.length }) : t(`level.${best}`)}</b>
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0 14px' }}>
+          <RewardList r={totalReward(levels)} />
+        </div>
+        {big && <p className="bl-label">{t('level.nextBig', { n: big })}</p>}
+        <Button variant="primary" onClick={onClaim}>
+          {t('level.claim')}
+        </Button>
+      </div>
     </Modal>
   );
 }
