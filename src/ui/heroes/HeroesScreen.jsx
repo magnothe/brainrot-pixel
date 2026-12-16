@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import balance from '../../core/data/balance.json';
 import {
   SLOT_KEYS, SORTS, assignSlot, clearSlot, firstFreeSlot, heroInfo, heroXpToNext, levelUp, levelUpQuote,
-  listOwned, maxLevel, scrollCount, setActiveTeam, teamCount, teamPowerOf,
+  bestTeam, listOwned, maxLevel, scrollCount, setActiveTeam, teamCount, teamPowerOf,
 } from '../../core/heroes.js';
 import { CLASSES, RARITIES, hasSprite } from '../../core/roster.js';
 import { heroSkills } from '../../core/skills.js';
@@ -141,6 +141,14 @@ export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) 
     }
   };
 
+  const makeBest = () => {
+    if (bestTeam(save, roster, teamIdx, balance)) {
+      setPlacing(null);
+      changed();
+      toast(t('heroes.bestDone'), 'good');
+    } else toast(t('heroes.bestAlready'));
+  };
+
   const useTeam = () => {
     if (setActiveTeam(save, teamIdx)) {
       changed();
@@ -237,6 +245,9 @@ export function HeroesScreen({ save, data, onChange, toast, onStore, onClose }) 
               <div className="bl-heroes__power">
                 <span>{t('heroes.teamPower')}</span>
                 <b className="bl-num">{formatNumber(teamPowerOf(save, roster, teamIdx, balance))}</b>
+                <Button small variant="primary" onClick={makeBest}>
+                  {t('heroes.best')}
+                </Button>
                 <span className="bl-label">{t('heroes.dragHint')}</span>
               </div>
             </Panel>
