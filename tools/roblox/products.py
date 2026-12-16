@@ -138,10 +138,10 @@ def main():
         known = {k: int(v) for k, v in re.findall(r'\n\t(\w+) = (\d+),', IDS.read_text(encoding='utf8')) if int(v) > 0}
         for p in todo:
             path, _, field = KIND[p['type']]
-            old = have[p['type']].get(p['name'])
+            # o número anotado vem primeiro: o nome sozinho pode ser o de outro produto (ex.: o "100.000 de ouro" antigo)
+            old = next((x for x in have[p['type']].values() if int(x[field]) == known[p['id']]), None) if p['id'] in known else None
+            old = old or have[p['type']].get(p['name'])
             note = 'ja existia'
-            if not old and p['id'] in known:
-                old = next((x for x in have[p['type']].values() if int(x[field]) == known[p['id']]), None)
             if old and (old.get('name') != p['name'] or (old.get('description') or '') != p['desc']):
                 body, ctype = form({'name': p['name'], 'description': p['desc']})
                 call(key, f'{path.format(universe)}/{old[field]}', body, ctype, method='PATCH')

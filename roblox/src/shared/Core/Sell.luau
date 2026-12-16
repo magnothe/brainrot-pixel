@@ -8,9 +8,11 @@ local Store = require("./Store")
 
 local Sell = {}
 
--- Gemas que o herói vale
-function Sell.price(hero: any, balance: any): number
-	return balance.sell.gems[hero.rarity] or 0
+-- Gemas que o herói vale: preço da raridade × a melhor variante que o jogador tem dele (owned = save.heroes[id])
+function Sell.price(hero: any, balance: any, owned: any?): number
+	local variant = if owned and owned.variant then owned.variant else "normal"
+	local mult = if balance.sell.variantMult then balance.sell.variantMult[variant] or 1 else 1
+	return (balance.sell.gems[hero.rarity] or 0) * mult
 end
 
 function Sell.wasSold(save: any, id: string): boolean
@@ -77,7 +79,7 @@ function Sell.sell(save: any, hero: any, balance: any): any
 	if reason then
 		return { ok = false, reason = reason, gems = 0 }
 	end
-	local gems = Sell.price(hero, balance)
+	local gems = Sell.price(hero, balance, save.heroes[hero.id])
 	save.heroes[hero.id] = nil
 	save.sold = save.sold or {}
 	save.sold[hero.id] = true

@@ -1336,6 +1336,8 @@ do -- vender herói por gemas: cada um só uma vez
 	local gems = save.wallet.gems
 	local r = ask("sellHero", pick.id)
 	check("vender herói dá as gemas da raridade", r.ok and r.gems == Sell.price(pick, GameData.balance) and save.wallet.gems == gems + r.gems, r.gems)
+	local base = GameData.balance.sell.gems[pick.rarity]
+	check("variante aumenta o preço da venda", Sell.price(pick, GameData.balance, { variant = "gold" }) == base * 2 and Sell.price(pick, GameData.balance, { variant = "rainbow" }) == base * 8 and Sell.price(pick, GameData.balance, { variant = "cosmic" }) == base * 15 and Sell.price(pick, GameData.balance, {}) == base)
 	check("vendido sai da lista e a arma volta para a Bolsa", save.heroes[pick.id] == nil and save.sold[pick.id] == true and Weapons.find(save, w.id) ~= nil and Weapons.holder(save, w.id) == nil)
 	save.heroes[pick.id] = { level = 1, seals = 0, copies = 1, obtainedAt = 0 }
 	check("herói que voltou não vende de novo", ask("sellHero", pick.id).reason == "soldBefore" and save.heroes[pick.id] ~= nil)
@@ -1803,7 +1805,7 @@ do
 	local Util = W.load("src/shared/Core/Util")
 	local g5 = Util.findId(Store.robuxOffers({ heroes = {}, store = {}, inventory = {}, wallet = {} }), "gems_5")
 	local value, pct = Store.saving(g5, bal)
-	check("gemas: valor real pelo pacote menor", value == math.floor(30000 * 2 / (600 / 19)) and pct > 50, `{value} {pct}`)
+	check("gemas: valor real pelo pacote menor", value == math.floor(75000 * 2 / (1500 / 19)) and pct > 50, `{value} {pct}`)
 	local g1 = table.clone(Util.findId(Store.STORE.robux, "gems_1"))
 	check("pacote menor sem dobro não tem desconto", Store.saving(g1, bal) == nil)
 	local mega = Util.findId(Store.STORE.robux, "combo_mega")

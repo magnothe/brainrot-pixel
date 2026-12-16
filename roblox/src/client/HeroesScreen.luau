@@ -169,7 +169,7 @@ function HeroesScreen:sell(hero: any)
 		return
 	end
 	local own = self:save().heroes[hero.id]
-	local price = Sell.price(hero, balance)
+	local price = Sell.price(hero, balance, own)
 	local W = 460
 	local body, close = Kit.modal(self.ctx.root, t("sell.title"), W, 200)
 	local box = Kit.frame(body, 0, 0, 130, 120)
@@ -178,7 +178,11 @@ function HeroesScreen:sell(hero: any)
 	Sprite.view(box, look, 130, 120, { variant = tint })(0)
 	Kit.text(body, hero.name, 140, 0, W - 140, 26, { size = Kit.fit(hero.name, 19, W - 140), align = LEFT, bold = true })
 	Kit.icon(body, "gem", 140, 30, 26)
-	Kit.text(body, `+{Text.number(price)}`, 172, 28, 200, 30, { size = 24, color = hex("2a8ca0"), align = LEFT, bold = true })
+	Kit.text(body, `+{Text.number(price)}`, 172, 28, 130, 30, { size = 24, color = hex("2a8ca0"), align = LEFT, bold = true })
+	local vx = if balance.sell.variantMult and own.variant then balance.sell.variantMult[own.variant] or 1 else 1
+	if vx > 1 then
+		Kit.text(body, t("sell.variant", { name = t(`variant.{own.variant}`), x = vx }), 306, 33, W - 306, 22, { size = 12, color = Theme.inkSoft, align = LEFT, bold = true })
+	end
 	local warn = t("sell.warn", { lv = own.level, seals = own.seals or 0 })
 	Kit.text(body, warn, 140, 62, W - 140, 34, { size = 11, color = Theme.inkSoft, align = LEFT, wrap = true })
 	Kit.text(body, t("sell.once"), 140, 98, W - 140, 34, { size = 11, color = Theme.inkSoft, align = LEFT, wrap = true })
@@ -677,7 +681,7 @@ function HeroesScreen:refreshDetail()
 		if Sell.wasSold(save, hero.id) then
 			Kit.text(d, t("sell.no.soldBefore"), 0, 528, W, 32, { size = 11, color = Theme.inkSoft, wrap = true })
 		else
-			local price = Text.number(Sell.price(hero, balance))
+			local price = Text.number(Sell.price(hero, balance, save.heroes[hero.id]))
 			Kit.button(d, t("sell.confirm", { n = price }), 0, 527, W, 33, "neutral", function()
 				self:sell(hero)
 			end, "gem")

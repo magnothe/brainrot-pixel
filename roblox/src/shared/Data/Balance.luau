@@ -130,7 +130,11 @@ local Balance: any = {
 			Mitico = { brainCoins = 150 },
 		},
 	},
-	sell = { gems = { Comum = 30, Raro = 60, Epico = 180, Lendario = 600, Mitico = 1800 }, minKeep = 3 },
+	sell = {
+		gems = { Comum = 30, Raro = 60, Epico = 180, Lendario = 600, Mitico = 1800 },
+		variantMult = { normal = 1, gold = 2, diamond = 4, rainbow = 8, cosmic = 15 },
+		minKeep = 3,
+	},
 	start = {
 		gems = 500,
 		gold = 1000,

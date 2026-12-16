@@ -22,6 +22,22 @@ describe('vender herói por gemas', () => {
     expect([...p].sort((a, b) => a - b)).toEqual(p);
   });
 
+  it('variante aumenta o preço: vale a melhor que o jogador tem', () => {
+    const h = hero('ballerina07');
+    const base = balance.sell.gems[h.rarity];
+    expect(sellPrice(h, balance, { variant: 'normal' })).toBe(base);
+    expect(sellPrice(h, balance, { variant: 'gold' })).toBe(base * 2);
+    expect(sellPrice(h, balance, { variant: 'diamond' })).toBe(base * 4);
+    expect(sellPrice(h, balance, { variant: 'rainbow' })).toBe(base * 8);
+    expect(sellPrice(h, balance, { variant: 'cosmic' })).toBe(base * 15);
+    const s = withBench();
+    s.heroes.ballerina07.variant = 'rainbow';
+    s.heroes.ballerina07.variants = { normal: true, gold: true, rainbow: true };
+    const gems = s.wallet.gems;
+    expect(sellHero(s, h, balance)).toEqual({ ok: true, gems: base * 8 });
+    expect(s.wallet.gems).toBe(gems + base * 8);
+  });
+
   it('vende: tira o herói, dá as gemas e marca como vendido', () => {
     const s = withBench();
     const gems = s.wallet.gems;
