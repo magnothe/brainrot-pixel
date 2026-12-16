@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  heroXpToNext, planScrolls, levelUpQuote, levelUp, assignSlot, clearSlot, setActiveTeam,
+  heroXpToNext, planScrolls, levelUpQuote, levelUp, assignSlot, clearSlot, setActiveTeam, bestTeam,
   teamPowerOf, listOwned, heroInfo, scrollXpAvailable,
 } from './heroes.js';
 import { createNewSave } from './save.js';
@@ -81,6 +81,24 @@ describe('heróis', () => {
     expect(setActiveTeam(s, 1)).toBe(false);
     assignSlot(s, 1, 0, 'tungtung');
     expect(setActiveTeam(s, 1)).toBe(true);
+  });
+
+  it('melhor time: os 4 de mais poder, perto na frente e longe atrás', () => {
+    const s = newSave();
+    for (const id of ['ta04', 'lirili05', 'brr06', 'ballerina07']) s.heroes[id] = { level: 1, seals: 0, copies: 1, obtainedAt: 0 };
+    s.heroes.ballerina07.level = 40;
+    s.heroes.brr06.level = 30;
+    const top4 = listOwned(s, roster, balance, { sort: 'power' }).slice(0, 4).map((x) => x.hero);
+    expect(bestTeam(s, roster, 1, balance)).toBe(true);
+    const slots = s.teams[1].slots;
+    expect([...slots].sort()).toEqual(top4.map((h) => h.id).sort());
+    // quem ataca de longe nunca fica na frente de quem luta de perto
+    const back = (id) => ['Ranged', 'Caster', 'Support'].includes(roster.find((h) => h.id === id).class);
+    const firstBack = slots.findIndex(back);
+    if (firstBack >= 0) expect(slots.slice(firstBack).every(back)).toBe(true);
+    expect(teamPowerOf(s, roster, 1, balance)).toBe(top4.reduce((a, h) => a + heroInfo(s, h, balance).power, 0));
+    expect(bestTeam(s, roster, 1, balance)).toBe(false); // já é o melhor
+    expect(bestTeam(s, roster, 7, balance)).toBe(false);
   });
 
   it('poder do time soma os heróis', () => {

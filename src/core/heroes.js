@@ -5,6 +5,7 @@ import { funds, isInfinite, pay } from './wallet.js';
 import { CLASSES, RARITIES, rarityIndex } from './roster.js';
 import { heroStats, levelUpGoldCost, power } from './stats.js';
 import { TEAM_SLOTS } from './save.js';
+import { formation } from './infinite.js';
 
 export const SCROLL_IDS = ['scroll_s', 'scroll_m', 'scroll_l'];
 export const SLOT_KEYS = ['frontLeft', 'frontRight', 'backLeft', 'backRight'];
@@ -161,6 +162,21 @@ export function clearSlot(save, teamIdx, slot) {
 /** Primeira vaga livre (frente primeiro), ou -1. */
 export function firstFreeSlot(save, teamIdx) {
   return save.teams[teamIdx].slots.findIndex((x) => !x);
+}
+
+/**
+ * Melhor time: os 4 heróis de mais poder, com quem luta de perto na frente e quem ataca de longe atrás.
+ * @returns {boolean} true se o time mudou
+ */
+export function bestTeam(save, roster, teamIdx, balance) {
+  const best = listOwned(save, roster, balance, { sort: 'power' }).slice(0, TEAM_SLOTS).map((x) => x.hero);
+  const team = save.teams[teamIdx];
+  if (!best.length || !team) return false;
+  const slots = Array(TEAM_SLOTS).fill(null);
+  for (const { hero, slot } of formation(best, {})) slots[slot] = hero.id;
+  if (slots.every((id, i) => id === (team.slots[i] || null))) return false;
+  team.slots = slots;
+  return true;
 }
 
 export function setActiveTeam(save, teamIdx) {

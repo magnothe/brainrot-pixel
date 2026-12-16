@@ -220,6 +220,19 @@ function handlers.clearSlot(player, value)
 	return { ok = true }
 end
 
+-- team (0..2): põe os 4 de mais poder
+function handlers.bestTeam(player, value)
+	local team = int(value, 0, Save.TEAM_COUNT - 1)
+	if not team then
+		return { ok = false }
+	end
+	local changedTeam = Heroes.bestTeam(PlayerData.get(player), Game.roster, team, Game.balance)
+	if changedTeam then
+		changed(player)
+	end
+	return { ok = true, changed = changedTeam }
+end
+
 function handlers.useTeam(player, value)
 	local team = int(value, 0, Save.TEAM_COUNT - 1)
 	if not team or not Heroes.setActiveTeam(PlayerData.get(player), team) then

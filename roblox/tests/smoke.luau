@@ -837,6 +837,21 @@ check("variante trocada", ask("variant", { id = "tralalero", variant = "cosmic" 
 for _, bad in ipairs({ { team = 3, slot = 0, id = "tralalero" }, { team = 0, slot = 4, id = "tralalero" }, { team = 0, slot = 0, id = "naotem" }, { team = 0.5, slot = 0, id = "tralalero" }, 7 } :: { any }) do
 	check("vaga inválida é recusada", ask("assignSlot", bad).ok == false)
 end
+do -- melhor time, no time 3 (o ativo fica como está para o resto do teste)
+	local Heroes, G = W.load("src/shared/Core/Heroes"), W.load("src/shared/Game")
+	local before = table.clone(save.teams[3].slots)
+	local r = ask("bestTeam", 2)
+	local best = Heroes.listOwned(save, G.roster, G.balance, { sort = "power" })
+	local ok = r.ok and r.changed
+	for i = 1, math.min(4, #best) do
+		ok = ok and table.find(save.teams[3].slots, best[i].hero.id) ~= nil
+	end
+	check("melhor time põe os 4 de mais poder", ok, #best)
+	local again = ask("bestTeam", 2)
+	check("melhor time de novo não muda nada", again.ok and again.changed == false)
+	check("melhor time inválido é recusado", ask("bestTeam", 3).ok == false and ask("bestTeam", "x").ok == false)
+	save.teams[3].slots = before
+end
 check("evolução inválida é recusada", ask("levelUp", { id = "tralalero", times = -5 }).ok == false and ask("levelUp", { id = "naotem", times = 1 }).ok == false)
 
 -- arrastar com o mouse da vaga 1 (frente esquerda) para a 4 (trás direita), e depois para a lista

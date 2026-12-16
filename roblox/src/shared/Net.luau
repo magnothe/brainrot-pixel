@@ -10,7 +10,7 @@ Net.FOLDER = "Remotes"
 
 export type ActionName =
 	"ready" | "pause" | "speed" | "auto" | "ult" | "collectIdle"
-	| "summon" | "levelUp" | "assignSlot" | "clearSlot" | "useTeam" | "variant" | "tutorial"
+	| "summon" | "levelUp" | "assignSlot" | "clearSlot" | "useTeam" | "bestTeam" | "sellHero" | "variant" | "tutorial"
 	| "spinStarter" | "finishStarter"
 	| "startStage" | "leaveStory" | "dialogSeen"
 	| "eat" | "buyOffer" | "claimFree" | "claimMission" | "claimAll" | "claimGift"

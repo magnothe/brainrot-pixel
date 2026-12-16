@@ -1,5 +1,6 @@
 --!strict
 -- Heróis: evolução (pergaminhos + ouro), time, poder e listagem.
+local Infinite = require("./Infinite")
 local Roster = require("./Roster")
 local Save = require("./Save")
 local Stats = require("./Stats")
@@ -244,6 +245,35 @@ function Heroes.todo(save: any, balance: any): ({ [string]: boolean }, number)
 		n += 1
 	end
 	return ready, n
+end
+
+-- Melhor time: os 4 heróis de mais poder, com quem luta de perto na frente e quem ataca de longe atrás.
+-- Devolve true se o time mudou.
+function Heroes.bestTeam(save: any, roster: { any }, teamIdx: number, balance: any): boolean
+	local team = save.teams[teamIdx + 1]
+	local best = {}
+	for i, info in ipairs(Heroes.listOwned(save, roster, balance, { sort = "power" })) do
+		if i > Save.TEAM_SLOTS then
+			break
+		end
+		table.insert(best, info.hero)
+	end
+	if #best == 0 or not team then
+		return false
+	end
+	local slots = table.create(Save.TEAM_SLOTS, false)
+	for _, spec in ipairs(Infinite.formation(best, {})) do
+		slots[spec.slot + 1] = spec.hero.id
+	end
+	local same = true
+	for i = 1, Save.TEAM_SLOTS do
+		same = same and (slots[i] or false) == (team.slots[i] or false)
+	end
+	if same then
+		return false
+	end
+	team.slots = slots
+	return true
 end
 
 function Heroes.setActiveTeam(save: any, teamIdx: number): boolean

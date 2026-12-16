@@ -328,9 +328,19 @@ function HeroesScreen:buildLeft()
 	Kit.text(panel, t("heroes.front"), SLOT_W + 8, 41, SLOT_W, 16, { size = 12, color = Theme.inkSoft })
 	self.slotZone = Kit.frame(panel, 0, 60, SLOT_W * 2 + 8, SLOT_H * 2 + 8)
 	local _, power = Kit.box(panel, 630, 45, 210, 203, 3, hex("3b2a22"))
-	Kit.text(power, t("heroes.teamPower"), 0, 42, 204, 22, { size = 14, color = Theme.white })
-	self.teamPower = Kit.text(power, "", 0, 66, 204, 36, { size = 28, color = Theme.gold, bold = true })
-	Kit.text(power, t("heroes.dragHint"), 12, 118, 180, 46, { size = 11, color = hex("e9cfa5"), wrap = true })
+	Kit.text(power, t("heroes.teamPower"), 0, 14, 204, 22, { size = 14, color = Theme.white })
+	self.teamPower = Kit.text(power, "", 0, 38, 204, 36, { size = 28, color = Theme.gold, bold = true })
+	Kit.text(power, t("heroes.dragHint"), 12, 80, 180, 46, { size = 11, color = hex("e9cfa5"), wrap = true })
+	Kit.button(power, t("heroes.best"), 12, 140, 180, 40, "primary", function()
+		local r = self:ask("bestTeam", self.team)
+		if r.ok and r.changed then
+			self.placing = nil
+			Sfx.play("buy")
+			Kit.toast(t("heroes.bestDone"), true)
+		elseif r.ok then
+			Kit.toast(t("heroes.bestAlready"))
+		end
+	end, "star")
 
 	-- lista
 	local list = Kit.panel(self.leftRoot, 14, TOP + 286, LEFT_W, 334)
