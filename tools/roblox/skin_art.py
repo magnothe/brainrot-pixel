@@ -115,6 +115,9 @@ def build_recipe(skin, folder):
     unit = height(skin) / first.shape[0]
 
     def frame(ref):
+        if isinstance(ref, dict):  # {"brota": quadro, "parte": 0.4}: só o topo do boneco, saindo do chão
+            a = frame(ref['brota'])
+            return a[:max(1, round(a.shape[0] * ref['parte']))]
         sheet, r, c, *up = ref
         a = build_sprite.scaled(sheets[sheet][r - 1][c - 1], unit * recipe['folhas'][sheet]['escala'])
         return np.pad(a, ((0, up[0] if up else 0), (0, 0), (0, 0)))  # quem voa fica tantos pixels acima do chão

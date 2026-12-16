@@ -65,7 +65,10 @@ def offers():
 
 
 def icon(p):
-    """Ícone quadrado de 512: o retrato do herói ou o ícone da loja, em pixels inteiros."""
+    """Ícone quadrado de 512: o desenhado em art/marca/passes (pass_icons.py), o retrato do herói ou o ícone da loja."""
+    made = WEB / 'art/marca/passes' / f"{p['id']}.png"
+    if made.exists():
+        return made.read_bytes()
     size = 512
     im = Image.new('RGB', (size, size), '#2a1710')
     d = ImageDraw.Draw(im)
@@ -119,6 +122,7 @@ def write_ids(ids):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--teste', action='store_true')
+    ap.add_argument('--icones', nargs='+', metavar='ID', help='troca o ícone destes produtos/passes que já existem')
     a = ap.parse_args()
     todo = offers()
     if a.teste:
@@ -163,6 +167,11 @@ def main():
                 body, ctype = form({'isForSale': 'true', 'price': str(p['robux'])})
                 call(key, f'{path.format(universe)}/{old[field]}', body, ctype, method='PATCH')
                 note += f" preco {price_of(old)} -> {p['robux']}"
+                time.sleep(0.5)
+            if a.icones and p['id'] in a.icones and 'criado' not in note:  # quem acabou de ser criado já foi com o ícone
+                body, ctype = form({}, 'imageFile', f"{p['id']}.png", 'image/png', icon(p))
+                call(key, f'{path.format(universe)}/{old[field]}', body, ctype, method='PATCH', once=True, tries=1)
+                note += ', icone novo'
                 time.sleep(0.5)
             ids[p['id']] = int(old[field])
             write_ids(ids)

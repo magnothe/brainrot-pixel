@@ -13,7 +13,7 @@
     "hurt": [["tudo", 5, 1], ["tudo", 5, 2], ["tudo", 5, 3]],
     "death": [["tudo", 6, 1], ["tudo", 6, 2], ["tudo", 6, 3], ["tudo", 6, 4], ["tudo", 6, 5], ["tudo", 6, 6]],
     "victory": [["tudo", 7, 1], ["tudo", 7, 2]],
-    "summon": [["tudo", 8, 1], ["tudo", 8, 2], ["tudo", 8, 3], ["tudo", 8, 4], ["tudo", 8, 5], ["tudo", 8, 6]],
+    "summon": [{"brota": ["tudo", 8, 5], "parte": 0.18}, {"brota": ["tudo", 8, 5], "parte": 0.42}, {"brota": ["tudo", 8, 5], "parte": 0.66}, {"brota": ["tudo", 8, 5], "parte": 0.88}, ["tudo", 8, 5], ["tudo", 8, 6]],
     "stun": [["tudo", 9, 1], ["tudo", 9, 2], ["tudo", 9, 3], ["tudo", 9, 4]]
   }
 }

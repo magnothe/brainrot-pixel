@@ -33,7 +33,8 @@ API = 'https://apis.roblox.com/'
 AT_ONCE = 6  # envios ao mesmo tempo (quase todo o tempo é espera pela análise do Roblox)
 # Ficam fora do envio até alguém rever o desenho: o Roblox dá aviso à conta por decote e pele à mostra.
 # As versões cinza destas duas também: sem cor, a roupa se confunde com a pele. O jogo usa a colorida no lugar.
-HOLD = ('skin_ballerina', 'gray_hero_ballerina07', 'gray_lite_ballerina07', 'gray_portrait_ballerina07', 'gray_hero_espressona09', 'gray_lite_espressona09',
+# A skin_ballerina saiu daqui em 15/12/2026: o retrato ganhou blusa fechada até o pescoço (corpo_original.png é o de antes).
+HOLD = ('gray_hero_skin_ballerina', 'gray_lite_skin_ballerina', 'gray_portrait_skin_ballerina', 'gray_hero_ballerina07', 'gray_lite_ballerina07', 'gray_portrait_ballerina07', 'gray_hero_espressona09', 'gray_lite_espressona09',
         'gray_portrait_espressona09')
 FIRST = ('ui_', 'logo_', 'portrait_', 'bg_', 'weapon_', 'lite_', 'hero_', 'gray_')  # a interface primeiro; as versões cinza por último
 

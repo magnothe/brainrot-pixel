@@ -2315,6 +2315,22 @@
 "id": 135239302710585,
 "sha": "9ebb1e672b179f787966ffbe5a3aca8f42dc6a24396fbee54d49496949355e94"
 },
+"hero_skin_ballerina_1": {
+"id": 85485550776626,
+"sha": "71b8919dc8af5c4d4e68a4e1c0e8f954caec00a63254cde2c26fbd8e65891588"
+},
+"hero_skin_ballerina_2": {
+"id": 100894668602365,
+"sha": "4471a623b370b7d18794cda026f91919b75fe367a440f7bdd6e5c2899a54346e"
+},
+"hero_skin_ballerina_3": {
+"id": 95523950046079,
+"sha": "6fb4c0ff001bb0a4374b9d33dd59e209a9505203c1cfa6ba1908f81021426c11"
+},
+"hero_skin_ballerina_4": {
+"id": 113899706038259,
+"sha": "664aa91142e59c29b31a6bcbbed68954337a89c652e5545d6fa45d423a3468fe"
+},
 "hero_skin_bombardiro_1": {
 "id": 115180378446368,
 "sha": "aa5eafb5849aab68242aa1b9a0ac574c14ae07e373f9f88c5930835651e451b8"
@@ -2907,6 +2923,14 @@
 "id": 94055249712640,
 "sha": "1ac13cb10b0b3d67e6f207adcf8a420de0ace3ae80ba5e47d5ace35e034482f1"
 },
+"lite_skin_ballerina_1": {
+"id": 84784566716792,
+"sha": "7372ad96b98d0d3a40c4ace7dffd2d09e0cba3a03f6facb47996d4e89a5d103e"
+},
+"lite_skin_ballerina_2": {
+"id": 129192357374324,
+"sha": "e155246b2554ad2a48028aacbdbd35cafe6f65ff3adfaf75fc0a3978bd2a851b"
+},
 "lite_skin_bombardiro_1": {
 "id": 126493340053642,
 "sha": "ea14c9edad665bbdb027b5914587ac93ad349a45397838e3f3fcbf4364b173f3"
@@ -3198,6 +3222,10 @@
 "portrait_salamino45": {
 "id": 99244973104859,
 "sha": "6ff6821d020003935691f0c88281e27978ebc6545cffc2d89fb6dc616d4d4d72"
+},
+"portrait_skin_ballerina": {
+"id": 90723874246357,
+"sha": "086708b2db05d7bef5b6172a8abc2765b26d384c70708d4a5ed4d0698738911f"
 },
 "portrait_skin_bombardiro": {
 "id": 71163333769546,

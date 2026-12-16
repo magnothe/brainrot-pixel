@@ -34,14 +34,14 @@ local RobuxIds: { [string]: number } = {
 	skin_tungtung = 3746068928,
 	skin_bombardiro = 3746068954,
 	skin_cappuccino = 3746068979,
-	skin_ballerina = 0,
+	skin_ballerina = 3746535036,
 	skin_brr = 3746069007,
 	-- ofertas do dia (as mesmas skins com desconto)
 	skin_tralalero_promo = 3746347930,
 	skin_tungtung_promo = 3746347966,
 	skin_bombardiro_promo = 3746348005,
 	skin_cappuccino_promo = 3746348042,
-	skin_ballerina_promo = 0,
+	skin_ballerina_promo = 3746535057,
 	skin_brr_promo = 3746348077,
 }
 
