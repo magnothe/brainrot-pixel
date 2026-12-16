@@ -5,8 +5,9 @@
 import { heroSkins, ownedSkins } from './skins.js';
 import { STORE, ensureStore } from './store.js';
 
-/** Gemas que o herói vale. */
-export const sellPrice = (hero, balance) => balance.sell.gems[hero.rarity] ?? 0;
+/** Gemas que o herói vale: preço da raridade × a melhor variante que o jogador tem dele (owned = save.heroes[id]). */
+export const sellPrice = (hero, balance, owned) =>
+  (balance.sell.gems[hero.rarity] ?? 0) * (balance.sell.variantMult?.[owned?.variant ?? 'normal'] ?? 1);
 
 export const wasSold = (save, id) => !!save.sold?.[id];
 
@@ -37,7 +38,7 @@ export function sellBlock(save, id, balance) {
 export function sellHero(save, hero, balance) {
   const reason = sellBlock(save, hero.id, balance);
   if (reason) return { ok: false, reason, gems: 0 };
-  const gems = sellPrice(hero, balance);
+  const gems = sellPrice(hero, balance, save.heroes[hero.id]);
   delete save.heroes[hero.id];
   save.sold ??= {};
   save.sold[hero.id] = true;

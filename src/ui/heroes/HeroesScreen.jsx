@@ -521,7 +521,7 @@ function Detail({ save, hero, inTeamSlot, showTeamButtons, onRemove, onAdd, onEv
         {owned && !wasSold(save, hero.id) && (
           <Button small variant="neutral" className="bl-detail__sell" onClick={onSell} title={t('sell.hint')}>
             <PixelIcon name="gem" size={16} />
-            <span className="bl-num">{formatNumber(sellPrice(hero, balance))}</span>
+            <span className="bl-num">{formatNumber(sellPrice(hero, balance, owned))}</span>
           </Button>
         )}
       </div>
@@ -708,7 +708,8 @@ function DetailsModal({ save, hero, onClose }) {
 
 function SellModal({ save, hero, onClose, onSold, toast }) {
   const owned = save.heroes[hero.id];
-  const price = sellPrice(hero, balance);
+  const price = sellPrice(hero, balance, owned);
+  const vx = balance.sell.variantMult?.[owned.variant] ?? 1;
   const confirm = () => {
     const r = sellHero(save, hero, balance);
     if (r.ok) onSold(r.gems);
@@ -728,6 +729,7 @@ function SellModal({ save, hero, onClose, onSold, toast }) {
           <div className="bl-sell__price">
             <PixelIcon name="gem" size={24} />
             <b className="bl-num">+{formatNumber(price)}</b>
+            {vx > 1 && <span className="bl-label">{t('sell.variant', { name: t(`variant.${owned.variant}`), x: vx })}</span>}
           </div>
           <p className="bl-label">{t('sell.warn', { lv: owned.level, seals: owned.seals ?? 0 })}</p>
           <p className="bl-label">{t('sell.once')}</p>

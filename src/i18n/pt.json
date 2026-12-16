@@ -257,6 +257,7 @@
   "sell.once": "Cada brainrot só pode ser vendido uma vez. Se ele vier de novo numa invocação, fica com você, mas não vende mais.",
   "sell.done": "{name} vendido! +{n} gemas",
   "sell.soldTag": "VENDIDO",
+  "sell.variant": "{name} ×{x}",
   "sell.no.notOwned": "Você não tem este brainrot",
   "sell.no.soldBefore": "Este brainrot já foi vendido uma vez e não vende de novo",
   "sell.no.inTeam": "Tire ele de todos os times antes de vender",

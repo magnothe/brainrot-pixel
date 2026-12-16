@@ -161,6 +161,8 @@
   "sell": {
     "_nota": "Vender herói por gemas. Cada herói só pode ser vendido uma vez; o jogador sempre fica com pelo menos minKeep.",
     "gems": { "Comum": 30, "Raro": 60, "Epico": 180, "Lendario": 600, "Mitico": 1800 },
+    "_variantNota": "O preço da raridade é multiplicado pela melhor variante que o jogador tem desse herói.",
+    "variantMult": { "normal": 1, "gold": 2, "diamond": 4, "rainbow": 8, "cosmic": 15 },
     "minKeep": 3
   },
 
